@@ -11,8 +11,7 @@ import '../utils/formatters.dart';
 import '../widgets/cash_so_far_line.dart';
 import '../widgets/money_loading_skeleton.dart';
 import 'create_tour_screen.dart';
-import 'tour_detail_screen.dart';
-import 'tour_money_board_screen.dart';
+import 'trip_money_screen.dart';
 
 part 'finance/finance_hero.dart';
 part 'finance/finance_zero_state.dart';
@@ -80,11 +79,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
     });
   }
 
-  /// A trip row opens the WHOLE trip — details, passengers, buses, seat chart
-  /// and its Money tool — not just the money board. [TourDetailScreen] hydrates
-  /// an archived tour on open (cold start skips completed rosters) and routes a
-  /// completed tour's Seats row to the frozen seat history, so nothing about
-  /// an old trip is lost by opening it from here.
+  /// A trip row opens that trip's money on its Profit section — the report is
+  /// about money, and [TripMoneyScreen] hydrates an archived tour on open
+  /// (cold start skips completed rosters) and links on to each bus.
   void _openTour(TourFinance tf) {
     // Start the roster fetch now so it overlaps the push animation; the detail
     // screen's own call then joins this in-flight request.
@@ -95,17 +92,20 @@ class _FinanceScreenState extends State<FinanceScreen> {
           .catchError((_) {});
     }
     Get.to(
-      () => TourDetailScreen(tourId: tf.tourId),
+      () => TripMoneyScreen(tourId: tf.tourId),
       transition: Transition.cupertino,
     );
   }
 
-  /// The zero-state "record the first entry" CTA still goes straight to the
-  /// money board — that card is about money, not the trip. Cupertino, matching
-  /// every other push into or between the money screens.
+  /// The zero-state "record the first entry" CTA lands on the Buses section,
+  /// where each bus's money is entered. Cupertino, matching every other push
+  /// into or between the money screens.
   void _openMoney(TourFinance tf) {
     Get.to(
-      () => TourMoneyBoardScreen(tourId: tf.tourId),
+      () => TripMoneyScreen(
+        tourId: tf.tourId,
+        initialSection: TripMoneySection.buses,
+      ),
       transition: Transition.cupertino,
     );
   }

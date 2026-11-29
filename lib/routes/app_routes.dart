@@ -13,7 +13,7 @@ import '../screens/create_tour_screen.dart';
 import '../screens/seats_screen.dart';
 import '../screens/seating_exceptions_screen.dart';
 import '../screens/tour_groups_screen.dart';
-import '../screens/tour_money_board_screen.dart';
+import '../screens/trip_money_screen.dart';
 import '../screens/account_details_screen.dart';
 import '../screens/whatsapp_settings_screen.dart';
 import '../screens/notifications_settings_screen.dart';
@@ -210,8 +210,12 @@ class AppRoutes {
       name: tourMoney,
       page: () {
         final args = Get.arguments as Map<String, dynamic>?;
-        return TourMoneyBoardScreen(
+        final section = args?['section'];
+        return TripMoneyScreen(
           tourId: _tourIdOf(args),
+          initialSection: section is TripMoneySection
+              ? section
+              : TripMoneySection.dues,
         );
       },
     ),

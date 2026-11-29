@@ -26,7 +26,7 @@ import 'notify_screen.dart';
 import 'seating_exceptions_screen.dart';
 import 'seats_screen.dart';
 import 'tour_detail_screen.dart';
-import 'tour_money_board_screen.dart';
+import 'trip_money_screen.dart';
 
 part 'dashboard/dashboard_cards.dart';
 
@@ -349,7 +349,12 @@ class DashboardScreen extends StatelessWidget {
         ctaLabel: tr('dashboard.qa_money'),
         ctaIcon: Icons.account_balance_wallet_rounded,
         tone: UgamStatusTone.warm,
-        onTap: () => push(TourMoneyBoardScreen(tourId: tour.id)),
+        onTap: () => push(
+          TripMoneyScreen(
+            tourId: tour.id,
+            initialSection: TripMoneySection.dues,
+          ),
+        ),
       );
     }
 

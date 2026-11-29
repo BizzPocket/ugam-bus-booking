@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../config/ui_flags.dart';
+import '../controllers/money_controller.dart';
 import '../controllers/tour_controller.dart';
 import '../components/content_block_view.dart';
 import '../design/components/ugam_tappable.dart';
@@ -39,7 +40,7 @@ import 'notify_screen.dart';
 import 'past_tour_seat_history_screen.dart';
 import 'requests_screen.dart';
 import 'seats_screen.dart';
-import 'tour_money_board_screen.dart';
+import 'trip_money_screen.dart';
 import 'tour_groups_screen.dart';
 
 part 'tour_detail/identity_header.dart';
@@ -221,7 +222,15 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                 // Chrome, not ownership — the pull spinner is neutral ink2 in
                 // every screen, so it never changes hue between tabs.
                 color: c.ink2,
-                onRefresh: tourCtrl.refreshTours,
+                onRefresh: () async {
+                  await tourCtrl.refreshTours();
+                  // The Money tab's figures come from the money controller,
+                  // not the tour list; refresh them with the same pull.
+                  if (_tabIndex == 3 && Get.isRegistered<MoneyController>()) {
+                    await Get.find<MoneyController>()
+                        .refreshForTour(widget.tourId);
+                  }
+                },
                 child: CustomScrollView(
                   controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(

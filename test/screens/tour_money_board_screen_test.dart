@@ -13,7 +13,8 @@ import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/design/components/ugam_button.dart';
 import 'package:occubusbooking/design/components/ugam_card.dart';
 import 'package:occubusbooking/design/components/ugam_swipe_action.dart';
-import 'package:occubusbooking/screens/tour_money_board_screen.dart';
+import 'package:occubusbooking/models/pnl_confidence.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
 import 'package:occubusbooking/widgets/money_loading_skeleton.dart';
 
 /// Test double for [TourController] — skips the real network load + realtime
@@ -33,6 +34,17 @@ class _FakeTourController extends TourController {
 class _FakeMoneyController extends MoneyController {
   bool refreshedCalled = false;
   String? refreshedTourId;
+
+  /// The screen only paints figures for the tour the controller reports as
+  /// loaded; these tests model "t1 is loaded and read once".
+  String? fakeLoadedTourId = 't1';
+
+  _FakeMoneyController() {
+    loadedOnce.value = true;
+  }
+
+  @override
+  String? get loadedTourId => fakeLoadedTourId;
 
   @override
   Future<void> loadForTour(String tourId) async {
@@ -71,7 +83,10 @@ Tour _fakeTour() => Tour(
 
 Widget _harness() => GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const TourMoneyBoardScreen(tourId: 't1'),
+      home: const TripMoneyScreen(
+        tourId: 't1',
+        initialSection: TripMoneySection.buses,
+      ),
     );
 
 void main() {
@@ -231,7 +246,7 @@ void main() {
     expect(busB.tone, UgamCardTone.warm);
   });
 
-  testWidgets('P&L hero shows the trip outcome headline + net figure',
+  testWidgets('Profit section shows the trip outcome headline + net figure',
       (tester) async {
     useTallSurface(tester);
     final tours = _FakeTourController();
@@ -250,15 +265,22 @@ void main() {
       ),
     ]);
 
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(const GetMaterialApp(
+      home: TripMoneyScreen(tourId: 't1'),
+    ));
     await tester.pump();
 
-    // The hero exists and its outcome headline matches the computed sign.
-    expect(find.byKey(const ValueKey('pnl-hero')), findsOneWidget);
-    final billed = money.tourSummary().totalNetBilled;
-    final key = billed >= 0
-        ? 'tour_money_board.trip_in_profit'
-        : 'tour_money_board.trip_at_loss';
+    // The trip-total card's outcome headline matches the computed sign and
+    // whether the figure is still a projection.
+    final summary = money.tourSummary();
+    final projected = PnlConfidence.of(summary, tours.tours.first.status)
+        .isProjected;
+    final key = switch ((summary.totalNetBilled >= 0, projected)) {
+      (true, true) => 'trip_pnl.net_projected',
+      (true, false) => 'trip_pnl.net_profit',
+      (false, true) => 'trip_pnl.net_projected_loss',
+      (false, false) => 'trip_pnl.net_loss',
+    };
     expect(find.text(key), findsOneWidget);
   });
 
@@ -272,6 +294,7 @@ void main() {
     tours.tours.assignAll([_fakeTour()]);
     // isLoading true + loadedOnce still false (its default) is the exact
     // first-fetch state the gate targets — before any row has ever landed.
+    money.loadedOnce.value = false;
     money.isLoading.value = true;
 
     await tester.pumpWidget(_harness());

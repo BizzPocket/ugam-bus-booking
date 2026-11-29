@@ -11,7 +11,7 @@ import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/models/tour_status.dart';
-import 'package:occubusbooking/screens/tour_money_board_screen.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
 import 'package:occubusbooking/services/ledger_money_source.dart';
 import 'package:occubusbooking/services/sync_service.dart';
 
@@ -96,7 +96,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const TourMoneyBoardScreen(tourId: 't1'),
+      home: const TripMoneyScreen(tourId: 't1'),
     ),
   );
   await tester.pumpAndSettle();
@@ -105,55 +105,11 @@ Future<void> _pump(
 void main() {
   tearDown(Get.reset);
 
-  testWidgets('entry card says projected, not "trip is in profit"',
-      (tester) async {
-    await _pump(tester, tour: _tour(bus2Rent: 48000));
-
-    expect(find.text('tour_money_board.trip_projected_profit'), findsOneWidget);
-    expect(find.text('tour_money_board.trip_in_profit'), findsNothing);
-  });
-
-  testWidgets('entry card keeps "trip is in profit" once the trip is done',
-      (tester) async {
-    await _pump(
-      tester,
-      tour: _tour(status: TourStatus.completed, bus2Rent: 48000),
-      collectedMinor: _billedMinor,
-    );
-
-    expect(find.text('tour_money_board.trip_in_profit'), findsOneWidget);
-    expect(find.text('tour_money_board.trip_projected_profit'), findsNothing);
-  });
-
-  testWidgets('entry card warns when a bus has no rent recorded',
-      (tester) async {
-    await _pump(tester, tour: _tour()); // bus 2 rent left at 0
-
-    expect(find.text('trip_pnl.rent_missing_one'), findsOneWidget);
-  });
-
   testWidgets('the caveat is a contained strip, not loose coloured prose',
       (tester) async {
     await _pump(tester, tour: _tour());
 
     expect(find.byType(UgamCaveat), findsOneWidget);
-  });
-
-  // Three stacked meta lines under the figure buried the one that matters.
-  // When the number is contested, what sits INSIDE the P&L screen matters less
-  // than the fact the number is wrong — the chevron already promises detail.
-  testWidgets('the "per bus & per handler" line gives way to a caveat',
-      (tester) async {
-    await _pump(tester, tour: _tour());
-
-    expect(find.text('trip_pnl.entry_sub'), findsNothing);
-  });
-
-  testWidgets('the "per bus & per handler" line stays when nothing is wrong',
-      (tester) async {
-    await _pump(tester, tour: _tour(bus2Rent: 48000));
-
-    expect(find.text('trip_pnl.entry_sub'), findsOneWidget);
   });
 
   // The capsule reports OUTSTANDING HANDOVER, which is legitimately ₹0 here

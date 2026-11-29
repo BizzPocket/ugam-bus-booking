@@ -12,7 +12,7 @@ import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/payment_claim.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/tour_money_board_screen.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
 import 'package:occubusbooking/utils/in_flight.dart';
 import 'package:occubusbooking/widgets/tour_detail/tour_money_tab.dart';
 
@@ -83,7 +83,9 @@ void main() {
     addTearDown(tester.view.reset);
 
     final tours = _FakeTourController();
-    final money = _SlowMoneyController();
+    final money = _SlowMoneyController()
+      ..reportLoadedTourId = 't1'
+      ..loadedOnce.value = true;
     Get.put<TourController>(tours);
     Get.put<MoneyController>(money);
     tours.tours.assignAll([_tour()]);
@@ -100,7 +102,10 @@ void main() {
 
     await tester.pumpWidget(GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const TourMoneyBoardScreen(tourId: 't1'),
+      home: const TripMoneyScreen(
+        tourId: 't1',
+        initialSection: TripMoneySection.dues,
+      ),
     ));
     await tester.pump();
     // Where the buttons sit BEFORE the first tap: once it lands, Confirm
@@ -127,6 +132,8 @@ void main() {
       (tester) async {
     final money = _SlowMoneyController()..reportLoadedTourId = 't1';
     Get.put<MoneyController>(money);
+    // The tab reads the tour from the controller, as in the running app.
+    Get.put<TourController>(_FakeTourController()).tours.assignAll([_tour()]);
     money.loadFailed.value = true;
 
     await tester.pumpWidget(GetMaterialApp(

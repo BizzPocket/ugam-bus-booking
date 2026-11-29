@@ -8,7 +8,7 @@ import 'package:occubusbooking/models/passenger.dart';
 import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/models/tour_status.dart';
-import 'package:occubusbooking/screens/trip_pnl_screen.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
 import 'package:occubusbooking/services/ledger_money_source.dart';
 import 'package:occubusbooking/services/sync_service.dart';
 
@@ -74,6 +74,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required Tour tour,
   int collectedMinor = 0,
+  TripMoneySection section = TripMoneySection.profit,
 }) async {
   // Tall surface so the whole list (hero + handler cards + bus cards) lays out
   // in one pass — off-screen ListView children are never built, and the per-bus
@@ -98,7 +99,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const TripPnlScreen(tourId: 't1'),
+      home: TripMoneyScreen(tourId: 't1', initialSection: section),
     ),
   );
   await tester.pumpAndSettle();
@@ -145,9 +146,9 @@ void main() {
     expect(find.text('trip_pnl.rent_missing_one'), findsNothing);
   });
 
-  testWidgets("a bus row says its rent is unset rather than showing '₹0'",
+  testWidgets("a bus's profit footer says its rent is unset rather than showing '₹0'",
       (tester) async {
-    await _pump(tester, tour: _tour());
+    await _pump(tester, tour: _tour(), section: TripMoneySection.buses);
 
     expect(find.text('trip_pnl.rent_not_set'), findsOneWidget);
   });

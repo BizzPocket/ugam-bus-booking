@@ -1,4 +1,4 @@
-part of '../tour_money_board_screen.dart';
+part of '../trip_money_screen.dart';
 
 // ─── Sticky tour-totals capsule ─────────────────────────────────────────────
 

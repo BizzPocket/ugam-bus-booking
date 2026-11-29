@@ -108,7 +108,7 @@ enum BoardEmptyKind {
 ///    "next empty berth" advance (spec §4) is preferred.
 ///  * [previewExpected] → in-Board: switch to [BoardLensId.occupancy], which
 ///    shows exactly who is on the bus without leaving the canvas. No push.
-///  * [reviewCollection] → `AppRoutes.tourMoney` (`TourMoneyBoardScreen`).
+///  * [reviewCollection] → `AppRoutes.tourMoney` (`TripMoneyScreen`).
 enum BoardEmptyAction {
   createSeatPlan,
   placeRiders,

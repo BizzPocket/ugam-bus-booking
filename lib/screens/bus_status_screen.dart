@@ -212,7 +212,7 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
   /// Money actions sheet — surfaced from the app-bar so the fixed below-bar
   /// body no longer has to carry a second row of buttons (it overflowed on
   /// small phones). "Collect" jumps straight into the per-bus CollectionScreen
-  /// (the SAME canonical destination the Tour money board's "Collect" shortcut
+  /// (the SAME canonical destination the trip money screen's "Collect" shortcut
   /// uses) and "Bus money" opens the per-bus ledger. Navigation logic is
   /// preserved verbatim.
   void _openMoneyMenu(BuildContext context, String tourId, Bus bus) {

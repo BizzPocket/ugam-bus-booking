@@ -1781,7 +1781,6 @@
     "money_collected": "Collected",
     "money_due": "Due",
     "money_claims": "Claims",
-    "money_open_board": "Open full Money Board",
     "money_empty_title": "No money data yet",
     "money_empty_body": "Collections and dues will show here once riders start paying.",
     "activity_filter_all": "All",
@@ -2573,7 +2572,6 @@
   "tour_money_board": {
     "eyebrow": "Tour money",
     "money_board": "Money board",
-    "tour_money": "Tour money",
     "tour_not_found": "Tour not found.",
     "per_bus": "Per bus",
     "tour_totals": "Tour totals",
@@ -2593,8 +2591,6 @@
     "no_buses": "No buses on this tour yet.",
     "collect": "Collect",
     "more_detail": "More detail",
-    "trip_in_profit": "Trip is in profit",
-    "trip_at_loss": "Trip is at a loss",
     "orphan_title": "Money on a removed bus",
     "orphan_body": "This is counted in the trip totals but belongs to a bus that is no longer on this tour, so it shows on no bus above.",
     "orphan_expenses": "Expenses {n}",
@@ -2618,7 +2614,6 @@
     "upi_confirm_failed": "Couldn't confirm claim",
     "upi_reject_failed": "Couldn't reject claim",
     "trip_projected_profit": "Trip is projected to profit",
-    "trip_projected_loss": "Trip is projected at a loss",
     "handover_settled": "Handover settled"
   },
   "tour_overview": {
@@ -2981,8 +2976,15 @@
     "delete_check_failed": "Couldn't load this trip to check what would be deleted. Check your connection and try again.",
     "deleted": "Trip \"{title}\" deleted."
   },
+  "trip_money": {
+    "title": "Trip money",
+    "section_profit": "Profit",
+    "section_dues": "Dues",
+    "section_buses": "Buses",
+    "dues_none": "Nothing to collect right now",
+    "bus_profit": "Bus profit"
+  },
   "trip_pnl": {
-    "eyebrow": "Money",
     "title": "Profit & Loss",
     "net_profit": "Trip profit",
     "net_loss": "Trip loss",
@@ -2992,7 +2994,6 @@
     "costs": "Costs",
     "collected": "Collected",
     "by_handler": "By handler",
-    "by_bus": "By bus",
     "no_handler": "No handler yet",
     "bus_one": "1 bus",
     "bus_many": "{n} buses",
@@ -3001,7 +3002,6 @@
     "profit": "profit",
     "loss": "loss",
     "cash_net": "Cash net",
-    "entry_sub": "Per bus & per handler",
     "detached_cash_bus": "{n} of this cash is from riders who are no longer seated on this bus (moved or unseated), so it is more than the fares billed here.",
     "detached_cash_handler": "{n} of this cash is from riders who are no longer on any of their buses, so it is more than the fares billed here.",
     "detached_cash_trip": "{n} of this cash is from riders who no longer hold a seat on this trip.",

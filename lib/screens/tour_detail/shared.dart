@@ -128,7 +128,7 @@ class _ActionsGrid extends StatelessWidget {
       icon: Icons.account_balance_wallet_rounded,
       label: tr('tour_detail.tool_money'),
       c: c,
-      onTap: () => push(TourMoneyBoardScreen(tourId: tour.id)),
+      onTap: () => push(TripMoneyScreen(tourId: tour.id)),
     );
 
     final buses = _TourToolRow(

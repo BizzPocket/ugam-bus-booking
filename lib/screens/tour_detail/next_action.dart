@@ -21,6 +21,10 @@ class _StickyAction extends StatelessWidget {
       // Activity tab → no sticky action (back button is enough).
       return const SizedBox.shrink();
     }
+    if (tab == 3) {
+      // Money tab → the trip's totals capsule (hides itself until loaded).
+      return TripMoneyTotalsBar(tourId: tour.id);
+    }
 
     final cta = _buildCta(context);
     if (cta == null) return const SizedBox.shrink();

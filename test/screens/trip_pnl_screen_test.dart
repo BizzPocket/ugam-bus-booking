@@ -8,7 +8,7 @@ import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/collection.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/trip_pnl_screen.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
 import 'package:occubusbooking/widgets/money_loading_skeleton.dart';
 
 /// Test double for [TourController] — skips the real network load + realtime
@@ -29,6 +29,16 @@ class _FakeTourController extends TourController {
 class _FakeMoneyController extends MoneyController {
   bool refreshedCalled = false;
   String? refreshedTourId;
+
+  /// Figures paint only for the tour the controller reports as loaded.
+  String? fakeLoadedTourId = 't1';
+
+  _FakeMoneyController() {
+    loadedOnce.value = true;
+  }
+
+  @override
+  String? get loadedTourId => fakeLoadedTourId;
 
   @override
   Future<void> loadForTour(String tourId) async {}
@@ -57,9 +67,12 @@ Tour _fakeTour() => Tour(
       buses: [_bus('b1', 'Bus 1')],
     );
 
-Widget _harness() => GetMaterialApp(
+Widget _harness({
+  TripMoneySection section = TripMoneySection.profit,
+}) =>
+    GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const TripPnlScreen(tourId: 't1'),
+      home: TripMoneyScreen(tourId: 't1', initialSection: section),
     );
 
 void main() {
@@ -82,9 +95,10 @@ void main() {
     tours.tours.assignAll([_fakeTour()]);
     // isLoading true + loadedOnce still false (its default) is the exact
     // first-fetch state the gate targets — before any row has ever landed.
+    money.loadedOnce.value = false;
     money.isLoading.value = true;
 
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(_harness(section: TripMoneySection.buses));
     await tester.pump();
 
     expect(find.byType(MoneyLoadingSkeleton), findsOneWidget);
@@ -114,7 +128,7 @@ void main() {
     ]);
     money.loadedOnce.value = true;
 
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(_harness(section: TripMoneySection.buses));
     await tester.pump();
 
     // ...then start a background refresh: isLoading flips true again, but
@@ -145,7 +159,7 @@ void main() {
       ),
     ]);
 
-    await tester.pumpWidget(_harness());
+    await tester.pumpWidget(_harness(section: TripMoneySection.buses));
     await tester.pump();
 
     expect(find.text('Bus 1'), findsOneWidget);

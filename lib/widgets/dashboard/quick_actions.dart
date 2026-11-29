@@ -8,7 +8,7 @@ import '../../models/tour_status.dart';
 import '../../routes/app_routes.dart';
 import '../../screens/create_tour_screen.dart';
 import '../../screens/main_shell.dart';
-import '../../screens/tour_money_board_screen.dart';
+import '../../screens/trip_money_screen.dart';
 
 /// The dashboard quick-action row: Create · Requests · Money · Finance. Tiles
 /// that aren't a dock tab push a screen; Requests switches the Requests tab.
@@ -31,7 +31,7 @@ class DashboardQuickActions extends StatelessWidget {
     }
     Navigator.of(context).push(
       ugamRoute(
-        builder: (_) => TourMoneyBoardScreen(tourId: active.first.id),
+        builder: (_) => TripMoneyScreen(tourId: active.first.id),
       ),
     );
   }

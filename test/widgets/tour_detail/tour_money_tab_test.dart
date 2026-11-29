@@ -8,12 +8,8 @@ import 'package:occubusbooking/models/bus_details.dart';
 import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/collection.dart';
 import 'package:occubusbooking/models/passenger.dart';
-import 'package:occubusbooking/models/request_line.dart';
-import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
-import 'package:occubusbooking/models/seat_type.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/models/trip_type.dart';
 import 'package:occubusbooking/widgets/tour_detail/tour_money_tab.dart';
 import 'package:occubusbooking/widgets/tour_detail/tour_overview_cockpit.dart';
 
@@ -118,7 +114,7 @@ void main() {
       expect(money.loadedTourId, 'tA');
     });
 
-    testWidgets('shows the summary once THIS tour is loaded', (tester) async {
+    testWidgets('shows the trip figures once THIS tour is loaded', (tester) async {
       useTallSurface(tester);
       Get.put<TourController>(_FakeTourController());
       Get.put<MoneyController>(_moneyHoldingTourA());
@@ -131,37 +127,6 @@ void main() {
       await tester.pump();
 
       expect(find.text('₹4,321'), findsWidgets);
-    });
-
-    testWidgets('labels the per-bus berth count as seats, not riders',
-        (tester) async {
-      useTallSurface(tester);
-      Get.put<TourController>(_FakeTourController());
-      Get.put<MoneyController>(_moneyHoldingTourA());
-      final tourA = _tour('tA', passengers: [
-        Passenger(
-          id: 'p1',
-          tourId: 'tA',
-          name: 'Rider',
-          phone: '+919900000000',
-          requestLines: [RequestLine(seatType: SeatType.singleSofa, qty: 1)],
-          assignedSeats: [
-            SeatAssignment(
-                busId: 'b-tA', seatId: 'A1', leg: TripType.roundTrip),
-          ],
-          tripType: TripType.roundTrip,
-        ),
-      ]);
-      (Get.find<TourController>()).tours.assignAll([tourA]);
-
-      await tester.pumpWidget(
-        _sliverHost(TourMoneyTab(tour: tourA, c: UgamColors.dark)),
-      );
-      await tester.pump();
-
-      // tr() is uninitialised in tests, so it renders the raw key.
-      expect(find.text('tour_detail.seats_count'), findsOneWidget);
-      expect(find.text('tour_detail.vitals_riders_other'), findsNothing);
     });
   });
 

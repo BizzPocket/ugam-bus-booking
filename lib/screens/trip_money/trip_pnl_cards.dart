@@ -1,4 +1,4 @@
-part of '../trip_pnl_screen.dart';
+part of '../trip_money_screen.dart';
 
 /// Trip-wide hero: the headline net (billed) with the cash net beneath, then a
 /// revenue / costs / collected stat triple.
@@ -189,11 +189,6 @@ class _PnlCard extends StatelessWidget {
   final double netCollected;
   final UgamColorSet c;
 
-  /// Set only on the per-BUS cards, which drill into that bus's ledger. The
-  /// per-handler cards leave this null — there is no per-handler destination,
-  /// and a card that looks tappable but isn't is the defect this closes.
-  final VoidCallback? onTap;
-
   const _PnlCard({
     required this.title,
     required this.subtitle,
@@ -206,7 +201,6 @@ class _PnlCard extends StatelessWidget {
     required this.netBilled,
     required this.netCollected,
     required this.c,
-    this.onTap,
   });
 
   @override
@@ -214,7 +208,6 @@ class _PnlCard extends StatelessWidget {
     final tone = netBilled >= 0 ? c.good : c.danger;
     return UgamCard.plain(
       padding: const EdgeInsets.all(UgamSpacing.lg),
-      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

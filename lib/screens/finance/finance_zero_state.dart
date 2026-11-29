@@ -65,7 +65,7 @@ class _LedgerEmptyNotice extends StatelessWidget {
 /// * [_ReportState.periodEmpty] → widen the period, in place. No navigation:
 ///   the trips are already loaded, the filter was just narrower than the data.
 /// * [_ReportState.noTrips]     → `CreateTourScreen`.
-/// * [_ReportState.noMoney]     → the newest trip's `TourMoneyBoardScreen`,
+/// * [_ReportState.noMoney]     → the newest trip's `TripMoneyScreen`,
 ///   the same destination a trip row opens.
 class _ZeroStateCard extends StatelessWidget {
   final _ReportState state;

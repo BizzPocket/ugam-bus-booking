@@ -11,7 +11,7 @@ import '../../models/pnl_confidence.dart';
 import '../../models/tour_status.dart';
 import '../../screens/create_tour_screen.dart';
 import '../../screens/tour_detail_screen.dart';
-import '../../screens/trip_pnl_screen.dart';
+import '../../screens/trip_money_screen.dart';
 import '../../utils/formatters.dart';
 import '../../utils/passenger_display.dart';
 import '../../utils/tour_capacity.dart';
@@ -142,7 +142,7 @@ class _DashboardTripHeroState extends State<DashboardTripHero> {
       onTap: () => Navigator.of(context).push(
         ugamRoute(
           builder: (_) => pnl
-              ? TripPnlScreen(tourId: tour.id)
+              ? TripMoneyScreen(tourId: tour.id)
               : TourDetailScreen(tourId: tour.id),
         ),
       ),
