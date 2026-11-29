@@ -2170,12 +2170,6 @@
     "handed_of": "Handed {handed} of {expected}",
     "handover_by_handler": "Recorded by handler",
     "handover_by_admin": "Recorded by admin",
-    "tour_totals": "Tour totals",
-    "rollup_total_collected": "Total collected",
-    "rollup_total_expenses": "Total expenses",
-    "rollup_total_income": "Total income",
-    "rollup_net": "Net",
-    "rollup_to_return": "To return",
     "expense_details": "Details",
     "bus_owner_rent": "Bus owner rent",
     "malik_title": "Bus Malik settlement",
@@ -2202,9 +2196,7 @@
     "delete_income_body": "This income record will be permanently removed. This can't be undone."
   },
   "collection": {
-    "eyebrow": "Finance",
     "mark_paid": "Mark paid · {amount}",
-    "app_bar_title": "Collection · {bus}",
     "trip_outbound_only": "Outbound only",
     "trip_return_only": "Return only",
     "filter_all": "All",
@@ -3521,5 +3513,9 @@
     "err_record": "Could not record the payment. Nothing was confirmed.",
     "err_send_qr": "Could not open the share sheet for the QR.",
     "err_confirm_after_paid": "Payment recorded, but the rider could not be confirmed. Tap again to retry the confirmation — the payment will not be posted twice."
+  },
+  "bus_screen": {
+    "tab_riders": "Riders",
+    "tab_ledger": "Ledger"
   }
 }

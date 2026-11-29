@@ -2170,12 +2170,6 @@
     "handed_of": "{expected} માંથી {handed} સોંપેલ",
     "handover_by_handler": "હેન્ડલરે નોંધ્યું",
     "handover_by_admin": "એડમિને નોંધ્યું",
-    "tour_totals": "ટૂરનો કુલ હિસાબ",
-    "rollup_total_collected": "કુલ એકઠી કરેલ",
-    "rollup_total_income": "કુલ વધારાની આવક",
-    "rollup_total_expenses": "કુલ ખર્ચ",
-    "rollup_net": "ચોખ્ખું",
-    "rollup_to_return": "પાછું આપવાનું",
     "expense_details": "વિગતો",
     "bus_owner_rent": "બસ માલિકનું ભાડું",
     "malik_title": "બસ માલિક હિસાબ",
@@ -2202,9 +2196,7 @@
     "delete_income_body": "આ આવકનો રેકોર્ડ કાયમ માટે દૂર થઈ જશે. આ પાછું લાવી શકાશે નહીં."
   },
   "collection": {
-    "eyebrow": "નાણાં",
     "mark_paid": "ચૂકવેલ ગણો · {amount}",
-    "app_bar_title": "એકઠી રકમ · {bus}",
     "trip_outbound_only": "ફક્ત જવાનું",
     "trip_return_only": "ફક્ત પાછા આવવાનું",
     "filter_all": "બધા",
@@ -3521,5 +3513,9 @@
     "err_record": "ચુકવણી નોંધી શકાઈ નથી. કંઈ Confirm થયું નથી.",
     "err_send_qr": "QR શેર કરવાનું ખોલી શકાયું નથી.",
     "err_confirm_after_paid": "ચુકવણી નોંધાઈ ગઈ, પણ પ્રવાસીને Confirm કરી શકાયા નથી. ફરી ટૅપ કરો — ચુકવણી બે વાર નહીં નોંધાય."
+  },
+  "bus_screen": {
+    "tab_riders": "મુસાફરો",
+    "tab_ledger": "હિસાબ"
   }
 }

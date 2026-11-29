@@ -21,8 +21,7 @@ import '../widgets/chart_expand_button.dart';
 import '../widgets/occupant_action_sheet.dart';
 import '../widgets/tour_roster_gate.dart';
 import 'add_bus_screen.dart';
-import 'bus_money_screen.dart';
-import 'collection_screen.dart';
+import 'bus_screen.dart';
 import 'fullscreen_chart_screen.dart';
 import 'seats_screen.dart';
 
@@ -232,7 +231,8 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
             onPressed: () => _openWithTour(
               sheetCtx,
               tourId,
-              (tour) => CollectionScreen(tour: tour, bus: bus),
+              (tour) =>
+                  BusScreen(tour: tour, bus: bus, initialTab: BusTab.riders),
             ),
           ),
           const SizedBox(height: UgamSpacing.sm),
@@ -244,7 +244,8 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
             onPressed: () => _openWithTour(
               sheetCtx,
               tourId,
-              (tour) => BusMoneyScreen(tour: tour, bus: bus),
+              (tour) =>
+                  BusScreen(tour: tour, bus: bus, initialTab: BusTab.ledger),
             ),
           ),
         ],

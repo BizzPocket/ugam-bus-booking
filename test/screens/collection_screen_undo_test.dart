@@ -9,7 +9,7 @@ import 'package:occubusbooking/models/passenger.dart';
 import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/collection_screen.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
 import 'package:occubusbooking/widgets/board/passenger_sheet.dart'
     show BoardUndoToast;
 
@@ -69,7 +69,8 @@ Widget _harness(String seat) {
   final bus = _bus();
   return GetMaterialApp(
     theme: ThemeData(brightness: Brightness.dark),
-    home: CollectionScreen(
+    home: BusScreen(
+      initialTab: BusTab.riders,
       tour: Tour(
         id: 't1',
         title: 'Dwarka Yatra',

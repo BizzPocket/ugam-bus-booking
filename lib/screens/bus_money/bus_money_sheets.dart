@@ -1,7 +1,7 @@
-part of '../bus_money_screen.dart';
+part of '../bus_screen.dart';
 
 /// Add/edit sheets for this bus's expenses, income and handovers.
-extension _BusMoneySheets on _BusMoneyScreenState {
+extension _BusMoneySheets on _BusLedgerTabState {
   void _openExpenseSheet(BuildContext context, {Expense? existing}) {
     ExpenseCategory category = existing?.category ?? ExpenseCategory.other;
     final labelCtrl = TextEditingController(text: existing?.label ?? '');

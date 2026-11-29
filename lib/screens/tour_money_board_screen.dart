@@ -17,8 +17,7 @@ import '../utils/formatters.dart';
 import '../utils/in_flight.dart';
 import '../widgets/cash_so_far_line.dart';
 import '../widgets/money_loading_skeleton.dart';
-import 'bus_money_screen.dart';
-import 'collection_screen.dart';
+import 'bus_screen.dart';
 import 'trip_pnl_screen.dart';
 
 part 'tour_money_board/money_cards.dart';
@@ -83,7 +82,7 @@ class _TourMoneyBoardScreenState extends State<TourMoneyBoardScreen> {
       Get.to(page, transition: Transition.cupertino);
 
   void _openBus(Tour tour, Bus bus) =>
-      _go(() => BusMoneyScreen(tour: tour, bus: bus));
+      _go(() => BusScreen(tour: tour, bus: bus, initialTab: BusTab.ledger));
 
   void _openPnl() => _go(() => TripPnlScreen(tourId: widget.tourId));
 
@@ -91,7 +90,7 @@ class _TourMoneyBoardScreenState extends State<TourMoneyBoardScreen> {
   /// destination [BusMoneyScreen]'s "Collect from passengers" CTA reaches,
   /// but jumped to in one tap from the board (no detour through BusMoney).
   void _collectForBus(Tour tour, Bus bus) =>
-      _go(() => CollectionScreen(tour: tour, bus: bus));
+      _go(() => BusScreen(tour: tour, bus: bus, initialTab: BusTab.riders));
 
   @override
   Widget build(BuildContext context) {
@@ -204,10 +203,7 @@ class _TourMoneyBoardScreenState extends State<TourMoneyBoardScreen> {
                       ),
                       _PnlEntryCard(
                         summary: tourSummary,
-                        confidence: PnlConfidence.of(
-                          tourSummary,
-                          tour.status,
-                        ),
+                        confidence: PnlConfidence.of(tourSummary, tour.status),
                         onTap: _openPnl,
                         c: c,
                       ),

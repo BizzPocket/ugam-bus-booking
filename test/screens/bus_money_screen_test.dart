@@ -8,7 +8,7 @@ import 'package:occubusbooking/models/collection.dart';
 import 'package:occubusbooking/models/income_entry.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/bus_money_screen.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
 import 'package:occubusbooking/widgets/money_loading_skeleton.dart';
 
 /// No-op load so the screen's post-frame init never touches SyncService; the
@@ -32,26 +32,26 @@ class _FakeMoneyController extends MoneyController {
 }
 
 Bus _bus() => Bus(
-      id: 'b1',
-      name: 'Vantara',
-      busType: 'Sleeper',
-      layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
-    );
+  id: 'b1',
+  name: 'Vantara',
+  busType: 'Sleeper',
+  layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
+);
 
 Tour _tour() => Tour(
-      id: 't1',
-      title: 'Dwarka Yatra',
-      fromCity: 'Surat',
-      toCity: 'Dwarka',
-      departureDate: DateTime(2026, 7, 1),
-      pricePerSeat: 1200,
-      buses: [_bus()],
-    );
+  id: 't1',
+  title: 'Dwarka Yatra',
+  fromCity: 'Surat',
+  toCity: 'Dwarka',
+  departureDate: DateTime(2026, 7, 1),
+  pricePerSeat: 1200,
+  buses: [_bus()],
+);
 
 Widget _harness() => GetMaterialApp(
-      theme: ThemeData(brightness: Brightness.dark),
-      home: BusMoneyScreen(tour: _tour(), bus: _bus()),
-    );
+  theme: ThemeData(brightness: Brightness.dark),
+  home: BusScreen(tour: _tour(), bus: _bus(), initialTab: BusTab.ledger),
+);
 
 void main() {
   tearDown(Get.reset);
@@ -64,8 +64,9 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('income stat is hidden when there is no extra income',
-      (tester) async {
+  testWidgets('income stat is hidden when there is no extra income', (
+    tester,
+  ) async {
     useTallSurface(tester);
     final money = _FakeMoneyController();
     Get.put<MoneyController>(money);
@@ -120,8 +121,9 @@ void main() {
     expect(find.text('bus_money.stat_income'), findsOneWidget);
   });
 
-  testWidgets('shows the loading skeleton on first load, not a ₹0 cockpit',
-      (tester) async {
+  testWidgets('shows the loading skeleton on first load, not a ₹0 cockpit', (
+    tester,
+  ) async {
     useTallSurface(tester);
     final money = _FakeMoneyController();
     Get.put<MoneyController>(money);
@@ -138,48 +140,51 @@ void main() {
   });
 
   testWidgets(
-      'a same-tour refresh (loadedOnce true) keeps the cockpit, no skeleton',
-      (tester) async {
+    'a same-tour refresh (loadedOnce true) keeps the cockpit, no skeleton',
+    (tester) async {
+      useTallSurface(tester);
+      final money = _FakeMoneyController();
+      Get.put<MoneyController>(money);
+      // Seed real data and mark the tour as already loaded once...
+      money.collections.assignAll([
+        Collection(
+          tourId: 't1',
+          busId: 'b1',
+          passengerId: 'p1',
+          seatId: 'A1',
+          amountDue: 1000,
+          amountReceived: 1000,
+        ),
+      ]);
+      money.loadedOnce.value = true;
+
+      await tester.pumpWidget(_harness());
+      await tester.pump();
+
+      // ...then start a background refresh: isLoading flips true again, but
+      // loadedOnce is still true, so the `&& !loadedOnce` clause must suppress
+      // the skeleton and keep the existing cockpit on screen.
+      money.isLoading.value = true;
+      await tester.pump();
+
+      expect(find.byType(MoneyLoadingSkeleton), findsNothing);
+      expect(find.text('bus_money.stat_collected'), findsOneWidget);
+    },
+  );
+
+  testWidgets('pull-to-refresh calls refreshForTour for this tour', (
+    tester,
+  ) async {
     useTallSurface(tester);
     final money = _FakeMoneyController();
     Get.put<MoneyController>(money);
-    // Seed real data and mark the tour as already loaded once...
-    money.collections.assignAll([
-      Collection(
-        tourId: 't1',
-        busId: 'b1',
-        passengerId: 'p1',
-        seatId: 'A1',
-        amountDue: 1000,
-        amountReceived: 1000,
-      ),
-    ]);
-    money.loadedOnce.value = true;
 
     await tester.pumpWidget(_harness());
     await tester.pump();
 
-    // ...then start a background refresh: isLoading flips true again, but
-    // loadedOnce is still true, so the `&& !loadedOnce` clause must suppress
-    // the skeleton and keep the existing cockpit on screen.
-    money.isLoading.value = true;
-    await tester.pump();
-
-    expect(find.byType(MoneyLoadingSkeleton), findsNothing);
-    expect(find.text('bus_money.stat_collected'), findsOneWidget);
-  });
-
-  testWidgets('pull-to-refresh calls refreshForTour for this tour',
-      (tester) async {
-    useTallSurface(tester);
-    final money = _FakeMoneyController();
-    Get.put<MoneyController>(money);
-
-    await tester.pumpWidget(_harness());
-    await tester.pump();
-
-    final indicator =
-        tester.widget<RefreshIndicator>(find.byType(RefreshIndicator));
+    final indicator = tester.widget<RefreshIndicator>(
+      find.byType(RefreshIndicator),
+    );
     await indicator.onRefresh();
 
     expect(money.refreshedCalled, isTrue);

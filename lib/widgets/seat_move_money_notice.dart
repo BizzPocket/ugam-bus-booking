@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../design/ugam.dart';
 import '../models/bus_details.dart';
 import '../models/tour.dart';
-import '../screens/collection_screen.dart';
+import '../screens/bus_screen.dart';
 import '../services/collection_reconciler.dart';
 import '../utils/app_snackbar.dart';
 import '../utils/formatters.dart';
@@ -110,9 +110,10 @@ class SeatMoveMoneyNotice {
       return;
     }
     Get.to(
-      () => CollectionScreen(
+      () => BusScreen(
         tour: tour,
         bus: bus!,
+        initialTab: BusTab.riders,
         highlightPassengerId: delta.passengerId,
       ),
       transition: Transition.cupertino,

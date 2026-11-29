@@ -1,8 +1,8 @@
-part of '../collection_screen.dart';
+part of '../bus_screen.dart';
 
 /// Money writes for one seat line: mark paid (with undo), undo a recorded
 /// payment, and the numpad settle sheet.
-extension _CollectionActions on _CollectionScreenState {
+extension _CollectionActions on _BusRidersTabState {
   /// One-tap full settlement for a shortfall row: records the entire
   /// [_SeatCollectionLine.due] as received (no refund) and squares the line.
   /// Pure reuse of [MoneyController.upsertCollection] with the exact Collection

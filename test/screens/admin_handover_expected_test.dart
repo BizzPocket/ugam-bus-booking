@@ -9,7 +9,7 @@ import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/collection.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/bus_money_screen.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The ADMIN half of the handover-expectation bug, and the provenance the
@@ -55,38 +55,38 @@ class _CapturingMoneyController extends MoneyController {
 }
 
 Bus _bus() => Bus(
-      id: 'b1',
-      tourId: 't1',
-      name: 'Vantara',
-      busType: 'Sleeper',
-      layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
-    );
+  id: 'b1',
+  tourId: 't1',
+  name: 'Vantara',
+  busType: 'Sleeper',
+  layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
+);
 
 Tour _tour() => Tour(
-      id: 't1',
-      title: 'Dwarka Yatra',
-      fromCity: 'Surat',
-      toCity: 'Dwarka',
-      departureDate: DateTime(2026, 7, 1),
-      pricePerSeat: 1200,
-      buses: [_bus()],
-    );
+  id: 't1',
+  title: 'Dwarka Yatra',
+  fromCity: 'Surat',
+  toCity: 'Dwarka',
+  departureDate: DateTime(2026, 7, 1),
+  pricePerSeat: 1200,
+  buses: [_bus()],
+);
 
 Widget _harness() => EasyLocalization(
-      supportedLocales: const [Locale('en')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      startLocale: const Locale('en'),
-      child: Builder(
-        builder: (context) => GetMaterialApp(
-          theme: ThemeData(brightness: Brightness.dark),
-          localizationsDelegates: context.localizationDelegates,
-          supportedLocales: context.supportedLocales,
-          locale: context.locale,
-          home: BusMoneyScreen(tour: _tour(), bus: _bus()),
-        ),
-      ),
-    );
+  supportedLocales: const [Locale('en')],
+  path: 'assets/translations',
+  fallbackLocale: const Locale('en'),
+  startLocale: const Locale('en'),
+  child: Builder(
+    builder: (context) => GetMaterialApp(
+      theme: ThemeData(brightness: Brightness.dark),
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      home: BusScreen(tour: _tour(), bus: _bus(), initialTab: BusTab.ledger),
+    ),
+  ),
+);
 
 void main() {
   setUpAll(() async {
@@ -181,8 +181,9 @@ void main() {
       expect(money.recorded.single.handedOverAmount, 20000);
     });
 
-    testWidgets('a SECOND handover expects only what is still owed',
-        (tester) async {
+    testWidgets('a SECOND handover expects only what is still owed', (
+      tester,
+    ) async {
       // ₹20,000 collected, ₹5,000 already handed to the office. The admin
       // records the rest.
       final money = controllerWith(
@@ -210,40 +211,44 @@ void main() {
       expect(
         money.recorded.single.expectedAmount,
         15000,
-        reason: 'the row must expect the ₹15,000 outstanding, not the ₹20,000 '
+        reason:
+            'the row must expect the ₹15,000 outstanding, not the ₹20,000 '
             'gross — ₹5,000 of which the office already holds',
       );
     });
 
-    testWidgets('two sequential partials each expect the balance of the moment',
-        (tester) async {
-      // ₹20,000 in hand, handed over ₹8,000 then ₹12,000. The recorded
-      // expectations must be ₹20,000 then ₹12,000 — never ₹20,000 twice, which
-      // is what made the ledger show two rows both claiming the full gross.
-      useTallSurface(tester);
-      final money = controllerWith(20000);
-      await mount(tester, money);
+    testWidgets(
+      'two sequential partials each expect the balance of the moment',
+      (tester) async {
+        // ₹20,000 in hand, handed over ₹8,000 then ₹12,000. The recorded
+        // expectations must be ₹20,000 then ₹12,000 — never ₹20,000 twice, which
+        // is what made the ledger show two rows both claiming the full gross.
+        useTallSurface(tester);
+        final money = controllerWith(20000);
+        await mount(tester, money);
 
-      await openSheet(tester);
-      await tester.enterText(find.byType(TextField).first, '8000');
-      await saveSheet(tester);
+        await openSheet(tester);
+        await tester.enterText(find.byType(TextField).first, '8000');
+        await saveSheet(tester);
 
-      await handOverThePrefill(tester);
+        await handOverThePrefill(tester);
 
-      expect(
-        money.recorded.map((h) => h.expectedAmount).toList(),
-        [20000, 12000],
-      );
-      expect(
-        money.recorded.map((h) => h.handedOverAmount).toList(),
-        [8000, 12000],
-      );
-    });
+        expect(money.recorded.map((h) => h.expectedAmount).toList(), [
+          20000,
+          12000,
+        ]);
+        expect(money.recorded.map((h) => h.handedOverAmount).toList(), [
+          8000,
+          12000,
+        ]);
+      },
+    );
   });
 
   group('who recorded the settlement', () {
-    testWidgets('the row names the handler for a handler-filed settlement',
-        (tester) async {
+    testWidgets('the row names the handler for a handler-filed settlement', (
+      tester,
+    ) async {
       useTallSurface(tester);
       final money = controllerWith(
         20000,
@@ -286,8 +291,9 @@ void main() {
       expect(find.text(tr('bus_money.handover_by_handler')), findsNothing);
     });
 
-    testWidgets('two rows from different sources are told apart',
-        (tester) async {
+    testWidgets('two rows from different sources are told apart', (
+      tester,
+    ) async {
       useTallSurface(tester);
       final money = controllerWith(
         20000,

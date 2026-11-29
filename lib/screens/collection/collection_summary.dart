@@ -1,4 +1,4 @@
-part of '../collection_screen.dart';
+part of '../bus_screen.dart';
 
 class _SummaryHeader extends StatelessWidget {
   final double collected;

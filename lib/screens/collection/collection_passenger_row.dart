@@ -1,4 +1,4 @@
-part of '../collection_screen.dart';
+part of '../bus_screen.dart';
 
 String? _tripLabel(TripType t) => switch (t) {
   TripType.roundTrip => null,

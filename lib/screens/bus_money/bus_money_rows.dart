@@ -1,4 +1,4 @@
-part of '../bus_money_screen.dart';
+part of '../bus_screen.dart';
 
 class _ExpenseRow extends StatelessWidget {
   final Expense expense;

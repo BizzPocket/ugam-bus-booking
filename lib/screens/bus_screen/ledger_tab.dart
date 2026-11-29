@@ -1,42 +1,20 @@
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:uuid/uuid.dart';
+part of '../bus_screen.dart';
 
-import '../controllers/money_controller.dart';
-import '../controllers/tour_controller.dart';
-import '../design/ugam.dart';
-import '../models/bus_details.dart';
-import '../models/bus_handover.dart';
-import '../models/expense.dart';
-import '../models/income_entry.dart';
-import '../models/money_summary.dart';
-import '../models/tour.dart';
-import '../utils/formatters.dart';
-import '../widgets/money_loading_skeleton.dart';
-import 'collection_screen.dart';
-
-part 'bus_money/bus_money_sheets.dart';
-part 'bus_money/bus_money_cards.dart';
-part 'bus_money/bus_money_rows.dart';
-
-/// Per-bus money cockpit: collection summary, expense ledger, and the
-/// cash-handover record for one bus on a tour. Reads everything live from
-/// [MoneyController]'s obs lists and exposes add/delete sheets for
-/// expenses and handovers, plus a jump into the per-passenger collection
-/// screen. A tour-wide rollup card sits at the bottom.
-class BusMoneyScreen extends StatefulWidget {
+/// Per-bus money cockpit (the Ledger tab): collection summary, expense ledger,
+/// and the cash-handover record for one bus on a tour. Reads everything live
+/// from [MoneyController]'s obs lists and exposes add/delete sheets for
+/// expenses and handovers. Returns just the body; [BusScreen] owns the chrome.
+class _BusLedgerTab extends StatefulWidget {
   final Tour tour;
   final Bus bus;
 
-  const BusMoneyScreen({super.key, required this.tour, required this.bus});
+  const _BusLedgerTab({super.key, required this.tour, required this.bus});
 
   @override
-  State<BusMoneyScreen> createState() => _BusMoneyScreenState();
+  State<_BusLedgerTab> createState() => _BusLedgerTabState();
 }
 
-class _BusMoneyScreenState extends State<BusMoneyScreen> {
+class _BusLedgerTabState extends State<_BusLedgerTab> {
   final MoneyController controller = Get.find<MoneyController>();
 
   /// The CURRENT bus row, re-resolved from [TourController] on every build.
@@ -100,141 +78,84 @@ class _BusMoneyScreenState extends State<BusMoneyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return UgamScaffold(
-      body: SafeArea(
-        child: Column(
+    return Obx(() {
+      if (controller.isLoading.value && !controller.loadedOnce.value) {
+        return const MoneyLoadingSkeleton();
+      }
+      // A failed load leaves the money lists empty; show the shared
+      // retry rather than a ₹0 cockpit that reads as a settled bus.
+      if (_showLoadError) {
+        return UgamEmpty.error(
+          onRetry: () => controller.loadForTour(widget.tour.id),
+        );
+      }
+
+      final s = controller.summaryForBus(widget.bus.id);
+      final expenses = controller.expenses
+          .where((e) => e.busId == widget.bus.id)
+          .toList();
+      final handovers = controller.handovers
+          .where((h) => h.busId == widget.bus.id)
+          .toList();
+      final incomes = controller.incomes
+          .where((i) => i.busId == widget.bus.id)
+          .toList();
+
+      return RefreshIndicator(
+        // Chrome, not ownership — the pull spinner is neutral
+        // ink2 in every screen, so it never changes hue between
+        // tabs. (Unset used to mean `colorScheme.primary`, i.e.
+        // the accent; there is no theme hook for a spinner.)
+        color: UgamColors.of(context).ink2,
+        onRefresh: () => controller.refreshForTour(widget.tour.id),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          padding: const EdgeInsets.fromLTRB(
+            UgamSpacing.gutter,
+            UgamSpacing.lg,
+            UgamSpacing.gutter,
+            UgamSpacing.dockClearance,
+          ),
           children: [
-            UgamAppBar(
-              eyebrow: tr('bus_money.eyebrow'),
-              title: tr(
-                'bus_money.app_bar_title',
-                namedArgs: {'name': widget.bus.name},
+            // ── Hero figure: the ONE action number ─────────────
+            // Outstanding handover leads as a large tabular figure —
+            // it's what the agent must act on. Everything else is
+            // demoted to a quiet supporting row below.
+            _OutstandingHero(
+              // Clamp the *displayed* settlement figure at 0: the
+              // handover is rent-free (the admin settles the owner),
+              // but heavy ground spending before collections land can
+              // still take it negative, and "-30000 owed" is nonsense
+              // to show. Underlying net math is untouched.
+              amount: s.outstandingHandover < 0 ? 0.0 : s.outstandingHandover,
+              expected: s.expectedHandover < 0 ? 0.0 : s.expectedHandover,
+            ),
+            const SizedBox(height: UgamSpacing.xl),
+            _statTiles(s),
+            // Why the collected figure can exceed what this bus
+            // billed: cash stays with the bus that took it, while
+            // billed revenue follows whoever is seated NOW. Named
+            // here (the ledger is where the agent comes to ask
+            // "whose money is this?"), not just totalled.
+            if (s.detachedCash.abs() > 0.005) ...[
+              const SizedBox(height: UgamSpacing.md),
+              _DetachedCashCard(
+                amount: s.detachedCash,
+                names: _detachedPayerNames(),
               ),
-            ),
-            Expanded(
-              child: Obx(() {
-                if (controller.isLoading.value &&
-                    !controller.loadedOnce.value) {
-                  return const MoneyLoadingSkeleton();
-                }
-                // A failed load leaves the money lists empty; show the shared
-                // retry rather than a ₹0 cockpit that reads as a settled bus.
-                if (_showLoadError) {
-                  return UgamEmpty.error(
-                    onRetry: () => controller.loadForTour(widget.tour.id),
-                  );
-                }
-
-                final s = controller.summaryForBus(widget.bus.id);
-                final expenses = controller.expenses
-                    .where((e) => e.busId == widget.bus.id)
-                    .toList();
-                final handovers = controller.handovers
-                    .where((h) => h.busId == widget.bus.id)
-                    .toList();
-                final incomes = controller.incomes
-                    .where((i) => i.busId == widget.bus.id)
-                    .toList();
-                final t = controller.tourSummary();
-
-                return Stack(
-                  children: [
-                    RefreshIndicator(
-                      // Chrome, not ownership — the pull spinner is neutral
-                      // ink2 in every screen, so it never changes hue between
-                      // tabs. (Unset used to mean `colorScheme.primary`, i.e.
-                      // the accent; there is no theme hook for a spinner.)
-                      color: UgamColors.of(context).ink2,
-                      onRefresh: () =>
-                          controller.refreshForTour(widget.tour.id),
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: const EdgeInsets.fromLTRB(
-                          UgamSpacing.gutter,
-                          UgamSpacing.lg,
-                          UgamSpacing.gutter,
-                          UgamSpacing.dockClearance,
-                        ),
-                        children: [
-                          // ── Hero figure: the ONE action number ─────────────
-                          // Outstanding handover leads as a large tabular figure —
-                          // it's what the agent must act on. Everything else is
-                          // demoted to a quiet supporting row below.
-                          _OutstandingHero(
-                            // Clamp the *displayed* settlement figure at 0: the
-                            // handover is rent-free (the admin settles the owner),
-                            // but heavy ground spending before collections land can
-                            // still take it negative, and "-30000 owed" is nonsense
-                            // to show. Underlying net math is untouched.
-                            amount: s.outstandingHandover < 0
-                                ? 0.0
-                                : s.outstandingHandover,
-                            expected: s.expectedHandover < 0
-                                ? 0.0
-                                : s.expectedHandover,
-                          ),
-                          const SizedBox(height: UgamSpacing.xl),
-                          _statTiles(s),
-                          // Why the collected figure can exceed what this bus
-                          // billed: cash stays with the bus that took it, while
-                          // billed revenue follows whoever is seated NOW. Named
-                          // here (the ledger is where the agent comes to ask
-                          // "whose money is this?"), not just totalled.
-                          if (s.detachedCash.abs() > 0.005) ...[
-                            const SizedBox(height: UgamSpacing.md),
-                            _DetachedCashCard(
-                              amount: s.detachedCash,
-                              names: _detachedPayerNames(),
-                            ),
-                          ],
-                          const SizedBox(height: UgamSpacing.xl),
-
-                          // The "Collect from passengers" jump now lives in the
-                          // sticky bottom CTA (thumb-zone); the ledger scrolls under
-                          // it thanks to the dockClearance bottom padding above.
-                          ..._expensesSection(context, s, expenses),
-                          const SizedBox(height: UgamSpacing.xl),
-                          ..._incomeSection(context, incomes),
-                          const SizedBox(height: UgamSpacing.xl),
-                          ..._handoverSection(context, s, handovers),
-                          const SizedBox(height: UgamSpacing.xl),
-
-                          // ── Tour rollup ────────────────────────────────────
-                          _TourRollupCard(summary: t),
-                        ],
-                      ),
-                    ),
-                    // ── Sticky thumb-zone CTA ──────────────────────────
-                    // The screen's single solid-copper focal action: jump to
-                    // per-passenger collection. Ledger scrolls under it.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: UgamStickyCTA(
-                        child: UgamCTA(
-                          label: tr('bus_money.collect_from_passengers'),
-                          leadingIcon: Icons.groups_rounded,
-                          onPressed: () => Get.to(
-                            () => CollectionScreen(
-                              tour: widget.tour,
-                              bus: widget.bus,
-                            ),
-                            transition: Transition.cupertino,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }),
-            ),
+            ],
+            const SizedBox(height: UgamSpacing.xl),
+            ..._expensesSection(context, s, expenses),
+            const SizedBox(height: UgamSpacing.xl),
+            ..._incomeSection(context, incomes),
+            const SizedBox(height: UgamSpacing.xl),
+            ..._handoverSection(context, s, handovers),
           ],
         ),
-      ),
-    );
+      );
+    });
   }
 
   // ── Supporting stat grid (demoted) ─────────────────

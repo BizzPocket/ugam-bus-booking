@@ -2170,12 +2170,6 @@
     "handed_of": "{expected} में से {handed} सौंपा गया",
     "handover_by_handler": "हैंडलर ने दर्ज किया",
     "handover_by_admin": "एडमिन ने दर्ज किया",
-    "tour_totals": "टूर का कुल हिसाब",
-    "rollup_total_collected": "कुल एकत्रित",
-    "rollup_total_expenses": "कुल खर्च",
-    "rollup_total_income": "कुल अतिरिक्त आय",
-    "rollup_net": "शुद्ध",
-    "rollup_to_return": "लौटाना है",
     "expense_details": "विवरण",
     "bus_owner_rent": "बस मालिक का किराया",
     "malik_title": "बस मालिक हिसाब",
@@ -2202,9 +2196,7 @@
     "delete_income_body": "यह आय रिकॉर्ड स्थायी रूप से हटा दिया जाएगा. इसे वापस नहीं लाया जा सकता."
   },
   "collection": {
-    "eyebrow": "वित्त",
     "mark_paid": "भुगतान चिह्नित करें · {amount}",
-    "app_bar_title": "एकत्र राशि · {bus}",
     "trip_outbound_only": "केवल जाना",
     "trip_return_only": "केवल वापसी",
     "filter_all": "सभी",
@@ -3521,5 +3513,9 @@
     "err_record": "भुगतान दर्ज नहीं हो सका. कुछ पुष्टि नहीं हुई.",
     "err_send_qr": "QR साझा करने की शीट नहीं खुल सकी.",
     "err_confirm_after_paid": "भुगतान दर्ज हो गया, पर यात्री की पुष्टि नहीं हो सकी. फिर से टैप करें — भुगतान दोबारा दर्ज नहीं होगा."
+  },
+  "bus_screen": {
+    "tab_riders": "यात्री",
+    "tab_ledger": "हिसाब"
   }
 }

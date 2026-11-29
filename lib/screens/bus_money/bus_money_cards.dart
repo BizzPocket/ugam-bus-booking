@@ -1,4 +1,4 @@
-part of '../bus_money_screen.dart';
+part of '../bus_screen.dart';
 
 /// The screen's single focal figure: the outstanding handover this bus still
 /// owes the admin, shown as a large tabular number. Expected handover sits
@@ -300,62 +300,6 @@ class _BusMalikSettlementCard extends StatelessWidget {
           line(tr('bus_money.malik_remaining'), summary.busMalikPayable),
         ],
       ),
-    );
-  }
-}
-
-class _TourRollupCard extends StatelessWidget {
-  final TourMoneySummary summary;
-
-  const _TourRollupCard({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = UgamColors.of(context);
-    // The whole tour rollup collapses into ONE hero: the trip profit (billed
-    // basis) is the big figure and "cash so far" the caption — the same two
-    // numbers, under the same names, as every other money surface. It used to
-    // headline the CASH net here while the trip's P&L headlined the billed one.
-    // The component lines hide behind the chevron (progressive disclosure).
-    final net = summary.totalNetBilled;
-    final netTone = net < -0.005 ? c.warm : c.good;
-    return UgamHeroStat(
-      label: tr('bus_money.tour_totals'),
-      value: Formatters.formatMoneyInr(net),
-      tone: netTone,
-      secondary: tr(
-        'trip_pnl.cash_so_far_value',
-        namedArgs: {'n': Formatters.formatMoneyInr(summary.totalNet)},
-      ),
-      breakdown: [
-        HeroStatLine(
-          tr('trip_pnl.revenue'),
-          Formatters.formatMoneyInr(summary.totalRevenueBilled),
-        ),
-        HeroStatLine(
-          tr('bus_money.rollup_total_collected'),
-          Formatters.formatMoneyInr(summary.totalCollected),
-          tone: c.good,
-        ),
-        HeroStatLine(
-          tr('bus_money.rollup_total_income'),
-          Formatters.formatMoneyInr(summary.totalIncome),
-          tone: c.good,
-        ),
-        HeroStatLine(
-          tr('bus_money.rollup_total_expenses'),
-          Formatters.formatMoneyInr(summary.totalExpenses),
-          tone: c.warm,
-        ),
-        HeroStatLine(
-          tr('bus_money.stat_outstanding'),
-          Formatters.formatMoneyInr(summary.totalOutstandingHandover),
-        ),
-        HeroStatLine(
-          tr('bus_money.rollup_to_return'),
-          Formatters.formatMoneyInr(summary.totalToReturn),
-        ),
-      ],
     );
   }
 }

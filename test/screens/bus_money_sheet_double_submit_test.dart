@@ -10,7 +10,7 @@ import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/expense.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/bus_money_screen.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
 
 /// A slow money write on 2G: each save is held open by the test, so a second
 /// tap lands while the first is still on the wire.
@@ -34,27 +34,26 @@ class _SlowMoney extends MoneyController {
 }
 
 Bus _bus() => Bus(
-      id: 'b1',
-      name: 'Vantara',
-      busType: 'Sleeper',
-      layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
-    );
+  id: 'b1',
+  name: 'Vantara',
+  busType: 'Sleeper',
+  layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: 30),
+);
 
 Tour _tour() => Tour(
-      id: 't1',
-      title: 'Dwarka Yatra',
-      fromCity: 'Surat',
-      toCity: 'Dwarka',
-      departureDate: DateTime(2026, 7, 1),
-      pricePerSeat: 1200,
-      buses: [_bus()],
-    );
+  id: 't1',
+  title: 'Dwarka Yatra',
+  fromCity: 'Surat',
+  toCity: 'Dwarka',
+  departureDate: DateTime(2026, 7, 1),
+  pricePerSeat: 1200,
+  buses: [_bus()],
+);
 
 void main() {
   tearDown(Get.reset);
 
-  testWidgets(
-      'a double-tapped expense save posts ONCE, and the retry after a '
+  testWidgets('a double-tapped expense save posts ONCE, and the retry after a '
       'failure re-sends the SAME row id', (tester) async {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1.0;
@@ -62,10 +61,12 @@ void main() {
 
     final money = _SlowMoney();
     Get.put<MoneyController>(money);
-    await tester.pumpWidget(GetMaterialApp(
-      theme: ThemeData(brightness: Brightness.dark),
-      home: BusMoneyScreen(tour: _tour(), bus: _bus()),
-    ));
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        home: BusScreen(tour: _tour(), bus: _bus(), initialTab: BusTab.ledger),
+      ),
+    );
     await tester.pump();
 
     // Open "Add expense" (first section action).
@@ -83,8 +84,11 @@ void main() {
     await tester.pump();
     await tester.tap(cta, warnIfMissed: false);
     await tester.pump();
-    expect(money.saves, hasLength(1),
-        reason: 'the second tap must not post a second expense');
+    expect(
+      money.saves,
+      hasLength(1),
+      reason: 'the second tap must not post a second expense',
+    );
 
     // The write fails (timed out) — the sheet stays open for a retry.
     money.pending.single.completeError(Exception('timed out'));
@@ -94,8 +98,11 @@ void main() {
     await tester.tap(save);
     await tester.pump();
     expect(money.saves, hasLength(2));
-    expect(money.saves[1].id, money.saves[0].id,
-        reason: 'a save that landed but timed out must converge on one row');
+    expect(
+      money.saves[1].id,
+      money.saves[0].id,
+      reason: 'a save that landed but timed out must converge on one row',
+    );
 
     money.pending.last.complete();
     await tester.pumpAndSettle();

@@ -10,7 +10,7 @@ import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/seat_type.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/collection_screen.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
 
 class _FakeMoneyController extends MoneyController {
   @override
@@ -21,58 +21,45 @@ class _FakeMoneyController extends MoneyController {
 }
 
 Bus _bus() => Bus(
-      id: 'b1',
-      name: 'Vantara',
-      pricePerSeat: 2000,
-      layout: BusLayout(
-        rows: 1,
-        cols: 2,
-        grid: const [
-          SeatCell(
-            row: 0,
-            col: 0,
-            seatType: SeatType.seater,
-            seatId: 'S1',
-          ),
-          SeatCell(
-            row: 0,
-            col: 1,
-            seatType: SeatType.seater,
-            seatId: 'S2',
-          ),
-        ],
-      ),
-    );
+  id: 'b1',
+  name: 'Vantara',
+  pricePerSeat: 2000,
+  layout: BusLayout(
+    rows: 1,
+    cols: 2,
+    grid: const [
+      SeatCell(row: 0, col: 0, seatType: SeatType.seater, seatId: 'S1'),
+      SeatCell(row: 0, col: 1, seatType: SeatType.seater, seatId: 'S2'),
+    ],
+  ),
+);
 
 Passenger _passenger({
   required String id,
   required String name,
   required String seatId,
-}) =>
-    Passenger(
-      id: id,
-      tourId: 't1',
-      name: name,
-      phone: '9876543210',
-      assignedSeats: [SeatAssignment(busId: 'b1', seatId: seatId)],
-      requestLines: const [
-        RequestLine(seatType: SeatType.seater, qty: 1),
-      ],
-    );
+}) => Passenger(
+  id: id,
+  tourId: 't1',
+  name: name,
+  phone: '9876543210',
+  assignedSeats: [SeatAssignment(busId: 'b1', seatId: seatId)],
+  requestLines: const [RequestLine(seatType: SeatType.seater, qty: 1)],
+);
 
 Tour _tour() => Tour(
-      id: 't1',
-      title: 'Dwarka Yatra',
-      fromCity: 'Surat',
-      toCity: 'Dwarka',
-      departureDate: DateTime(2026, 7, 1),
-      pricePerSeat: 2000,
-      buses: [_bus()],
-      passengers: [
-        _passenger(id: 'p1', name: 'Riya Shah', seatId: 'S1'),
-        _passenger(id: 'p2', name: 'Amit Patel', seatId: 'S2'),
-      ],
-    );
+  id: 't1',
+  title: 'Dwarka Yatra',
+  fromCity: 'Surat',
+  toCity: 'Dwarka',
+  departureDate: DateTime(2026, 7, 1),
+  pricePerSeat: 2000,
+  buses: [_bus()],
+  passengers: [
+    _passenger(id: 'p1', name: 'Riya Shah', seatId: 'S1'),
+    _passenger(id: 'p2', name: 'Amit Patel', seatId: 'S2'),
+  ],
+);
 
 void main() {
   tearDown(Get.reset);
@@ -84,46 +71,48 @@ void main() {
   }
 
   testWidgets(
-      'highlightPassengerId selects to-collect filter when rider owes',
-      (tester) async {
-    useTallSurface(tester);
-    final money = _FakeMoneyController();
-    Get.put<MoneyController>(money);
-    money.collections.assignAll([
-      Collection(
-        tourId: 't1',
-        busId: 'b1',
-        passengerId: 'p1',
-        seatId: 'S1',
-        amountDue: 2000,
-        amountReceived: 1600,
-      ),
-      Collection(
-        tourId: 't1',
-        busId: 'b1',
-        passengerId: 'p2',
-        seatId: 'S2',
-        amountDue: 2000,
-        amountReceived: 2000,
-      ),
-    ]);
-    money.loadedOnce.value = true;
-
-    await tester.pumpWidget(
-      GetMaterialApp(
-        theme: ThemeData(brightness: Brightness.dark),
-        home: CollectionScreen(
-          tour: _tour(),
-          bus: _bus(),
-          highlightPassengerId: 'p1',
+    'highlightPassengerId selects to-collect filter when rider owes',
+    (tester) async {
+      useTallSurface(tester);
+      final money = _FakeMoneyController();
+      Get.put<MoneyController>(money);
+      money.collections.assignAll([
+        Collection(
+          tourId: 't1',
+          busId: 'b1',
+          passengerId: 'p1',
+          seatId: 'S1',
+          amountDue: 2000,
+          amountReceived: 1600,
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(); // post-frame highlight filter
+        Collection(
+          tourId: 't1',
+          busId: 'b1',
+          passengerId: 'p2',
+          seatId: 'S2',
+          amountDue: 2000,
+          amountReceived: 2000,
+        ),
+      ]);
+      money.loadedOnce.value = true;
 
-    expect(find.text('Riya Shah'), findsOneWidget);
-    // Settled rider is hidden once To collect filter is applied.
-    expect(find.text('Amit Patel'), findsNothing);
-  });
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: BusScreen(
+            initialTab: BusTab.riders,
+            tour: _tour(),
+            bus: _bus(),
+            highlightPassengerId: 'p1',
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(); // post-frame highlight filter
+
+      expect(find.text('Riya Shah'), findsOneWidget);
+      // Settled rider is hidden once To collect filter is applied.
+      expect(find.text('Amit Patel'), findsNothing);
+    },
+  );
 }

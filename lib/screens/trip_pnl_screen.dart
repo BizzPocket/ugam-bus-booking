@@ -13,7 +13,7 @@ import '../utils/app_nav.dart';
 import '../utils/formatters.dart';
 import '../widgets/money_loading_skeleton.dart';
 import 'add_bus_screen.dart';
-import 'bus_money_screen.dart';
+import 'bus_screen.dart';
 
 part 'trip_pnl/trip_pnl_cards.dart';
 
@@ -92,7 +92,7 @@ class _TripPnlScreenState extends State<TripPnlScreen> {
   /// (tour_money_board_screen.dart:61-66).
   void _openBus(Tour tour, Bus bus) {
     Get.to(
-      () => BusMoneyScreen(tour: tour, bus: bus),
+      () => BusScreen(tour: tour, bus: bus, initialTab: BusTab.ledger),
       transition: Transition.cupertino,
     );
   }
