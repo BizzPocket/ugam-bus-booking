@@ -24,20 +24,23 @@ class PriceBandColor {
   /// standard) get the most legible colours first. Cycles for unusually many
   /// bands. None sit on the GO-cyan or RET-violet trip hues.
   static const List<Color> _palette = [
-    // Band 0 stays well clear of the cobalt accent (~222°, "my seat"), mint
-    // (money), rose (lady seated) and red (danger).
-    Color(0xFF64F04F), // leaf green ~112°
-    Color(0xFF46C28A), // green      ~155°
-    Color(0xFFE86BA6), // pink       ~330°
-    Color(0xFFD9A93A), // gold       ~46°
-    Color(0xFFE0664F), // coral      ~9°
-    Color(0xFF9BC24A), // lime       ~80°
+    // Band 0 was a blue (~217°) until the accent became cobalt (~222°, "my
+    // seat"); a wash that close to the accent read as a selection. Gold took
+    // its place: with amber gone from the theme it is the hue furthest from
+    // cobalt, mint (money), rose (lady seated) and red (danger). A sixth hue
+    // could only be another green, which a 16% wash cannot tell apart from its
+    // neighbours, so the palette is five and cycles.
+    Color(0xFFD9A93A), // gold  ~46°
+    Color(0xFF46C28A), // green ~155°
+    Color(0xFFE86BA6), // pink  ~330°
+    Color(0xFFE0664F), // coral ~9°
+    Color(0xFF9BC24A), // lime  ~80°
   ];
 
   /// Full-strength colour for the band at [index] (0-based). Used for the band
   /// KEY swatch. Stable for a given index.
   static Color forIndex(int index) {
-    if (_palette.isEmpty) return const Color(0xFF64F04F);
+    if (_palette.isEmpty) return const Color(0xFFD9A93A);
     final i = index % _palette.length;
     return _palette[i < 0 ? i + _palette.length : i];
   }
