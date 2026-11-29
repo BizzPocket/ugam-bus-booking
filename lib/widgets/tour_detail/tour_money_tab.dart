@@ -13,9 +13,8 @@ import '../../screens/trip_money_screen.dart';
 /// raised by Tour detail's bottom action ([TripMoneyTotalsBar]).
 class TourMoneyTab extends StatefulWidget {
   final Tour tour;
-  final UgamColorSet c;
 
-  const TourMoneyTab({super.key, required this.tour, required this.c});
+  const TourMoneyTab({super.key, required this.tour});
 
   @override
   State<TourMoneyTab> createState() => _TourMoneyTabState();

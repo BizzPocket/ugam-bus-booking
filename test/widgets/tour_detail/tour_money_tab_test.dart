@@ -104,7 +104,7 @@ void main() {
       (Get.find<TourController>()).tours.assignAll([_tour('tA'), tourB]);
 
       await tester.pumpWidget(
-        _sliverHost(TourMoneyTab(tour: tourB, c: UgamColors.dark)),
+        _sliverHost(TourMoneyTab(tour: tourB)),
       );
       await tester.pump();
 
@@ -122,7 +122,7 @@ void main() {
       (Get.find<TourController>()).tours.assignAll([tourA]);
 
       await tester.pumpWidget(
-        _sliverHost(TourMoneyTab(tour: tourA, c: UgamColors.dark)),
+        _sliverHost(TourMoneyTab(tour: tourA)),
       );
       await tester.pump();
 

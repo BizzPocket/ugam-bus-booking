@@ -41,7 +41,9 @@ enum BusTab { riders, ledger }
 
 /// One screen per bus on a tour, with two tabs: **Riders** (per-passenger
 /// cash collection) and **Ledger** (expenses, income, handover to admin).
-/// Only the active tab is built.
+/// Both tabs stay alive once visited (an [IndexedStack], each built lazily on
+/// its first visit), so a filter, scroll position or highlight survives a
+/// round trip between them. The tour is loaded ONCE, here.
 class BusScreen extends StatefulWidget {
   final Tour tour;
   final Bus bus;
@@ -66,6 +68,23 @@ class BusScreen extends StatefulWidget {
 class _BusScreenState extends State<BusScreen> {
   late BusTab _tab = widget.initialTab;
 
+  /// Tabs built so far; an unvisited tab costs nothing until first shown.
+  late final Set<BusTab> _visited = {widget.initialTab};
+
+  @override
+  void initState() {
+    super.initState();
+    // Warm the global pickup list once so the per-name code tags can resolve.
+    if (Get.isRegistered<PickupController>()) {
+      Get.find<PickupController>().ensureLoaded();
+    }
+    // The ONE tour load for this screen; tabs only pull-to-refresh.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Get.find<MoneyController>().loadForTour(widget.tour.id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return UgamScaffold(
@@ -88,7 +107,10 @@ class _BusScreenState extends State<BusScreen> {
               ),
               child: UgamTabPills(
                 currentIndex: _tab.index,
-                onChanged: (i) => setState(() => _tab = BusTab.values[i]),
+                onChanged: (i) => setState(() {
+                  _tab = BusTab.values[i];
+                  _visited.add(_tab);
+                }),
                 items: [
                   UgamTabItem(label: tr('bus_screen.tab_riders')),
                   UgamTabItem(label: tr('bus_screen.tab_ledger')),
@@ -96,19 +118,26 @@ class _BusScreenState extends State<BusScreen> {
               ),
             ),
             Expanded(
-              child: switch (_tab) {
-                BusTab.riders => _BusRidersTab(
-                  key: const ValueKey('bus-tab-riders'),
-                  tour: widget.tour,
-                  bus: widget.bus,
-                  highlightPassengerId: widget.highlightPassengerId,
-                ),
-                BusTab.ledger => _BusLedgerTab(
-                  key: const ValueKey('bus-tab-ledger'),
-                  tour: widget.tour,
-                  bus: widget.bus,
-                ),
-              },
+              child: IndexedStack(
+                index: _tab.index,
+                children: [
+                  _visited.contains(BusTab.riders)
+                      ? _BusRidersTab(
+                          key: const ValueKey('bus-tab-riders'),
+                          tour: widget.tour,
+                          bus: widget.bus,
+                          highlightPassengerId: widget.highlightPassengerId,
+                        )
+                      : const SizedBox.shrink(),
+                  _visited.contains(BusTab.ledger)
+                      ? _BusLedgerTab(
+                          key: const ValueKey('bus-tab-ledger'),
+                          tour: widget.tour,
+                          bus: widget.bus,
+                        )
+                      : const SizedBox.shrink(),
+                ],
+              ),
             ),
           ],
         ),

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:occubusbooking/controllers/money_controller.dart';
 import 'package:occubusbooking/controllers/tour_controller.dart';
-import 'package:occubusbooking/design/ugam.dart';
 import 'package:occubusbooking/models/bus_details.dart';
 import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/payment_claim.dart';
@@ -141,7 +140,7 @@ void main() {
         body: Builder(
           builder: (context) => CustomScrollView(
             slivers: [
-              TourMoneyTab(tour: _tour(), c: UgamColors.of(context)),
+              TourMoneyTab(tour: _tour()),
             ],
           ),
         ),

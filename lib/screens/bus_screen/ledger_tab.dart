@@ -43,14 +43,6 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
       controller.handovers.isEmpty &&
       controller.incomes.isEmpty;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.loadForTour(widget.tour.id);
-    });
-  }
-
   /// Who the bus's "detached" cash was taken from — riders with a collection on
   /// THIS bus who hold no seat here any more (moved to another bus, or
   /// unseated). Mirrors [BusMoneySummary.detachedCash]'s rule exactly, so the
@@ -116,7 +108,9 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
             UgamSpacing.gutter,
             UgamSpacing.lg,
             UgamSpacing.gutter,
-            UgamSpacing.dockClearance,
+            // A pushed route covers the dock, and the old sticky CTA this
+            // padding cleared is gone.
+            UgamSpacing.xxl,
           ),
           children: [
             // ── Hero figure: the ONE action number ─────────────

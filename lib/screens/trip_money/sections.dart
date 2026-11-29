@@ -10,10 +10,6 @@ class _TripMoneyBody {
   const _TripMoneyBody.children(this.children) : state = null;
 }
 
-/// Pads a full-height state (empty / error / skeleton) back out to the whole
-/// body slot — [UgamEmpty] is a [Center] and would otherwise shrink-wrap.
-Widget _fillSlot(Widget child) => SizedBox.expand(child: child);
-
 /// True only when the money load failed AND nothing is already held — so a
 /// transient read failure shows a retry instead of an all-zero figure. Reads
 /// the money obs, so it stays reactive inside the calling [Obx].
@@ -38,6 +34,40 @@ String _busCount(int n) => n == 1
 /// True when this bus has no rent entered — "Rent ₹0" is exactly the ambiguity
 /// that lets a missing cost pass for a free bus, so it is said in words.
 bool _rentMissing(Bus bus) => bus.busPrice <= 0;
+
+/// "Rent ₹X · Malik ₹Y", or "rent not set" for a bus without rent — "Rent ₹0"
+/// is the ambiguity that lets a missing cost pass for a free bus.
+String _busPnlSubtitle(Bus bus, BusMoneySummary s) {
+  if (_rentMissing(bus)) return tr('trip_pnl.rent_not_set');
+  final rent = tr(
+    'trip_pnl.rent',
+    namedArgs: {'n': Formatters.formatMoneyInr(bus.busPrice)},
+  );
+  if (s.busMalikPayable <= 0.005) return rent;
+  final malik = tr(
+    'trip_pnl.malik_remaining',
+    namedArgs: {'n': Formatters.formatMoneyInr(s.busMalikPayable)},
+  );
+  return '$rent · $malik';
+}
+
+/// Indexes (into [summaries]) of the buses the Dues section lists: any bus
+/// that needs action OR has money to collect or to return. Decided here from
+/// the summary's own fields, so a refund-only bus is not dropped.
+List<int> _duesBusIndexes(
+  MoneyController money,
+  List<Bus> buses,
+  List<BusMoneySummary> summaries,
+) {
+  const eps = 0.005;
+  return [
+    for (var i = 0; i < buses.length; i++)
+      if (money.stateForBusSummary(summaries[i]) == BusMoneyState.actionNeeded ||
+          summaries[i].toCollectTotal > eps ||
+          summaries[i].toReturnTotal > eps)
+        i,
+  ];
+}
 
 /// Every bus drill-down and the Add-bus CTA push the same way the old money
 /// screens did: Cupertino via GetX.
@@ -136,6 +166,13 @@ _TripMoneyBody _tripMoneyBody(
   final tourSummary = money.tourSummary();
   final summaries = money.summariesForBuses(buses.map((b) => b.id));
 
+  // Pending work lives behind the Dues pill, so the pill carries its count:
+  // claims + seat holds + buses the Dues section lists. Null (no badge) at 0.
+  final pendingCount =
+      money.pendingClaims.length +
+      money.pendingSeatHolds.length +
+      _duesBusIndexes(money, buses, summaries).length;
+
   final pills = UgamEnter(
     child: Padding(
       padding: const EdgeInsets.only(bottom: UgamSpacing.lg),
@@ -144,7 +181,10 @@ _TripMoneyBody _tripMoneyBody(
         onChanged: (i) => onSectionChanged(TripMoneySection.values[i]),
         items: [
           UgamTabItem(label: tr('trip_money.section_profit')),
-          UgamTabItem(label: tr('trip_money.section_dues')),
+          UgamTabItem(
+            label: tr('trip_money.section_dues'),
+            count: pendingCount > 0 ? pendingCount : null,
+          ),
           UgamTabItem(label: tr('trip_money.section_buses')),
         ],
       ),
@@ -235,14 +275,17 @@ List<Widget> _duesSection(
   UgamColorSet c,
 ) {
   final buses = tour.buses;
-  final actionable = <int>[
-    for (var i = 0; i < buses.length; i++)
-      if (money.stateForBusSummary(summaries[i]) == BusMoneyState.actionNeeded)
-        i,
-  ];
+  final actionable = _duesBusIndexes(money, buses, summaries);
   final claims = money.pendingClaims;
   final holds = money.pendingSeatHolds;
-  final nothingDue = claims.isEmpty && holds.isEmpty && actionable.isEmpty;
+  const eps = 0.005;
+  // Said only when truly nothing is owed either way: the to-collect and
+  // to-return totals are both zero and there is no claim or hold.
+  final nothingDue =
+      claims.isEmpty &&
+      holds.isEmpty &&
+      summary.totalToCollect <= eps &&
+      summary.totalToReturn <= eps;
 
   return [
     if (claims.isNotEmpty) ...[
@@ -263,7 +306,7 @@ List<Widget> _duesSection(
       child: _ToCollectCard(summary: summary, claimCount: claims.length, c: c),
     ),
     const SizedBox(height: UgamSpacing.lg),
-    if (nothingDue)
+    if (nothingDue && actionable.isEmpty)
       Padding(
         padding: const EdgeInsets.symmetric(vertical: UgamSpacing.lg),
         child: Center(
@@ -320,7 +363,12 @@ List<Widget> _busesSection(
                 onCollect: () => _collectForBus(tour, buses[i]),
                 c: c,
               ),
-              _BusProfitFooter(bus: buses[i], summary: summaries[i], c: c),
+              _BusProfitFooter(
+                tour: tour,
+                bus: buses[i],
+                summary: summaries[i],
+                c: c,
+              ),
             ],
           ),
         ),
@@ -335,11 +383,13 @@ List<Widget> _busesSection(
 /// The bus's own profit (billed fares − rent − expenses) under its money row,
 /// plus a plain-words note when the rent was never entered.
 class _BusProfitFooter extends StatelessWidget {
+  final Tour tour;
   final Bus bus;
   final BusMoneySummary summary;
   final UgamColorSet c;
 
   const _BusProfitFooter({
+    required this.tour,
     required this.bus,
     required this.summary,
     required this.c,
@@ -362,13 +412,21 @@ class _BusProfitFooter extends StatelessWidget {
             value: summary.netBilled,
             c: c,
           ),
-          if (_rentMissing(bus)) ...[
-            const SizedBox(height: UgamSpacing.xs),
-            Text(
-              tr('trip_pnl.rent_not_set'),
-              style: UgamText.caption.copyWith(color: c.ink2),
-            ),
-          ],
+          const SizedBox(height: UgamSpacing.xs),
+          // Rent (or "rent not set"), owner remaining, and the berth count —
+          // the per-bus detail the old by-bus card and Money tab carried.
+          Wrap(
+            children: [
+              Text(
+                _busPnlSubtitle(bus, summary),
+                style: UgamText.caption.copyWith(color: c.ink2),
+              ),
+              Text(
+                ' · ${tr('tour_detail.seats_count', namedArgs: {'n': '${tour.occupiedBerthsFor(bus.id)}'})}',
+                style: UgamText.caption.copyWith(color: c.ink2),
+              ),
+            ],
+          ),
         ],
       ),
     );

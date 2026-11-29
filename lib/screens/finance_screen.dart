@@ -81,18 +81,21 @@ class _FinanceScreenState extends State<FinanceScreen> {
 
   /// A trip row opens that trip's money on its Profit section — the report is
   /// about money, and [TripMoneyScreen] hydrates an archived tour on open
-  /// (cold start skips completed rosters) and links on to each bus.
+  /// (cold start skips completed rosters) and links on to each bus. Its
+  /// app-bar "Trip details" action reaches the full trip (seat history,
+  /// passengers, activity).
   void _openTour(TourFinance tf) {
-    // Start the roster fetch now so it overlaps the push animation; the detail
-    // screen's own call then joins this in-flight request.
+    // Start the roster fetch now so it overlaps the push animation; the money
+    // screen's own roster call then joins this in-flight request. Roster only:
+    // the money screen needs no seat layouts.
     if (Get.isRegistered<TourController>()) {
       // ignore: unawaited_futures
       Get.find<TourController>()
-          .ensureTourReadyForSeating(tf.tourId)
+          .ensureTourHydrated(tf.tourId)
           .catchError((_) {});
     }
     Get.to(
-      () => TripMoneyScreen(tourId: tf.tourId),
+      () => TripMoneyScreen(tourId: tf.tourId, showTripDetailsLink: true),
       transition: Transition.cupertino,
     );
   }

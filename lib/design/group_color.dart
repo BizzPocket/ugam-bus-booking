@@ -8,13 +8,12 @@ import 'package:flutter/material.dart';
 /// and the sequence never exactly repeats, so even adjacent groups stay
 /// distinguishable for an unbounded count.
 ///
-/// All hues are deliberately kept OUT of three reserved bands so a group ring is
+/// All hues are deliberately kept OUT of four reserved bands so a group ring is
 /// never confused with another tile signal:
 ///   * warm-amber attention band (~25-55 deg) — that hue belongs to the `warm`
 ///     priority / forward ring (occupant.isPriorityApproved, cell.forward).
-///   * coffee / mocha accent band (~20-35 deg, low saturation) — the brand
-///     `accent`. Group rings stay high-saturation, which separates them from
-///     the muted coffee even where the hues are near.
+///   * cobalt accent band (~205-240 deg) — the brand `accent` (Brand.cobalt
+///     ~222 deg), which marks "my seat". A group ring must never read as it.
 ///   * one-way cool-cyan band around [kOneWayTint] (~190 deg) — reserved for the
 ///     outbound (GO) one-way trip treatment. Group hues skip a guard window
 ///     around it.
@@ -52,39 +51,35 @@ class GroupColor {
   static const double _warmCenter = 40;
   static const double _oneWayHalfWidth = 12; // covers ~178-202 around 190
   static const double _returnHalfWidth = 12; // covers ~272-296 around 284
+  static const double _cobaltCenter = 222; // Brand.cobalt, ~222 deg
+  static const double _cobaltHalfWidth = 18; // covers ~204-240 around 222
+
+  /// The reserved bands as `[start, end]` degree pairs on the 0..360 wheel.
+  /// Exposed for tests that assert no group colour lands in one.
+  @visibleForTesting
+  static const List<List<double>> reservedBands = [
+    [_warmCenter - _warmHalfWidth, _warmCenter + _warmHalfWidth],
+    [_oneWayHue - _oneWayHalfWidth, _oneWayHue + _oneWayHalfWidth],
+    [_cobaltCenter - _cobaltHalfWidth, _cobaltCenter + _cobaltHalfWidth],
+    [_returnHue - _returnHalfWidth, _returnHue + _returnHalfWidth],
+  ];
 
   /// Maps a raw wheel hue into the allowed band by skipping the reserved
   /// warm-amber, GO one-way, and RET return guard windows. The hue is remapped
   /// onto a continuous "allowed" circle then projected back, so the golden-angle
   /// spread is preserved while no output ever lands in a reserved window.
   static double _avoidReservedBands(double rawHue) {
-    // Total width removed from the 360 deg wheel by the guard windows.
-    const warmSpan = _warmHalfWidth * 2;
-    const oneWaySpan = _oneWayHalfWidth * 2;
-    const returnSpan = _returnHalfWidth * 2;
-    const allowedSpan = 360 - warmSpan - oneWaySpan - returnSpan;
+    // Windows sorted by start; each is [start, end] and none wraps past 360.
+    final windows = [...reservedBands]..sort((a, b) => a[0].compareTo(b[0]));
+    final removed = windows.fold<double>(0, (sum, w) => sum + (w[1] - w[0]));
+    final allowedSpan = 360 - removed;
 
-    // Position on the shrunken allowed circle.
-    var t = (rawHue % 360) / 360 * allowedSpan;
-
-    // Build the allowed circle by walking 0..360 and skipping the windows.
-    final warmStart = (_warmCenter - _warmHalfWidth) % 360;
-    final oneWayStart = (_oneWayHue - _oneWayHalfWidth) % 360;
-    final returnStart = (_returnHue - _returnHalfWidth) % 360;
-
-    // Order the windows by their start so we can project linearly: each window
-    // the projected hue has reached shifts it past that window's full width.
-    final windows = <List<double>>[
-      [warmStart, warmStart + warmSpan],
-      [oneWayStart, oneWayStart + oneWaySpan],
-      [returnStart, returnStart + returnSpan],
-    ]..sort((a, b) => a[0].compareTo(b[0]));
-
-    var hue = t;
+    // Position on the shrunken allowed circle, then walk the windows in order
+    // and jump past each one the projected hue has reached.
+    var hue = (rawHue % 360) / 360 * allowedSpan;
     for (final w in windows) {
-      // If the projected hue has reached this window's start, jump past it.
       if (hue >= w[0]) {
-        hue += (w[1] - w[0]);
+        hue += w[1] - w[0];
       } else {
         break;
       }

@@ -19,6 +19,7 @@ import '../utils/in_flight.dart';
 import '../widgets/money_loading_skeleton.dart';
 import 'add_bus_screen.dart';
 import 'bus_screen.dart';
+import 'tour_detail_screen.dart';
 
 part 'trip_money/bus_money_row.dart';
 part 'trip_money/money_cards.dart';
@@ -44,10 +45,16 @@ class TripMoneyScreen extends StatefulWidget {
   final String tourId;
   final TripMoneySection initialSection;
 
+  /// Shows an app-bar action that opens the full Tour detail for this trip
+  /// (seat history, passengers, activity). Set by entry points that used to
+  /// land on Tour detail, e.g. the Finance report.
+  final bool showTripDetailsLink;
+
   const TripMoneyScreen({
     super.key,
     required this.tourId,
     this.initialSection = TripMoneySection.profit,
+    this.showTripDetailsLink = false,
   });
 
   @override
@@ -56,10 +63,42 @@ class TripMoneyScreen extends StatefulWidget {
 
 class _TripMoneyScreenState extends State<TripMoneyScreen> {
   late TripMoneySection _section = widget.initialSection;
+  Worker? _loadingWorker;
+  bool _reloadInFlight = false;
+
+  /// Another surface (e.g. the dashboard hero's delayed load) can switch the
+  /// controller to a different tour after this screen opened, which would pin
+  /// the skeleton forever. When that happens and we are the visible route,
+  /// load this tour again. Guarded by [_reloadInFlight]; it only reacts to the
+  /// load flag settling, so it cannot loop.
+  void _reloadIfDisplaced() {
+    if (!mounted || _reloadInFlight) return;
+    final money = Get.find<MoneyController>();
+    if (money.isLoading.value || money.loadedTourId == widget.tourId) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _reloadInFlight = true;
+    money.loadForTour(widget.tourId).catchError((_) {}).whenComplete(() {
+      _reloadInFlight = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadingWorker?.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    if (Get.isRegistered<MoneyController>()) {
+      _loadingWorker = ever<bool>(
+        Get.find<MoneyController>().isLoading,
+        (_) => WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _reloadIfDisplaced(),
+        ),
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // An archived tour opens with an empty roster; hydrate it alongside the
@@ -70,7 +109,11 @@ class _TripMoneyScreenState extends State<TripMoneyScreen> {
             .ensureTourHydrated(widget.tourId)
             .catchError((_) {});
       }
-      Get.find<MoneyController>().loadForTour(widget.tourId);
+      _reloadInFlight = true;
+      Get.find<MoneyController>()
+          .loadForTour(widget.tourId)
+          .catchError((_) {})
+          .whenComplete(() => _reloadInFlight = false);
     });
   }
 
@@ -91,6 +134,17 @@ class _TripMoneyScreenState extends State<TripMoneyScreen> {
                 return UgamAppBar(
                   title: tr('trip_money.title'),
                   subtitle: title.isEmpty ? null : title,
+                  actions: [
+                    if (widget.showTripDetailsLink)
+                      UgamAppBarAction(
+                        icon: Icons.info_outline_rounded,
+                        tooltip: tr('trip_money.open_trip'),
+                        onTap: () => Get.to(
+                          () => TourDetailScreen(tourId: widget.tourId),
+                          transition: Transition.cupertino,
+                        ),
+                      ),
+                  ],
                 );
               }),
               Expanded(
@@ -134,7 +188,23 @@ class TripMoneyView extends StatelessWidget {
         sliver: false,
       );
       final state = body.state;
-      if (state != null) return _fillSlot(state);
+      if (state != null) {
+        // Scrollable inside the indicator so a stuck skeleton / error can be
+        // pulled to refresh. Nested scrollables (the skeleton list) also count.
+        return RefreshIndicator(
+          color: c.ink2,
+          notificationPredicate: (_) => true,
+          onRefresh: () => Get.find<MoneyController>().refreshForTour(tourId),
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: SizedBox(height: box.maxHeight, child: state),
+            ),
+          ),
+        );
+      }
       return RefreshIndicator(
         // Chrome, not ownership — the pull spinner is neutral ink2 everywhere.
         color: c.ink2,

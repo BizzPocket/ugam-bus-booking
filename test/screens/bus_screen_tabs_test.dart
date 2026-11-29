@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:occubusbooking/controllers/money_controller.dart';
+import 'package:occubusbooking/design/ugam.dart';
 import 'package:occubusbooking/models/bus_details.dart';
 import 'package:occubusbooking/models/bus_type.dart';
 import 'package:occubusbooking/models/passenger.dart';
@@ -18,9 +19,12 @@ import 'package:occubusbooking/screens/bus_screen.dart';
 class _FakeMoneyController extends MoneyController {
   bool refreshedCalled = false;
   String? refreshedTourId;
+  final List<String> loads = [];
 
   @override
-  Future<void> loadForTour(String tourId) async {}
+  Future<void> loadForTour(String tourId) async {
+    loads.add(tourId);
+  }
 
   @override
   Future<void> refreshForTour(String tourId) async {
@@ -100,5 +104,43 @@ void main() {
 
     expect(find.text('bus_money.section_expenses'), findsOneWidget);
     expect(find.text('collection.collected'), findsNothing);
+  });
+
+  testWidgets('tab round trips load the tour once and keep the Riders filter', (
+    tester,
+  ) async {
+    useTallSurface(tester);
+    final money = _FakeMoneyController();
+    Get.put<MoneyController>(money);
+    money.loadedOnce.value = true;
+
+    await tester.pumpWidget(_harness());
+    await tester.pump();
+    expect(money.loads, ['t1']);
+
+    // Ledger -> Riders -> pick the To-collect filter.
+    await tester.tap(find.text('bus_screen.tab_riders'));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('collection.filter_to_collect').last);
+    await tester.pump();
+
+    int ridersFilter() => tester
+        .widgetList<UgamTabPills>(find.byType(UgamTabPills))
+        .firstWhere((p) => p.items.first.label == 'collection.filter_all')
+        .currentIndex;
+    expect(ridersFilter(), 2);
+
+    // Riders -> Ledger -> Riders: same State, same filter, no extra load.
+    await tester.tap(find.text('bus_screen.tab_ledger'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('bus_money.section_expenses'), findsOneWidget);
+    await tester.tap(find.text('bus_screen.tab_riders'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(ridersFilter(), 2);
+    expect(money.loads, ['t1'], reason: 'one load for the whole screen');
   });
 }

@@ -2573,7 +2573,6 @@
     "eyebrow": "ટૂર મની",
     "money_board": "મની બોર્ડ",
     "tour_not_found": "ટૂર મળી નથી.",
-    "per_bus": "દરેક બસ",
     "tour_totals": "ટૂરનો કુલ હિસાબ",
     "net_cash": "નેટ (રોકડ)",
     "collected": "એકઠી કરેલ",
@@ -2982,6 +2981,7 @@
     "section_dues": "બાકી",
     "section_buses": "બસ",
     "dues_none": "હમણાં કંઈ લેવાનું નથી",
+    "open_trip": "ટ્રિપની વિગતો",
     "bus_profit": "બસનો નફો"
   },
   "trip_pnl": {

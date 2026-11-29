@@ -2573,7 +2573,6 @@
     "eyebrow": "Tour money",
     "money_board": "Money board",
     "tour_not_found": "Tour not found.",
-    "per_bus": "Per bus",
     "tour_totals": "Tour totals",
     "net_cash": "Net (cash)",
     "collected": "Collected",
@@ -2982,6 +2981,7 @@
     "section_dues": "Dues",
     "section_buses": "Buses",
     "dues_none": "Nothing to collect right now",
+    "open_trip": "Trip details",
     "bus_profit": "Bus profit"
   },
   "trip_pnl": {

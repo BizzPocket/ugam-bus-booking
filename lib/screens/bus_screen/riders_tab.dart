@@ -43,18 +43,6 @@ class _BusRidersTabState extends State<_BusRidersTab> {
       controller.handovers.isEmpty &&
       controller.incomes.isEmpty;
 
-  @override
-  void initState() {
-    super.initState();
-    // Warm the global pickup list once so the per-name code tags can resolve.
-    if (Get.isRegistered<PickupController>()) {
-      Get.find<PickupController>().ensureLoaded();
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.loadForTour(widget.tour.id);
-    });
-  }
-
   List<_SeatCollectionLine> get _seatLines {
     final lines = <_SeatCollectionLine>[];
     for (final p in widget.tour.passengers) {

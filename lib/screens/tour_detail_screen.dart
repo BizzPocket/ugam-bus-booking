@@ -223,13 +223,15 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                 // every screen, so it never changes hue between tabs.
                 color: c.ink2,
                 onRefresh: () async {
-                  await tourCtrl.refreshTours();
                   // The Money tab's figures come from the money controller,
-                  // not the tour list; refresh them with the same pull.
-                  if (_tabIndex == 3 && Get.isRegistered<MoneyController>()) {
-                    await Get.find<MoneyController>()
-                        .refreshForTour(widget.tourId);
-                  }
+                  // not the tour list; refresh them with the same pull,
+                  // concurrently.
+                  await Future.wait([
+                    tourCtrl.refreshTours(),
+                    if (_tabIndex == 3 && Get.isRegistered<MoneyController>())
+                      Get.find<MoneyController>()
+                          .refreshForTour(widget.tourId),
+                  ]);
                 },
                 child: CustomScrollView(
                   controller: _scroll,
@@ -413,7 +415,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
   Widget _buildTabBody(Tour tour, UgamColorSet c) => switch (_tabIndex) {
         1 => _PassengersTab(tour: tour, c: c),
         2 => _BusesTab(tour: tour, c: c),
-        3 => TourMoneyTab(tour: tour, c: c),
+        3 => TourMoneyTab(tour: tour),
         4 => _ActivityTab(tour: tour, c: c),
         _ => _OverviewTab(tour: tour, c: c, onSwitchTab: _selectTab),
       };

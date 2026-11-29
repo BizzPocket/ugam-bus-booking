@@ -24,7 +24,9 @@ class PriceBandColor {
   /// standard) get the most legible colours first. Cycles for unusually many
   /// bands. None sit on the GO-cyan or RET-violet trip hues.
   static const List<Color> _palette = [
-    Color(0xFF4F8DF0), // blue       ~215°
+    // Band 0 stays well clear of the cobalt accent (~222°, "my seat"), mint
+    // (money), rose (lady seated) and red (danger).
+    Color(0xFF64F04F), // leaf green ~112°
     Color(0xFF46C28A), // green      ~155°
     Color(0xFFE86BA6), // pink       ~330°
     Color(0xFFD9A93A), // gold       ~46°
@@ -35,7 +37,7 @@ class PriceBandColor {
   /// Full-strength colour for the band at [index] (0-based). Used for the band
   /// KEY swatch. Stable for a given index.
   static Color forIndex(int index) {
-    if (_palette.isEmpty) return const Color(0xFF4F8DF0);
+    if (_palette.isEmpty) return const Color(0xFF64F04F);
     final i = index % _palette.length;
     return _palette[i < 0 ? i + _palette.length : i];
   }
