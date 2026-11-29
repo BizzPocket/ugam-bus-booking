@@ -44,8 +44,9 @@ class _TripTotalCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
-              Formatters.formatMoneyInr(billed.abs()),
+            child: UgamCountText(
+              value: billed.abs(),
+              format: Formatters.formatMoneyInr,
               maxLines: 1,
               style: UgamText.hero.copyWith(color: tone, fontSize: 44),
             ),

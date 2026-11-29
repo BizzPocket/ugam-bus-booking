@@ -373,7 +373,7 @@ class _TourRow extends StatelessWidget {
     switch (kind) {
       case _RowActionKind.seats:
         Navigator.of(context).push(
-          MaterialPageRoute(
+          ugamRoute(
             builder: (context) =>
                 SeatsScreen(tourId: t.id, initialMode: SeatsMode.summary),
           ),
@@ -381,13 +381,13 @@ class _TourRow extends StatelessWidget {
       case _RowActionKind.addBus:
       case _RowActionKind.pickHandler:
         Navigator.of(context).push(
-          MaterialPageRoute(
+          ugamRoute(
             builder: (context) => ManageBusesScreen(tourId: t.id),
           ),
         );
       case _RowActionKind.lockNotify:
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) => NotifyScreen(tourId: t.id)),
+          ugamRoute(builder: (context) => NotifyScreen(tourId: t.id)),
         );
     }
   }

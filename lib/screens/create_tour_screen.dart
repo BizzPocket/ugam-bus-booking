@@ -246,7 +246,7 @@ class _CreateTourScreenState extends State<CreateTourScreen> {
       // back lands on the tour list). A root-level Get.off here replaced the
       // WHOLE shell with a rootless TourDetailScreen — dock gone, dead back.
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        ugamRoute(
           builder: (_) => TourDetailScreen(tourId: newTour.id),
         ),
       );

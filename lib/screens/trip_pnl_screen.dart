@@ -128,133 +128,147 @@ class _TripPnlScreenState extends State<TripPnlScreen> {
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
     return UgamScaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Obx(() {
-              final title = _tours.getTour(widget.tourId)?.title ?? '';
-              return UgamAppBar(
-                eyebrow: tr('trip_pnl.eyebrow'),
-                title: title.isEmpty ? tr('trip_pnl.title') : title,
-                subtitle: tr('trip_pnl.title'),
-              );
-            }),
-            Expanded(
-              child: Obx(() {
-                final tour = _tours.getTour(widget.tourId);
-                if (tour == null) {
-                  return UgamEmpty(
-                    icon: Icons.search_off_rounded,
-                    title: tr('tour_money_board.tour_not_found'),
-                    // A dead end otherwise: the P&L of a tour that no longer
-                    // exists offered nothing but the OS back gesture.
-                    cta: UgamCTA(
-                      label: tr('app.action.back'),
-                      leadingIcon: Icons.arrow_back_rounded,
-                      onPressed: () => AppNav.pop(context),
-                    ),
-                  );
-                }
-                if (_money.isLoading.value && !_money.loadedOnce.value) {
-                  return const MoneyLoadingSkeleton();
-                }
-
-                final buses = tour.buses;
-                if (buses.isEmpty) {
-                  // "No buses YET" — a setup gap, not a zero P&L, so it gets
-                  // the action that closes it rather than leaving the agent to
-                  // back out twice to find the bus wizard. (A tour that HAS
-                  // buses and simply hasn't earned anything falls through to
-                  // the real breakdown below, which prints honest zeroes.)
-                  return UgamEmpty(
-                    icon: Icons.directions_bus_outlined,
-                    title: tr('tour_money_board.no_buses'),
-                    cta: UgamCTA(
-                      label: tr('add_bus.title'),
-                      leadingIcon: Icons.add_rounded,
-                      onPressed: () => Get.to(
-                        () => AddBusScreen(tourId: tour.id),
-                        transition: Transition.cupertino,
-                      ),
-                    ),
-                  );
-                }
-
-                // A failed money load leaves the obs lists empty; show the
-                // shared retry instead of an all-zero (false break-even) P&L.
-                if (_showLoadError) {
-                  return UgamEmpty.error(
-                    onRetry: () => _money.loadForTour(widget.tourId),
-                  );
-                }
-
-                // Touch the obs lists so Obx re-runs on any money change.
-                final total = _money.tourSummary();
-                final handlers = _money.handlerSummaries();
-                final busSummaries = _money.summariesForBuses(
-                  buses.map((b) => b.id),
-                );
-                final busById = {for (final b in buses) b.id: b};
-
-                return RefreshIndicator(
-                  // Chrome, not ownership — the pull spinner is neutral ink2
-                  // in every screen, so it never changes hue between tabs.
-                  // (Unset used to mean `colorScheme.primary`, i.e. the accent;
-                  // there is no theme hook for a refresh spinner.)
-                  color: c.ink2,
-                  onRefresh: () => _money.refreshForTour(widget.tourId),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      UgamSpacing.gutter,
-                      UgamSpacing.sm,
-                      UgamSpacing.gutter,
-                      UgamSpacing.xxl,
-                    ),
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    children: [
-                      _TripTotalCard(
-                        total: total,
-                        confidence: PnlConfidence.of(total, tour.status),
-                        c: c,
-                      ),
-                      const SizedBox(height: UgamSpacing.xl),
-                      if (handlers.isNotEmpty) ...[
-                        UgamSectionLabel(tr('trip_pnl.by_handler')),
-                        const SizedBox(height: UgamSpacing.md),
-                        for (final h in handlers)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: UgamSpacing.md,
-                            ),
-                            child: _PnlCard(
-                              title: _handlerName(tour, h.handlerPassengerId),
-                              subtitle: _busCount(h.busIds.length),
-                              revenueBilled: h.revenueBilled,
-                              collected: h.collected,
-                              costs: h.expensesTotal,
-                              income: h.income,
-                              detachedCash: h.detachedCash,
-                              detachedCashKey: 'trip_pnl.detached_cash_handler',
-                              netBilled: h.netBilled,
-                              netCollected: h.netCollected,
-                              c: c,
-                            ),
-                          ),
-                        const SizedBox(height: UgamSpacing.lg),
-                      ],
-                      UgamSectionLabel(tr('trip_pnl.by_bus')),
-                      const SizedBox(height: UgamSpacing.md),
-                      for (final s in busSummaries)
-                        _busCard(tour, busById[s.busId], s, c),
-                    ],
-                  ),
+      body: UgamEnterScope(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Obx(() {
+                final title = _tours.getTour(widget.tourId)?.title ?? '';
+                return UgamAppBar(
+                  eyebrow: tr('trip_pnl.eyebrow'),
+                  title: title.isEmpty ? tr('trip_pnl.title') : title,
+                  subtitle: tr('trip_pnl.title'),
                 );
               }),
-            ),
-          ],
+              Expanded(
+                child: Obx(() {
+                  final tour = _tours.getTour(widget.tourId);
+                  if (tour == null) {
+                    return UgamEmpty(
+                      icon: Icons.search_off_rounded,
+                      title: tr('tour_money_board.tour_not_found'),
+                      // A dead end otherwise: the P&L of a tour that no longer
+                      // exists offered nothing but the OS back gesture.
+                      cta: UgamCTA(
+                        label: tr('app.action.back'),
+                        leadingIcon: Icons.arrow_back_rounded,
+                        onPressed: () => AppNav.pop(context),
+                      ),
+                    );
+                  }
+                  if (_money.isLoading.value && !_money.loadedOnce.value) {
+                    return const MoneyLoadingSkeleton();
+                  }
+
+                  final buses = tour.buses;
+                  if (buses.isEmpty) {
+                    // "No buses YET" — a setup gap, not a zero P&L, so it gets
+                    // the action that closes it rather than leaving the agent to
+                    // back out twice to find the bus wizard. (A tour that HAS
+                    // buses and simply hasn't earned anything falls through to
+                    // the real breakdown below, which prints honest zeroes.)
+                    return UgamEmpty(
+                      icon: Icons.directions_bus_outlined,
+                      title: tr('tour_money_board.no_buses'),
+                      cta: UgamCTA(
+                        label: tr('add_bus.title'),
+                        leadingIcon: Icons.add_rounded,
+                        onPressed: () => Get.to(
+                          () => AddBusScreen(tourId: tour.id),
+                          transition: Transition.cupertino,
+                        ),
+                      ),
+                    );
+                  }
+
+                  // A failed money load leaves the obs lists empty; show the
+                  // shared retry instead of an all-zero (false break-even) P&L.
+                  if (_showLoadError) {
+                    return UgamEmpty.error(
+                      onRetry: () => _money.loadForTour(widget.tourId),
+                    );
+                  }
+
+                  // Touch the obs lists so Obx re-runs on any money change.
+                  final total = _money.tourSummary();
+                  final handlers = _money.handlerSummaries();
+                  final busSummaries = _money.summariesForBuses(
+                    buses.map((b) => b.id),
+                  );
+                  final busById = {for (final b in buses) b.id: b};
+
+                  return RefreshIndicator(
+                    // Chrome, not ownership — the pull spinner is neutral ink2
+                    // in every screen, so it never changes hue between tabs.
+                    // (Unset used to mean `colorScheme.primary`, i.e. the accent;
+                    // there is no theme hook for a refresh spinner.)
+                    color: c.ink2,
+                    onRefresh: () => _money.refreshForTour(widget.tourId),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                        UgamSpacing.gutter,
+                        UgamSpacing.sm,
+                        UgamSpacing.gutter,
+                        UgamSpacing.xxl,
+                      ),
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      children: [
+                        UgamEnter(
+                          child: _TripTotalCard(
+                            total: total,
+                            confidence: PnlConfidence.of(total, tour.status),
+                            c: c,
+                          ),
+                        ),
+                        const SizedBox(height: UgamSpacing.xl),
+                        if (handlers.isNotEmpty) ...[
+                          UgamSectionLabel(tr('trip_pnl.by_handler')),
+                          const SizedBox(height: UgamSpacing.md),
+                          for (final (i, h) in handlers.indexed)
+                            UgamEnter(
+                              index: i + 1,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: UgamSpacing.md,
+                                ),
+                                child: _PnlCard(
+                                  title: _handlerName(
+                                    tour,
+                                    h.handlerPassengerId,
+                                  ),
+                                  subtitle: _busCount(h.busIds.length),
+                                  revenueBilled: h.revenueBilled,
+                                  collected: h.collected,
+                                  costs: h.expensesTotal,
+                                  income: h.income,
+                                  detachedCash: h.detachedCash,
+                                  detachedCashKey:
+                                      'trip_pnl.detached_cash_handler',
+                                  netBilled: h.netBilled,
+                                  netCollected: h.netCollected,
+                                  c: c,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: UgamSpacing.lg),
+                        ],
+                        UgamSectionLabel(tr('trip_pnl.by_bus')),
+                        const SizedBox(height: UgamSpacing.md),
+                        for (final (i, s) in busSummaries.indexed)
+                          UgamEnter(
+                            index: i + 1,
+                            child: _busCard(tour, busById[s.busId], s, c),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );

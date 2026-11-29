@@ -67,6 +67,20 @@ class _UgamDatePillRowState extends State<UgamDatePillRow> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
+// DateFormat('E') resolves Intl.defaultLocale at construction, so cache one
+// formatter and rebuild it only when the current locale changes.
+DateFormat? _cachedDayFormat;
+String? _cachedDayFormatLocale;
+
+DateFormat _dayFormat() {
+  final locale = Intl.getCurrentLocale();
+  if (_cachedDayFormat == null || _cachedDayFormatLocale != locale) {
+    _cachedDayFormat = DateFormat('E');
+    _cachedDayFormatLocale = locale;
+  }
+  return _cachedDayFormat!;
+}
+
 class _DatePill extends StatelessWidget {
   final DateTime date;
   final bool active;
@@ -81,7 +95,7 @@ class _DatePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
-    final dayLabel = DateFormat('E').format(date).toUpperCase();
+    final dayLabel = _dayFormat().format(date).toUpperCase();
     final dayNum = date.day.toString();
 
     return GestureDetector(

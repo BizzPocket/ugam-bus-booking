@@ -452,11 +452,12 @@ class _TourGroupsScreenState extends State<TourGroupsScreen> {
             if (_selecting)
               Obx(() {
                 final tour = _ctrl.getTour(widget.tourId);
-                final berths = tour == null
-                    ? 0
-                    : tour.passengers
-                        .where((p) => _selected.contains(p.id))
-                        .fold(0, (sum, p) => sum + p.seatBerths);
+                var berths = 0;
+                if (tour != null) {
+                  for (final p in tour.passengers) {
+                    if (_selected.contains(p.id)) berths += p.seatBerths;
+                  }
+                }
                 final biggest = tour?.biggestBusSeats ?? 0;
                 final tooBig = biggest > 0 && berths > biggest;
                 final enough = _selected.length >= 2;

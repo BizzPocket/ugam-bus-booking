@@ -56,7 +56,7 @@ class _StickyAction extends StatelessWidget {
                     return m.capacity > 0 ? '${m.occupied}/${m.capacity}' : null;
                   })(),
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
+              ugamRoute(
                 builder: (context) => SeatsScreen(
                   tourId: tour.id,
                   initialMode: SeatsMode.summary,
@@ -74,7 +74,7 @@ class _StickyAction extends StatelessWidget {
           label: tr('tour_detail.add_another_bus'),
           leadingIcon: Icons.add_rounded,
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
+            ugamRoute(
               builder: (context) => AddBusScreen(tourId: tour.id),
             ),
           ),
@@ -110,14 +110,14 @@ void _runKind(
     // not the seat screen — route the agent there.
     case _NextActionKind.pickHandler:
       Navigator.of(context).push(
-        MaterialPageRoute(
+        ugamRoute(
           builder: (context) => ManageBusesScreen(tourId: tour.id),
         ),
       );
     case _NextActionKind.assignSeats:
       // "Seats" entry -> SeatsScreen SUMMARY (tourOverview), never the bare grid.
       Navigator.of(context).push(
-        MaterialPageRoute(
+        ugamRoute(
           builder: (context) => SeatsScreen(
             tourId: tour.id,
             initialMode: SeatsMode.summary,
@@ -128,7 +128,7 @@ void _runKind(
     case _NextActionKind.renotify:
       // Push the tour-scoped Notify screen for THIS tour.
       Navigator.of(context).push(
-        MaterialPageRoute(
+        ugamRoute(
           builder: (context) => NotifyScreen(tourId: tour.id),
         ),
       );

@@ -519,6 +519,11 @@ class UgamMotion {
   /// (iOS ≈ 350ms, Material ≈ 300ms) while staying fast enough for an
   /// operational tool where an agent pushes a dozen screens a minute.
   static const Duration route = Duration(milliseconds: 260);
+  /// One-shot entrance of a card/row (fade + small rise).
+  static const Duration enter = Duration(milliseconds: 260);
+
+  /// Headline number tween when its value changes.
+  static const Duration count = Duration(milliseconds: 450);
   static const Duration shimmer = Duration(milliseconds: 900);
   static const Duration snackbar = Duration(milliseconds: 3200);
 

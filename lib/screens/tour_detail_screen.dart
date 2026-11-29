@@ -375,7 +375,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
 
   void _openEdit(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      ugamRoute(
         builder: (context) => EditTourScreen(tourId: widget.tourId),
       ),
     );

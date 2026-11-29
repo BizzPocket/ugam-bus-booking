@@ -25,7 +25,6 @@ class _HeroCard extends StatelessWidget {
     // their semantic colour.
     // Headline = Σ of the rows' trip profit (billed basis), the same figure
     // each trip's own P&L headlines; "cash so far" rides beneath it.
-    final value = hasFigures ? _signedInr(totals.tripProfit) : _noFigure;
     final netColor = switch (state) {
       _ReportState.profit => c.good,
       _ReportState.loss => c.danger,
@@ -117,8 +116,9 @@ class _HeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: UgamSpacing.sm),
-          Text(
-            value,
+          UgamCountText(
+            value: hasFigures ? totals.tripProfit : 0,
+            format: hasFigures ? _signedInr : (_) => _noFigure,
             style: UgamText.tabular(UgamText.numXl.copyWith(color: netColor)),
           ),
           if (hasFigures) ...[

@@ -140,7 +140,7 @@ class _DashboardTripHeroState extends State<DashboardTripHero> {
     return UgamCard.plain(
       padding: const EdgeInsets.all(UgamSpacing.xl),
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
+        ugamRoute(
           builder: (_) => pnl
               ? TripPnlScreen(tourId: tour.id)
               : TourDetailScreen(tourId: tour.id),
@@ -372,8 +372,9 @@ class _DashboardTripHeroState extends State<DashboardTripHero> {
             ),
             const SizedBox(width: UgamSpacing.sm),
             Flexible(
-              child: Text(
-                Formatters.formatMoneyInr(profit.abs()),
+              child: UgamCountText(
+                value: profit.abs(),
+                format: Formatters.formatMoneyInr,
                 style: UgamText.tabular(UgamText.numXl.copyWith(color: tone)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -534,7 +535,7 @@ class _DashboardTripHeroState extends State<DashboardTripHero> {
             label: tr('tours.empty.cta'),
             leadingIcon: Icons.add_rounded,
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CreateTourScreen()),
+              ugamRoute(builder: (_) => const CreateTourScreen()),
             ),
           ),
         ],

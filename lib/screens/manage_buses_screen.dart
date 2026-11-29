@@ -43,7 +43,7 @@ class ManageBusesScreen extends StatelessWidget {
   /// Plain MaterialPageRoute push — the one transition every destination off
   /// this screen uses.
   void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (context) => screen));
+    Navigator.of(context).push(ugamRoute(builder: (context) => screen));
   }
 
   /// Opens a sheet with the per-bus actions: edit, call the driver, delete.

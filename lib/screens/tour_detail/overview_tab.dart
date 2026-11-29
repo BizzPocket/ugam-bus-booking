@@ -49,7 +49,7 @@ class _OverviewTab extends StatelessWidget {
             c: c,
             onSwitchTab: onSwitchTab,
             onOpenManageBuses: () => Navigator.of(context).push(
-              MaterialPageRoute(
+              ugamRoute(
                 builder: (_) => ManageBusesScreen(tourId: tour.id),
               ),
             ),

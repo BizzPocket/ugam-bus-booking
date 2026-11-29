@@ -235,7 +235,7 @@ class SettingsScreen extends StatelessWidget {
       _push(context, LegalDocumentScreen(doc: doc));
 
   void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    Navigator.of(context).push(ugamRoute(builder: (_) => screen));
   }
 }
 

@@ -181,7 +181,7 @@ class _TourMoneyTabState extends State<TourMoneyTab> {
             label: tr('tour_detail.money_open_board'),
             leadingIcon: Icons.account_balance_wallet_rounded,
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
+              ugamRoute(
                 builder: (_) => TourMoneyBoardScreen(tourId: tour.id),
               ),
             ),

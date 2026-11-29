@@ -329,7 +329,7 @@ class DashboardScreen extends StatelessWidget {
       ..sort((a, b) => a.departureDate.compareTo(b.departureDate));
 
     void push(Widget screen) => Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) => screen),
+          ugamRoute(builder: (context) => screen),
         );
 
     /// A handler still owing the admin cash on [tour], or null when nothing is

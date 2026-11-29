@@ -212,137 +212,147 @@ class _FinanceScreenState extends State<FinanceScreen> {
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
     return UgamScaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            UgamAppBar(
-              eyebrow: tr('finance.eyebrow'),
-              title: tr('finance.title'),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                UgamSpacing.gutter,
-                UgamSpacing.sm,
-                UgamSpacing.gutter,
-                UgamSpacing.md,
+      body: UgamEnterScope(
+        child: SafeArea(
+          child: Column(
+            children: [
+              UgamAppBar(
+                eyebrow: tr('finance.eyebrow'),
+                title: tr('finance.title'),
               ),
-              child: UgamTabPills(
-                currentIndex: FinancePeriod.values.indexOf(_period),
-                onChanged: (i) =>
-                    setState(() => _period = FinancePeriod.values[i]),
-                items: [
-                  UgamTabItem(label: tr('finance.period_month')),
-                  UgamTabItem(label: tr('finance.period_year')),
-                  UgamTabItem(label: tr('finance.period_all')),
-                ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  UgamSpacing.gutter,
+                  UgamSpacing.sm,
+                  UgamSpacing.gutter,
+                  UgamSpacing.md,
+                ),
+                child: UgamTabPills(
+                  currentIndex: FinancePeriod.values.indexOf(_period),
+                  onChanged: (i) =>
+                      setState(() => _period = FinancePeriod.values[i]),
+                  items: [
+                    UgamTabItem(label: tr('finance.period_month')),
+                    UgamTabItem(label: tr('finance.period_year')),
+                    UgamTabItem(label: tr('finance.period_all')),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: Obx(() {
-                final firstLoading =
-                    _finance.isLoading.value && !_finance.loadedOnce.value;
-                if (firstLoading) {
-                  // The SHARED money skeleton — the four sibling money screens
-                  // already shimmer this exact shape, so the first load no
-                  // longer reflows differently on Finance alone.
-                  return const MoneyLoadingSkeleton();
-                }
-                if (_finance.loadFailed.value && !_finance.loadedOnce.value) {
-                  return UgamEmpty.error(onRetry: _finance.reload);
-                }
+              Expanded(
+                child: Obx(() {
+                  final firstLoading =
+                      _finance.isLoading.value && !_finance.loadedOnce.value;
+                  if (firstLoading) {
+                    // The SHARED money skeleton — the four sibling money screens
+                    // already shimmer this exact shape, so the first load no
+                    // longer reflows differently on Finance alone.
+                    return const MoneyLoadingSkeleton();
+                  }
+                  if (_finance.loadFailed.value && !_finance.loadedOnce.value) {
+                    return UgamEmpty.error(onRetry: _finance.reload);
+                  }
 
-                final tours = _finance.financesFor(_period);
-                final totals = FinanceTotals.from(tours);
-                final state = _stateFor(totals);
-                final hasFigures = state.hasFigures;
+                  final tours = _finance.financesFor(_period);
+                  final totals = FinanceTotals.from(tours);
+                  final state = _stateFor(totals);
+                  final hasFigures = state.hasFigures;
 
-                final ledgerEmpty = _finance.ledgerEmpty;
-                // The coaching card and the broken-ledger notice answer the
-                // same ₹0 with opposite explanations ("record your first
-                // entry" vs "the records exist, the ledger lost them"), so
-                // only one of them is ever allowed on screen. The notice wins:
-                // it is the more specific diagnosis.
-                final showZeroCard =
-                    !hasFigures &&
-                    !(ledgerEmpty && state == _ReportState.noMoney);
+                  final ledgerEmpty = _finance.ledgerEmpty;
+                  // The coaching card and the broken-ledger notice answer the
+                  // same ₹0 with opposite explanations ("record your first
+                  // entry" vs "the records exist, the ledger lost them"), so
+                  // only one of them is ever allowed on screen. The notice wins:
+                  // it is the more specific diagnosis.
+                  final showZeroCard =
+                      !hasFigures &&
+                      !(ledgerEmpty && state == _ReportState.noMoney);
 
-                return RefreshIndicator(
-                  // Chrome, not ownership — the pull spinner is neutral ink2
-                  // in every screen, so it never changes hue between tabs.
-                  //
-                  // This used to pass nothing and call itself "theme-driven",
-                  // but RefreshIndicator falls back to
-                  // `Theme.colorScheme.primary`, which this app seeds with the
-                  // accent — so the money screens were painting the same amber
-                  // as the screens that named it, just implicitly. Explicit
-                  // now: there is no theme hook for a refresh spinner.
-                  color: c.ink2,
-                  onRefresh: _finance.reload,
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(
-                      UgamSpacing.gutter,
-                      UgamSpacing.xs,
-                      UgamSpacing.gutter,
-                      UgamSpacing.xxl,
-                    ),
-                    children: [
-                      // A silent ₹0 is the one thing this report must never
-                      // show: it reads as "you made nothing", not "I could not
-                      // find out". See FinanceController.ledgerEmpty.
-                      if (ledgerEmpty) ...[
-                        const _LedgerEmptyNotice(),
-                        const SizedBox(height: UgamSpacing.md),
-                      ],
-                      _HeroCard(totals: totals, state: state, c: c),
-                      // Three tiles reading `0 / — / —` under a headline that
-                      // already says "no figures yet" is the same nothing said
-                      // twice. They come back the moment a trip exists.
-                      if (totals.tourCount > 0) ...[
-                        const SizedBox(height: UgamSpacing.md),
-                        _StatTriple(totals: totals),
-                      ],
-                      const SizedBox(height: UgamSpacing.lg),
-                      if (showZeroCard) ...[
-                        _ZeroStateCard(
-                          state: state,
-                          onShowAllTime: () =>
-                              setState(() => _period = FinancePeriod.allTime),
-                          onCreateTour: _createTour,
-                          onOpenMoney: tours.isEmpty
-                              ? null
-                              : () => _openMoney(tours.first),
+                  return RefreshIndicator(
+                    // Chrome, not ownership — the pull spinner is neutral ink2
+                    // in every screen, so it never changes hue between tabs.
+                    //
+                    // This used to pass nothing and call itself "theme-driven",
+                    // but RefreshIndicator falls back to
+                    // `Theme.colorScheme.primary`, which this app seeds with the
+                    // accent — so the money screens were painting the same amber
+                    // as the screens that named it, just implicitly. Explicit
+                    // now: there is no theme hook for a refresh spinner.
+                    color: c.ink2,
+                    onRefresh: _finance.reload,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(
+                        UgamSpacing.gutter,
+                        UgamSpacing.xs,
+                        UgamSpacing.gutter,
+                        UgamSpacing.xxl,
+                      ),
+                      children: [
+                        // A silent ₹0 is the one thing this report must never
+                        // show: it reads as "you made nothing", not "I could not
+                        // find out". See FinanceController.ledgerEmpty.
+                        if (ledgerEmpty) ...[
+                          const _LedgerEmptyNotice(),
+                          const SizedBox(height: UgamSpacing.md),
+                        ],
+                        UgamEnter(
+                          child: _HeroCard(totals: totals, state: state, c: c),
                         ),
-                        if (tours.isNotEmpty)
-                          const SizedBox(height: UgamSpacing.lg),
-                      ],
-                      if (tours.isNotEmpty) ...[
-                        Text(
-                          tr('finance.per_tour'),
-                          style: UgamText.micro.copyWith(color: c.ink3),
-                        ),
-                        const SizedBox(height: UgamSpacing.sm),
-                        for (final tf in tours)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: UgamSpacing.md,
-                            ),
-                            child: _TourFinanceRow(
-                              tf: tf,
-                              onTap: () => _openTour(tf),
-                              onLongPress: () => _confirmDelete(tf),
-                              c: c,
-                            ),
+                        // Three tiles reading `0 / — / —` under a headline that
+                        // already says "no figures yet" is the same nothing said
+                        // twice. They come back the moment a trip exists.
+                        if (totals.tourCount > 0) ...[
+                          const SizedBox(height: UgamSpacing.md),
+                          UgamEnter(
+                            index: 1,
+                            child: _StatTriple(totals: totals),
                           ),
+                        ],
+                        const SizedBox(height: UgamSpacing.lg),
+                        if (showZeroCard) ...[
+                          _ZeroStateCard(
+                            state: state,
+                            onShowAllTime: () =>
+                                setState(() => _period = FinancePeriod.allTime),
+                            onCreateTour: _createTour,
+                            onOpenMoney: tours.isEmpty
+                                ? null
+                                : () => _openMoney(tours.first),
+                          ),
+                          if (tours.isNotEmpty)
+                            const SizedBox(height: UgamSpacing.lg),
+                        ],
+                        if (tours.isNotEmpty) ...[
+                          Text(
+                            tr('finance.per_tour'),
+                            style: UgamText.micro.copyWith(color: c.ink3),
+                          ),
+                          const SizedBox(height: UgamSpacing.sm),
+                          for (final (i, tf) in tours.indexed)
+                            UgamEnter(
+                              index: i + 2,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: UgamSpacing.md,
+                                ),
+                                child: _TourFinanceRow(
+                                  tf: tf,
+                                  onTap: () => _openTour(tf),
+                                  onLongPress: () => _confirmDelete(tf),
+                                  c: c,
+                                ),
+                              ),
+                            ),
+                        ],
                       ],
-                    ],
-                  ),
-                );
-              }),
-            ),
-          ],
+                    ),
+                  );
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );

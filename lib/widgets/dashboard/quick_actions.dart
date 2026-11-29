@@ -30,7 +30,7 @@ class DashboardQuickActions extends StatelessWidget {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute(
+      ugamRoute(
         builder: (_) => TourMoneyBoardScreen(tourId: active.first.id),
       ),
     );
@@ -46,7 +46,7 @@ class DashboardQuickActions extends StatelessWidget {
             icon: Icons.add_rounded,
             c: c,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const CreateTourScreen()),
+              ugamRoute(builder: (_) => const CreateTourScreen()),
             ),
           ),
         ),

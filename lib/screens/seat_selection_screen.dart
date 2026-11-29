@@ -452,7 +452,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
     final selections = _selections;
     if (selections.isEmpty) return;
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      ugamRoute(
         builder: (_) => SeatBookingConfirmScreen(
           tour: widget.tour,
           selections: selections,

@@ -130,7 +130,7 @@ class _TourOverviewScreenState extends State<TourOverviewScreen> {
     // (the Requests row of tour_detail's `_ActionsGrid`). Same destination,
     // same chrome.
     Navigator.of(context).push(
-      MaterialPageRoute(
+      ugamRoute(
         builder: (context) => RequestsScreen(initialTourId: widget.tourId),
       ),
     );
@@ -140,7 +140,7 @@ class _TourOverviewScreenState extends State<TourOverviewScreen> {
     // Nested for the same reason — mirrors tour_detail's `_runKind`
     // (`_NextActionKind.addBus`).
     Navigator.of(context).push(
-      MaterialPageRoute(
+      ugamRoute(
         builder: (context) => ManageBusesScreen(tourId: widget.tourId),
       ),
     );
@@ -422,12 +422,12 @@ class _TourOverviewScreenState extends State<TourOverviewScreen> {
           (tour.status == TourStatus.locked ||
               tour.status == TourStatus.completed);
       void openNotify() => Navigator.of(context).push(
-            MaterialPageRoute(
+            ugamRoute(
               builder: (_) => NotifyScreen(tourId: widget.tourId),
             ),
           );
       void openChart() => Navigator.of(context).push(
-            MaterialPageRoute(
+            ugamRoute(
               builder: (_) =>
                   TourSeatAssignmentScreen(tourId: widget.tourId),
             ),

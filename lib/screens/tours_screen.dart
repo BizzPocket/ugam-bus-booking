@@ -70,7 +70,7 @@ class _ToursScreenState extends State<ToursScreen> {
   void _openCreate(BuildContext context) {
     HapticFeedback.lightImpact();
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const CreateTourScreen()),
+      ugamRoute(builder: (context) => const CreateTourScreen()),
     );
   }
 
@@ -300,7 +300,7 @@ class _ToursScreenState extends State<ToursScreen> {
                                 c: c,
                                 dim: isPast,
                                 onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
+                                  ugamRoute(
                                     builder: (context) =>
                                         TourDetailScreen(tourId: g.tours[j].id),
                                   ),

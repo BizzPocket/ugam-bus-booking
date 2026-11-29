@@ -33,7 +33,7 @@ class _BusesTab extends StatelessWidget {
               label: tr('tour_detail.add_bus'),
               leadingIcon: Icons.add_rounded,
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
+                ugamRoute(
                   builder: (context) => AddBusScreen(tourId: tour.id),
                 ),
               ),
@@ -107,7 +107,7 @@ class _BusesTab extends StatelessWidget {
             label: tr('tracking.map_open'),
             leadingIcon: Icons.map_outlined,
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
+              ugamRoute(
                 builder: (_) =>
                     LiveMapScreen(tourId: tour.id, buses: tour.buses),
               ),
@@ -164,7 +164,7 @@ class _BusListItem extends StatelessWidget {
       onTap: () {
         HapticFeedback.selectionClick();
         Navigator.of(context).push(
-          MaterialPageRoute(
+          ugamRoute(
             builder: (context) => BusStatusScreen(
               tourId: bus.tourId?.isNotEmpty == true ? bus.tourId! : tourId,
               busId: bus.id,

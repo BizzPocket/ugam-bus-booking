@@ -101,7 +101,7 @@ class _ActionsGrid extends StatelessWidget {
         tour.handlerId != null;
 
     void push(Widget screen) => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => screen),
+          ugamRoute(builder: (_) => screen),
         );
 
     // Mobile-native: the icon-grid launcher is a vertical list of full-width

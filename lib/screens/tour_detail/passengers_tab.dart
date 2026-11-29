@@ -53,8 +53,9 @@ class _PassengersTabState extends State<_PassengersTab> {
       ];
     }
 
-    return SliverList(
-      delegate: SliverChildListDelegate.fixed([
+    // Leading (non-row) widgets stay eager; the passenger rows below them are
+    // built lazily by index so a long roster only builds what is on screen.
+    final leading = <Widget>[
         _RosterHeader(
           count: all.length,
           c: c,
@@ -124,14 +125,21 @@ class _PassengersTabState extends State<_PassengersTab> {
               title: tr('tour_detail.no_matches_title'),
               body: tr('tour_detail.no_matches_body'),
             ),
-          )
-        else
-          for (var i = 0; i < filtered.length; i++) ...[
-            _PassengerRow(passenger: filtered[i], tour: tour, c: c),
-            if (i != filtered.length - 1)
-              const SizedBox(height: 6),
-          ],
-      ]),
+          ),
+    ];
+    final rowSlots = filtered.isEmpty ? 0 : filtered.length * 2 - 1;
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          if (index < leading.length) return leading[index];
+          final slot = index - leading.length;
+          // Even slots are rows, odd slots the 6px separators between them.
+          if (slot.isOdd) return const SizedBox(height: 6);
+          return _PassengerRow(passenger: filtered[slot ~/ 2], tour: tour, c: c);
+        },
+        childCount: leading.length + rowSlots,
+      ),
     );
   }
 }

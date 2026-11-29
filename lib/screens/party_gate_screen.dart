@@ -113,7 +113,7 @@ class _PartyGateScreenState extends State<PartyGateScreen> {
     }
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<bool>(
+      ugamRoute<bool>(
         builder: (_) => SeatSelectionScreen(tour: widget.tour, intent: intent),
       ),
     );

@@ -75,7 +75,7 @@ class _FinanceCardState extends State<_FinanceCard> {
         onTap: failed
             ? _finance.reload
             : () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FinanceScreen()),
+                  ugamRoute(builder: (_) => const FinanceScreen()),
                 ),
         padding: const EdgeInsets.all(UgamSpacing.lg),
         child: Row(
