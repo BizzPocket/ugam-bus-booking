@@ -34,7 +34,7 @@
     <resources>
         <image name="LaunchImage" width="200" height="200"/>
         <!-- Theme-aware ground from Assets.xcassets/LaunchBackground.colorset:
-             white in light, warm charcoal #12100E in dark. Replaces a hardcoded
+             white in light, graphite #0B0C0E in dark. Replaces a hardcoded
              cream #FBF3EC that flashed on every cold start before Flutter
              painted the real page background. Keep in step with tokens.dart. -->
         <namedColor name="LaunchBackground">

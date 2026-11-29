@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 /// Design tokens for the Ugam UI system — futuristic-simple rebuild.
 ///
 /// Single source of truth for color, radius, spacing, and motion. The brand
-/// is a single **cabin-lamp amber** accent on **warm charcoal** neutrals. The
-/// look is futuristic and minimal: soft surfaces that float on near-black,
-/// depth from light (a quiet amber `glow`) rather than borders. Dark is the
-/// primary mode; light is a clean mirror.
+/// is a single **cobalt** accent on **neutral graphite** — no warm cast in any
+/// neutral. The look is minimal: soft surfaces that float on near-black, depth
+/// from tonal steps (and a quiet cobalt `glow`) rather than borders. Dark is
+/// the primary mode; light is a clean mirror.
 ///
 /// Density: this is an operational tool — an agent scans status across many
 /// tours and acts fast, so the app is tuned for a **glanceable cockpit**, not a
@@ -20,7 +20,7 @@ import 'package:flutter/material.dart';
 
 /// Brand seed palette — the ONE place brand color is defined.
 ///
-/// The accent is a **cabin-lamp amber**, and it has exactly one job: it means
+/// The accent is a **cobalt blue**, and it has exactly one job: it means
 /// **"this is yours"** — the berth you picked, the leg you chose, your row in a
 /// list. It is deliberately NOT the button colour. Every reference app checked
 /// (Uber's `buttonPrimaryFill` is literally `#000000`; Ola's brand is green and
@@ -29,57 +29,53 @@ import 'package:flutter/material.dart';
 class Brand {
   const Brand._();
 
-  /// Cabin-lamp amber (dark mode). Bright enough to carry near-black
-  /// [UgamColorSet.onAccent] text on the warm charcoal ground.
-  static const Color amber = Color(0xFFFFC24B);
+  /// Cobalt (dark mode). 8.2:1 on the graphite ground, and bright enough to
+  /// carry the navy [UgamColorSet.onAccent] ink at 7.8:1.
+  static const Color cobalt = Color(0xFF7FA6FF);
 
-  /// Deeper amber — the accent in light mode, where the bright cut would fail
-  /// contrast as ink on white.
-  ///
-  /// Darkened from `B07100` to clear AA in BOTH of its roles, which the old
-  /// value did in neither: as ink on `accentFill` it measured 3.67:1, and as
-  /// the solid button ground under white it measured 4.03:1. Now 4.57:1 and
-  /// 5.03:1 respectively. Guarded by test/design/color_contrast_test.dart.
-  static const Color amberDeep = Color(0xFF9B6300);
+  /// Deep cobalt — the accent in light mode, where the bright cut would fail
+  /// contrast as ink on white. 5.57:1 on the page, 4.78:1 as ink on its own
+  /// `accentFill`, and white on it measures 5.57:1. Guarded by
+  /// test/design/color_contrast_test.dart.
+  static const Color cobaltDeep = Color(0xFF1F5FE0);
 }
 
 class UgamColors {
   const UgamColors._();
 
-  /// **Midnight** — the dark ground: a WARM charcoal, not a blue one.
+  /// **Midnight** — the dark ground: a NEUTRAL graphite (the Uber arrangement).
   ///
-  /// The ground is brown-black (the coach cabin's dark), so the cabin-lamp
-  /// [Brand.amber] reads as the same family rather than an alien hue dropped on
-  /// navy. Every neutral below sits on the same warm axis; the semantic colours
-  /// (mint/rose/red) stay as they were, because they must NOT blend in.
+  /// Every neutral below is hue-free bar a trace of cool, so the only colour on
+  /// screen is the [Brand.cobalt] accent and the semantic colours
+  /// (mint/rose/red), which stay as they were because they must NOT blend in.
   ///
-  /// HISTORY: this was a deep indigo `#0C111F` (2026-08-01, seeded from the
-  /// Ola/Uber tokens). Rejected on device — the blue ground competed with the
-  /// amber, so the accent stopped reading as "this is yours". Re-grounded warm
-  /// against Rapido. The luminance ladder was matched to the old one on
-  /// purpose, so every existing ink/ground contrast ratio carries over.
+  /// HISTORY: deep indigo `#0C111F` (2026-08-01) was rejected because a blue
+  /// ground competed with the then-amber accent. Warm charcoal `#12100E` with
+  /// amber (2026-08-03) was rejected by the owner on 2026-11-29: with the cream
+  /// light surfaces it read as brown/terracotta. Chosen from a swatch page as
+  /// "graphite + cobalt". The luminance ladder matches the old one on purpose,
+  /// so every existing ink/ground contrast ratio carries over.
   static const UgamColorSet dark = UgamColorSet(
-    bg: Color(0xFF12100E), // Warm charcoal ground — never pure black
+    bg: Color(0xFF0B0C0E), // Graphite ground — never pure black
     // TONAL ELEVATION. In Midnight these two steps ARE the depth — the shadow
     // scale is deliberately almost nothing there (see [UgamElevation]). Lifted
     // from #1C1917 / #272220, which sat 1.09:1 and 1.16:1 on the ground: too
     // close to separate on their own, which is what drove the first attempt to
     // fake depth with heavy black shadows and pool a smudge around every card.
-    // Now 1.16:1 and 1.32:1 — a card reads as lifted with no shadow at all.
-    card: Color(0xFF221E1B), // Floating surface — 1.16:1 on bg
-    cardElev: Color(0xFF2E2925), // Elevated surface — 1.32:1 on bg
+    // Now 1.15:1 and 1.34:1 — a card reads as lifted with no shadow at all.
+    card: Color(0xFF1B1C20), // Floating surface — 1.15:1 on bg
+    cardElev: Color(0xFF27292E), // Elevated surface — 1.34:1 on bg
     border: Color(0x24FFFFFF), // White @ 14% — the real edge in Midnight
-    ink: Color(0xFFF7F3EE), // Near-white with a warm cast
-    ink2: Color(0xFFA19A93), // Secondary — 7.2:1 on bg
-    // Lifted with `card`/`cardElev`: the tonal-elevation change made every
-    // surface lighter, which quietly cost tertiary text 3.07:1 -> 2.90:1 on a
-    // card. Back to 3.22:1 on card / 3.69:1 on bg.
-    ink3: Color(0xFF756C64), // Tertiary / meta
-    accent: Brand.amber, // "Yours" — the berth you picked. Nothing else.
-    accentFill: Color(0x24FFC24B), // ~14% amber, tonal surfaces
-    glow: Color(0x4DFFC24B), // ~30% amber — soft halos
-    action: Color(0xFFF7F3EE), // The button: max contrast, no brand hue
-    onAction: Color(0xFF12100E), // Ground-coloured ink on the button
+    ink: Color(0xFFF4F5F7), // Near-white, neutral
+    ink2: Color(0xFF9A9FA8), // Secondary — 7.4:1 on bg
+    // Tertiary text is the first ink to fail when a surface lifts: measure it
+    // on card AND cardElev. 4.11:1 on bg / 3.57:1 on card / 3.05:1 on cardElev.
+    ink3: Color(0xFF6E737C), // Tertiary / meta
+    accent: Brand.cobalt, // "Yours" — the berth you picked. Nothing else.
+    accentFill: Color(0x247FA6FF), // ~14% cobalt, tonal surfaces
+    glow: Color(0x4D7FA6FF), // ~30% cobalt — soft halos
+    action: Color(0xFFF4F5F7), // The button: max contrast, no brand hue
+    onAction: Color(0xFF0B0C0E), // Ground-coloured ink on the button
     good: Color(0xFF4ADE9A), // Mint — money received
     goodFill: Color(0x224ADE9A),
     warm: Color(0xFFF58BB8), // Rose — a lady is seated here
@@ -89,7 +85,7 @@ class UgamColors {
     warmFill: Color(0x24F58BB8),
     danger: Color(0xFFFF6B60), // Red — something needs you
     dangerFill: Color(0x29FF6B60),
-    onAccent: Color(0xFF1A1200), // Near-black ink on amber
+    onAccent: Color(0xFF06122B), // Deep navy ink on cobalt — 7.8:1
   );
 
   /// **Daylight** — the light ground. White page with grey surfaces sitting ON
@@ -99,22 +95,21 @@ class UgamColors {
   /// SURFACE SEPARATION (2026-08-12): `card` was `#FAFAFA` and measured
   /// **1.04:1** against the white page — functionally invisible, so every
   /// screen read as one flat plane and light mode looked like a wireframe next
-  /// to dark (which fakes depth with the amber glow + a visible hairline).
-  /// The two surfaces were re-cut on the warm neutral axis the dark set already
-  /// uses — no new hue, just the same brown-black cast the cabin-lamp amber
-  /// lives in — and now measure:
+  /// to dark (which fakes depth with the accent glow + a visible hairline).
+  /// The two surfaces were then cut as warm cream (`#F4F1EC`), which the owner
+  /// read as terracotta; they are now cool neutral greys on the same ladder:
   ///
-  /// * `card` vs `bg`      — 1.04:1 → **1.13:1**
-  /// * `cardElev` vs `card`— 1.07:1 → **1.12:1**
-  /// * `cardElev` vs `bg`  — 1.12:1 → **1.27:1**
+  /// * `card` vs `bg`      — **1.12:1**
+  /// * `cardElev` vs `card`— **1.12:1**
+  /// * `cardElev` vs `bg`  — **1.25:1**
   ///
-  /// Ink stays well clear of AA on both (`ink` 16.6:1 / 14.8:1, `ink2`
-  /// 5.50:1 / 4.90:1) — guarded by test/design/color_contrast_test.dart. The
+  /// Ink stays well clear of AA on both (`ink` 16.7:1 / 15.0:1, `ink2`
+  /// 5.53:1 / 4.96:1) — guarded by test/design/color_contrast_test.dart. The
   /// rest of the depth comes from [UgamElevation], not from darkening further.
   static const UgamColorSet light = UgamColorSet(
     bg: Color(0xFFFFFFFF), // White page
-    card: Color(0xFFF4F1EC), // Warm off-white surface — 1.13:1 on the page
-    cardElev: Color(0xFFE9E4DC), // Elevated surface — 1.12:1 on `card`
+    card: Color(0xFFF1F2F5), // Cool off-white surface — 1.12:1 on the page
+    cardElev: Color(0xFFE4E6EB), // Elevated surface — 1.12:1 on `card`
     border: Color(0x1C000000), // Black @ 11% — hairline, not shadow
     ink: Color(0xFF111214), // Near-black ink
     ink2: Color(0xFF5E6169), // Readable secondary
@@ -128,10 +123,10 @@ class UgamColors {
     // when a light surface darkens, because it is the closest ink to the ground.
     // Re-measure it on card AND cardElev, not just on bg — bg is the most
     // forgiving of the three and passing there proves nothing.
-    ink3: Color(0xFF7C8189), // Tertiary / meta — 3.48:1 on card
-    accent: Brand.amberDeep, // Deep amber — legible as ink on white
-    accentFill: Color(0xFFFFF3DC), // Pale amber tint
-    glow: Color(0x33B07100), // ~20% amber halo
+    ink3: Color(0xFF747982), // Tertiary / meta — 3.91:1 on card, 3.50:1 on cardElev
+    accent: Brand.cobaltDeep, // Deep cobalt — legible as ink on white
+    accentFill: Color(0xFFE6EEFF), // Pale cobalt tint
+    glow: Color(0x331F5FE0), // ~20% cobalt halo
     action: Color(0xFF111214), // The button: near-black, no brand hue
     onAction: Color(0xFFFFFFFF), // White ink on the button
     // Both inks darkened to clear AA when painted on their OWN tonal fill —
@@ -143,7 +138,7 @@ class UgamColors {
     warmFill: Color(0xFFF8E2EC),
     danger: Color(0xFFC81E1E),
     dangerFill: Color(0xFFF9E3E1),
-    onAccent: Color(0xFFFFFFFF), // White ink on deep amber
+    onAccent: Color(0xFFFFFFFF), // White ink on deep cobalt
   );
 
   static UgamColorSet of(BuildContext context) =>
@@ -250,20 +245,19 @@ class UgamColorSet {
 class UgamElevation {
   const UgamElevation._();
 
-  // Every Daylight shadow is tinted `1A1200` — the warm near-black already in
-  // the palette as the dark set's `onAccent`. A neutral grey shadow under a
-  // warm neutral surface reads as dirt; this one reads as shade.
+  // Every Daylight shadow is tinted `0E1014` — a cool near-black on the same
+  // axis as the neutral surfaces, so it reads as shade rather than dirt.
   //
   // Level 1 — Daylight. Two layers: a 1px contact edge that defines the shape,
   // and a soft ambient lift that gives it height.
   static const List<BoxShadow> _restLight = [
     BoxShadow(
-      color: Color(0x0F1A1200), // warm black @ 6%
+      color: Color(0x0F0E1014), // cool black @ 6%
       offset: Offset(0, 1),
       blurRadius: 2,
     ),
     BoxShadow(
-      color: Color(0x1A1A1200), // warm black @ 10%
+      color: Color(0x1A0E1014), // cool black @ 10%
       offset: Offset(0, 4),
       blurRadius: 12,
       spreadRadius: -2,
@@ -276,20 +270,20 @@ class UgamElevation {
   // would look pasted on.
   static const List<BoxShadow> _raisedLight = [
     BoxShadow(
-      color: Color(0x1F1A1200), // warm black @ 12%
+      color: Color(0x1F0E1014), // cool black @ 12%
       offset: Offset(0, 2),
       blurRadius: 8,
       spreadRadius: -1,
     ),
     BoxShadow(
-      color: Color(0x2E1A1200), // warm black @ 18%
+      color: Color(0x2E0E1014), // cool black @ 18%
       offset: Offset(0, 0),
       blurRadius: 34,
       spreadRadius: -6,
     ),
   ];
 
-  // Level 1 — Midnight. Pure black, heavier and wider: on a #12100E ground a
+  // Level 1 — Midnight. Pure black, heavier and wider: on a #0B0C0E ground a
   // 10% shadow is invisible, so these carry 3-4x the alpha of their Daylight
   // counterparts.
   // Level 1 — Midnight.
