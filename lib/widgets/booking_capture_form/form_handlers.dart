@@ -172,7 +172,7 @@ extension _BookingCaptureFormHandlers on BookingCaptureFormState {
               alignment: Alignment.centerLeft,
               child: Text(
                 tr('booking_form.from_contacts'),
-                style: UgamText.micro.copyWith(color: c.ink3),
+                style: UgamText.caption.copyWith(color: c.ink3),
               ),
             ),
           ),

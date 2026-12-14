@@ -357,7 +357,7 @@ class _TourOverviewScreenState extends State<TourOverviewScreen> {
               children: [
                 Text(
                   tr('tour_detail.tab_buses'),
-                  style: UgamText.micro.copyWith(color: c.ink3),
+                  style: UgamText.caption.copyWith(color: c.ink3),
                 ),
                 const SizedBox(width: UgamSpacing.sm),
                 UgamReqChip(

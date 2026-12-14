@@ -165,9 +165,9 @@ class _UgamIconButtonState extends State<UgamIconButton>
 
     final (Color bg, Color toneInk) = switch (widget.tone) {
       UgamIconButtonTone.danger => (c.danger.withValues(alpha: 0.14), c.danger),
-      UgamIconButtonTone.accent => (c.accentFill, c.accent),
+      UgamIconButtonTone.accent => (c.cardElev, c.ink),
       UgamIconButtonTone.good => (c.goodFill, c.good),
-      UgamIconButtonTone.neutral => (c.cardElev, c.ink),
+      UgamIconButtonTone.neutral => (c.card, c.ink),
     };
     final Color fg = disabled ? c.ink3 : toneInk;
 

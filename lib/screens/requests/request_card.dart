@@ -577,7 +577,8 @@ class _RequestCard extends StatelessWidget {
                     child: UgamButton(
                       label: tr('requests.action.accept'),
                       icon: Icons.verified_rounded,
-                      kind: UgamButtonKind.tonal,
+                      kind: UgamButtonKind.primary,
+                      compact: true,
                       onPressed: () =>
                           _RequestActions(passenger: passenger, tour: tour)
                               .confirmAndSeat(),

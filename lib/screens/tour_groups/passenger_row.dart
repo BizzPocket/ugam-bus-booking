@@ -26,7 +26,7 @@ class _SectionHeader extends StatelessWidget {
           const SizedBox(width: UgamSpacing.sm),
           Text(
             '$count',
-            style: UgamText.tabular(UgamText.micro.copyWith(color: c.ink2)),
+            style: UgamText.tabular(UgamText.caption.copyWith(color: c.ink2)),
           ),
         ],
       ),

@@ -82,13 +82,14 @@ class _BusesTab extends StatelessWidget {
               child: UgamCard.plain(
                 padding: const EdgeInsets.all(UgamSpacing.md),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       capacity == 0 ? '—' : '$occupied/$capacity',
                       style: UgamText.tabular(UgamText.titleM.copyWith(color: c.ink)),
                     ),
                     Text(tr('tour_detail.fleet_filled_label'),
-                        style: UgamText.micro.copyWith(color: c.ink3)),
+                        style: UgamText.eyebrow.copyWith(color: c.ink2)),
                   ],
                 ),
               ),
@@ -98,6 +99,7 @@ class _BusesTab extends StatelessWidget {
               child: UgamCard.plain(
                 padding: const EdgeInsets.all(UgamSpacing.md),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       tr('tour_detail.fleet_drivers', namedArgs: {
@@ -111,7 +113,7 @@ class _BusesTab extends StatelessWidget {
                       ),
                     ),
                     Text(tr('tour_detail.fleet_drivers_label'),
-                        style: UgamText.micro.copyWith(color: c.ink3)),
+                        style: UgamText.eyebrow.copyWith(color: c.ink2)),
                   ],
                 ),
               ),
@@ -149,6 +151,7 @@ class _BusesTab extends StatelessWidget {
         ],
         for (final (i, bus) in tour.buses.indexed) ...[
           _ManagedBusCard(
+            showDivider: i != tour.buses.length - 1,
             c: c,
             bus: bus,
             // THE seat meter's per-bus slice: leg-aware, whole seats.
@@ -180,8 +183,6 @@ class _BusesTab extends StatelessWidget {
             onMore: () => admin._openBusMenu(context, tour, bus),
             onHandler: () => admin._openHandlerPicker(context, tour, bus),
           ),
-          if (i != tour.buses.length - 1)
-            const SizedBox(height: UgamSpacing.md),
         ],
       ]),
     );

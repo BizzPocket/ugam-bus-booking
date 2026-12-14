@@ -294,7 +294,7 @@ class _DateBlock extends StatelessWidget {
           Text(
             // Three-letter month in the reader's language (`app.month.short.*`).
             customerMonthShort(date.month),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
             maxLines: 1,
           ),
           const SizedBox(height: UgamSpacing.xs),

@@ -76,7 +76,7 @@ class _HeroCard extends StatelessWidget {
                 flex: 3,
                 child: Text(
                   label,
-                  style: UgamText.micro.copyWith(color: c.ink3),
+                  style: UgamText.caption.copyWith(color: c.ink3),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -181,7 +181,7 @@ class _HeroCard extends StatelessWidget {
             const SizedBox(height: UgamSpacing.sm),
             Text(
               tr('money.basis_billed'),
-              style: UgamText.micro.copyWith(color: c.ink3),
+              style: UgamText.caption.copyWith(color: c.ink3),
             ),
           ],
         ],
@@ -223,7 +223,7 @@ class _HeroMetric extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: UgamText.micro.copyWith(color: c.ink3),
+                style: UgamText.caption.copyWith(color: c.ink3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

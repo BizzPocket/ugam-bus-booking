@@ -116,7 +116,7 @@ class _TourFinanceRow extends StatelessWidget {
                         child: Text(
                           marginPct,
                           style: UgamText.tabular(
-                            UgamText.micro.copyWith(color: c.ink2),
+                            UgamText.caption.copyWith(color: c.ink2),
                           ),
                         ),
                       ),
@@ -153,7 +153,7 @@ class _TourFinanceRow extends StatelessWidget {
                 Text(
                   tr('finance.row_no_money'),
                   style:
-                      UgamText.tabular(UgamText.micro.copyWith(color: c.ink3)),
+                      UgamText.tabular(UgamText.caption.copyWith(color: c.ink3)),
                 )
               else
                 CashSoFarLine(

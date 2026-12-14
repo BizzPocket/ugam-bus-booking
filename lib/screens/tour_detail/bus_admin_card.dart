@@ -27,7 +27,6 @@ class _ManagedBusCard extends StatelessWidget {
   final bool showDivider;
 
   const _ManagedBusCard({
-    // ignore: unused_element_parameter
     this.showDivider = true,
     required this.c,
     required this.bus,

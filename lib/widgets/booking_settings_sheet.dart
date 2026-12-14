@@ -130,7 +130,7 @@ class _BookingSettingsSheetState extends State<_BookingSettingsSheet> {
             padding: const EdgeInsets.only(top: UgamSpacing.sm),
             child: Text(
               tr('booking_settings.move_money_help'),
-              style: UgamText.micro.copyWith(color: c.ink3),
+              style: UgamText.caption.copyWith(color: c.ink3),
             ),
           ),
 
@@ -139,7 +139,7 @@ class _BookingSettingsSheetState extends State<_BookingSettingsSheet> {
               padding: const EdgeInsets.only(top: UgamSpacing.sm),
               child: Text(
                 tr('booking_settings.mode_switch_existing_note'),
-                style: UgamText.micro.copyWith(color: c.ink3),
+                style: UgamText.caption.copyWith(color: c.ink3),
               ),
             )
           else if (_mode.isChart && widget.tour.chartNeedsBus)
@@ -164,7 +164,7 @@ class _BookingSettingsSheetState extends State<_BookingSettingsSheet> {
           const SizedBox(height: 4),
           Text(
             tr('booking_settings.vpa_help'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
           const SizedBox(height: UgamSpacing.sm),
           UgamInput(
@@ -181,7 +181,7 @@ class _BookingSettingsSheetState extends State<_BookingSettingsSheet> {
           const SizedBox(height: 4),
           Text(
             tr('booking_settings.advance_help'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
 
           const SizedBox(height: UgamSpacing.lg),

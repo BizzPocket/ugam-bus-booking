@@ -291,7 +291,7 @@ class _WaitlistCollectSheetState extends State<_WaitlistCollectSheet> {
             const SizedBox(height: 4),
             Text(
               tr('waitlist_collect.quote_hint'),
-              style: UgamText.micro.copyWith(color: c.ink3),
+              style: UgamText.caption.copyWith(color: c.ink3),
             ),
           ],
 
@@ -319,7 +319,7 @@ class _WaitlistCollectSheetState extends State<_WaitlistCollectSheet> {
           Text(
             tr('waitlist_collect.mark_paid_hint'),
             textAlign: TextAlign.center,
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
         ],
       ),

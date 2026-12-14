@@ -161,7 +161,7 @@ class HandlerLedgerRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       byLine!,
-                      style: UgamText.micro.copyWith(color: c.ink2),
+                      style: UgamText.caption.copyWith(color: c.ink2),
                     ),
                   ],
                 ],

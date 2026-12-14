@@ -42,7 +42,7 @@ extension _PriceBandsEditor on _Step3PriceState {
           const SizedBox(height: UgamSpacing.sm),
           Text(
             tr('add_bus.bands.rows_clamped_note'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
         ],
       ],
@@ -212,7 +212,7 @@ extension _PriceBandsEditor on _Step3PriceState {
                             'add_bus.band_sheet.rows_help_max',
                             namedArgs: {'max': '${maxRow + 1}'},
                           ),
-                    style: UgamText.micro.copyWith(color: sc.ink3),
+                    style: UgamText.caption.copyWith(color: sc.ink3),
                   ),
                   const SizedBox(height: UgamSpacing.lg),
                   _moneyInput(

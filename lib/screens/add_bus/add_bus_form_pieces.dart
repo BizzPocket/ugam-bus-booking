@@ -131,7 +131,7 @@ class _SlotBadge extends StatelessWidget {
           const SizedBox(width: UgamSpacing.sm),
           Text(
             tr('add_bus.slot_auto'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
         ],
       ),

@@ -21,8 +21,9 @@ enum UgamButtonKind {
   /// accent. Do not "fix" the dock pill per-screen — that ruling is settled.
   primary,
 
-  /// Tonal — full-contrast [UgamColorSet.ink] on the amber [accentFill], with
-  /// a hairline accent border. The canonical "quiet primary": repeated/per-row
+  /// Tonal — NEUTRAL: primary ink on the tonal `cardElev` fill with a 1px
+  /// `border` hairline (flat-and-sharp look; the accent is never a button
+  /// fill or border). The canonical "quiet primary": repeated/per-row
   /// primaries (Confirm, Collect, Send, Book, Apply) so solid gold stays
   /// rationed to one focal point per screen.
   ///
@@ -87,6 +88,9 @@ class UgamButton extends StatelessWidget {
   /// When true, the button stretches to fill its parent's width.
   final bool expand;
 
+  /// Inline (per-row) size: 44 tall with tighter side padding.
+  final bool compact;
+
   const UgamButton({
     super.key,
     required this.label,
@@ -95,6 +99,7 @@ class UgamButton extends StatelessWidget {
     this.kind = UgamButtonKind.primary,
     this.loading = false,
     this.expand = false,
+    this.compact = false,
   });
 
   bool get _enabled => onPressed != null && !loading;
@@ -110,11 +115,7 @@ class UgamButton extends StatelessWidget {
       // Ink, not accent — see [UgamButtonKind.tonal]. `c.ink` and `c.action`
       // carry the same value in both themes, but this is text on a surface,
       // so it takes the ink token rather than the control-FILL token.
-      UgamButtonKind.tonal => (
-        c.accentFill,
-        c.ink,
-        c.accent.withValues(alpha: 0.28),
-      ),
+      UgamButtonKind.tonal => (c.cardElev, c.ink, c.border),
       UgamButtonKind.ghost => (Colors.transparent, c.ink2, null),
       UgamButtonKind.neutral => (c.cardElev, c.ink, c.border),
       UgamButtonKind.danger => (c.danger, Colors.white, null),
@@ -153,10 +154,16 @@ class UgamButton extends StatelessWidget {
                 const SizedBox(width: UgamSpacing.sm),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  style: UgamText.button.copyWith(color: fg),
-                  overflow: TextOverflow.ellipsis,
+                // Never ellipsised mid-word: a label that does not fit scales
+                // down slightly instead.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: UgamText.button.copyWith(color: fg),
+                  ),
                 ),
               ),
             ],
@@ -177,9 +184,11 @@ class UgamButton extends StatelessWidget {
           child: Container(
             // Interactive box: shrinks with the device but never below the
             // 44pt minimum tap target (50 -> 44 at the 0.85 floor).
-            height: UgamScale.tap(context, 48),
+            height: UgamScale.tap(context, compact ? 44 : 48),
             width: expand ? double.infinity : null,
-            padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.lg),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? UgamSpacing.md : UgamSpacing.lg,
+            ),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: bg,

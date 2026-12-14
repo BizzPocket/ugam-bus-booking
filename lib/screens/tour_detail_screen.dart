@@ -298,13 +298,14 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           UgamSpacing.gutter,
-                          UgamSpacing.md,
+                          0,
                           UgamSpacing.gutter,
                           0,
                         ),
                         child: const ContentSlot(
                           ContentSlots.adminTourDetailTop,
                           role: 'admin',
+                          topGap: UgamSpacing.md,
                         ),
                       ),
                     ),
@@ -317,7 +318,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                           UgamSpacing.gutter,
-                          UgamSpacing.md,
+                          0,
                           UgamSpacing.gutter,
                           0,
                         ),

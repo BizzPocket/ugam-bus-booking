@@ -108,12 +108,11 @@ class _QA extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: c.accentFill,
+              color: c.cardElev,
               borderRadius: BorderRadius.circular(UgamRadius.input),
-              border: Border.all(color: c.border),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, size: 22, color: c.accent),
+            child: Icon(icon, size: 22, color: c.ink),
           ),
           const SizedBox(height: UgamSpacing.sm),
           Text(

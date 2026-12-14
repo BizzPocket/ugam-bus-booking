@@ -258,7 +258,7 @@ class _HandlerCollectSheetState extends State<HandlerCollectSheet> {
                     Expanded(
                       child: Text(
                         tr('handler_chart.half_fare_note'),
-                        style: UgamText.micro.copyWith(color: c.ink2),
+                        style: UgamText.caption.copyWith(color: c.ink2),
                       ),
                     ),
                   ],
@@ -470,7 +470,7 @@ class _ClaimLine extends StatelessWidget {
             Text(
               tr('handler_chart.upi_claim_ref', namedArgs: {'ref': ref}),
               style: UgamText.tabular(
-                UgamText.micro.copyWith(color: c.ink2),
+                UgamText.caption.copyWith(color: c.ink2),
               ),
             ),
         ],

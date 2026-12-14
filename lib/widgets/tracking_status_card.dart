@@ -113,7 +113,7 @@ class TrackingStatusCard extends StatelessWidget {
               ),
               if (note != null) ...[
                 const SizedBox(height: 2),
-                Text(note, style: UgamText.micro.copyWith(color: c.ink3)),
+                Text(note, style: UgamText.caption.copyWith(color: c.ink3)),
               ],
             ],
           ),
@@ -141,7 +141,7 @@ class TrackingStatusCard extends StatelessWidget {
       children: [
         UgamStatusDot(label: title, tone: UgamStatusTone.warm),
         const SizedBox(height: 4),
-        Text(body, style: UgamText.micro.copyWith(color: c.ink3)),
+        Text(body, style: UgamText.caption.copyWith(color: c.ink3)),
         const SizedBox(height: UgamSpacing.sm),
         UgamCTA(
           label: cta,

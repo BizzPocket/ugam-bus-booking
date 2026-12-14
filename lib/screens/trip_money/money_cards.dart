@@ -96,7 +96,7 @@ class _SeatHoldsCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               parts.join(' · '),
-                              style: UgamText.micro.copyWith(color: c.ink3),
+                              style: UgamText.caption.copyWith(color: c.ink3),
                             ),
                           );
                         },

@@ -342,7 +342,7 @@ class _DetachedCashNote extends StatelessWidget {
           Icon(Icons.info_outline_rounded, size: 15, color: c.warm),
           const SizedBox(width: UgamSpacing.sm),
           Expanded(
-            child: Text(message, style: UgamText.micro.copyWith(color: c.ink2)),
+            child: Text(message, style: UgamText.caption.copyWith(color: c.ink2)),
           ),
         ],
       ),

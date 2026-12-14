@@ -23,7 +23,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:occubusbooking/controllers/auth_controller.dart';
+import 'package:occubusbooking/controllers/finance_controller.dart';
+import 'package:occubusbooking/controllers/inbox_controller.dart';
 import 'package:occubusbooking/controllers/money_controller.dart';
+import 'package:occubusbooking/controllers/theme_controller.dart';
 import 'package:occubusbooking/controllers/tour_controller.dart';
 import 'package:occubusbooking/design/ugam.dart';
 import 'package:occubusbooking/models/bus_details.dart';
@@ -35,7 +39,11 @@ import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/seat_type.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/models/tour_status.dart';
+import 'package:occubusbooking/screens/bus_screen.dart';
+import 'package:occubusbooking/screens/dashboard_screen.dart';
+import 'package:occubusbooking/screens/main_shell.dart';
 import 'package:occubusbooking/screens/requests_screen.dart';
+import 'package:occubusbooking/screens/settings_screen.dart';
 import 'package:occubusbooking/screens/tour_detail_screen.dart';
 import 'package:occubusbooking/screens/tours_screen.dart';
 import 'package:occubusbooking/screens/trip_money_screen.dart';
@@ -258,12 +266,40 @@ class _FakeTourController extends TourController {
   }
 }
 
+class _FakeAuth extends AuthController {
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+}
+
+class _FakeTheme extends ThemeController {
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+}
+
+class _FakeInbox extends InboxController {
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+}
+
+class _FakeFinance extends FinanceController {
+  @override
+  Future<void> refreshIfStale() async {}
+  @override
+  Future<void> ensureLoaded() async {}
+}
+
 class _FakeMoneyController extends MoneyController {
   @override
   String? get loadedTourId => 't1';
 
   @override
   Future<void> loadForTour(String tourId) async {}
+
+  @override
+  Future<void> loadSettlementSnapshots(Iterable<String> tourIds) async {}
 }
 
 Bus _bus(String id, String name, {int seats = 30, String driver = ''}) => Bus(
@@ -541,6 +577,94 @@ void _screenTests() {
         Get.put<MoneyController>(money);
       },
       screen: () => const TripMoneyScreen(tourId: 't1'),
+    );
+  }, skip: !_enabled);
+
+  void seedMoney() {
+    final money = _FakeMoneyController();
+    money.loadedOnce.value = true;
+    money.collections.assignAll([
+      Collection(
+        tourId: 't1',
+        busId: 'b1',
+        passengerId: '0',
+        seatId: 'A1',
+        amountDue: 1200,
+        amountReceived: 1200,
+      ),
+      Collection(
+        tourId: 't1',
+        busId: 'b1',
+        passengerId: '1',
+        seatId: 'A2',
+        amountDue: 2400,
+        amountReceived: 1000,
+      ),
+    ]);
+    Get.put<MoneyController>(money);
+  }
+
+  testWidgets('screen: dashboard', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_dashboard',
+      height: 900,
+      setUp: () {
+        seedTours([_detailTour()]);
+        seedMoney();
+        Get.put<AuthController>(_FakeAuth());
+        Get.put<InboxController>(_FakeInbox());
+        Get.put<ShellController>(ShellController());
+      },
+      screen: () => const DashboardScreen(),
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: bus riders', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_bus_riders',
+      height: 900,
+      setUp: () {
+        seedTours([_detailTour()]);
+        seedMoney();
+      },
+      screen: () {
+        final t = _detailTour();
+        return BusScreen(
+          tour: t,
+          bus: t.buses.first,
+          initialTab: BusTab.riders,
+        );
+      },
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: settings', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_settings',
+      height: 1000,
+      setUp: () {
+        seedTours([_detailTour()]);
+        final auth = _FakeAuth();
+        auth.userPhone.value = '9876543210';
+        Get.put<AuthController>(auth);
+        Get.put<ThemeController>(_FakeTheme());
+        final fin = _FakeFinance();
+        fin.loadedOnce.value = true;
+        Get.put<FinanceController>(fin);
+      },
+      screen: () => const SettingsScreen(),
     );
   }, skip: !_enabled);
 }

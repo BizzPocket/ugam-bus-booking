@@ -169,7 +169,7 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: UgamSpacing.xs),
           Text(
             tr('tour_overview.total_to_book', namedArgs: {'n': '$units'}),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
             maxLines: 2,
           ),
         ],

@@ -532,9 +532,8 @@ class _PassengerRow extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   _initials(passenger.name),
-                  style: UgamText.micro.copyWith(
+                  style: UgamText.captionStrong.copyWith(
                     color: needsSeat ? c.warm : c.ink,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -571,13 +570,12 @@ class _PassengerRow extends StatelessWidget {
                               ? '✓ ${passenger.totalSeatsAssigned}/${passenger.seatBerths}'
                               : passenger.progressLabel,
                           style: UgamText.tabular(
-                            UgamText.micro.copyWith(
+                            UgamText.captionStrong.copyWith(
                               color: seated
                                   ? c.good
                                   : needsSeat
                                       ? c.warm
                                       : c.ink3,
-                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -590,7 +588,7 @@ class _PassengerRow extends StatelessWidget {
               Text(
                 _ago(passenger.createdAt),
                 style: UgamText.tabular(
-                  UgamText.micro.copyWith(color: c.ink3),
+                  UgamText.caption.copyWith(color: c.ink3),
                 ),
               ),
               if (needsSeat) ...[

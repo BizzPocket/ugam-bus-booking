@@ -34,7 +34,7 @@ class _GroupHeader extends StatelessWidget {
           ),
           child: Text(
             '$count',
-            style: UgamText.tabular(UgamText.micro.copyWith(color: c.ink2)),
+            style: UgamText.tabular(UgamText.caption.copyWith(color: c.ink2)),
           ),
         ),
       ],

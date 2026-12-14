@@ -27,7 +27,11 @@ class ContentSlot extends StatelessWidget {
   /// customer surface leaves it null because that is the service default.
   final String? role;
 
-  const ContentSlot(this.slot, {super.key, this.role});
+  /// Space above the blocks, only when there are blocks to show (an empty slot
+  /// must stay zero-height).
+  final double topGap;
+
+  const ContentSlot(this.slot, {super.key, this.role, this.topGap = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +61,7 @@ class ContentSlot extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (topGap > 0) SizedBox(height: topGap),
           for (final b in blocks) ...[
             ContentBlockView(block: b),
             if (b.type != 'divider') const SizedBox(height: UgamSpacing.md),

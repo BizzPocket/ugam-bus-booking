@@ -161,7 +161,7 @@ class _ReportRow extends StatelessWidget {
                     seen
                         ? tr('handler_report.status_seen')
                         : tr('handler_report.status_sent'),
-                    style: UgamText.micro.copyWith(color: c.ink3),
+                    style: UgamText.caption.copyWith(color: c.ink3),
                   ),
                 ],
               ),

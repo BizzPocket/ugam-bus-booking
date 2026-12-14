@@ -98,55 +98,47 @@ class _TourRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(UgamRadius.photo),
-                child: SizedBox(
-                  // Decorative thumbnail — follows the same scale factor the
-                  // title/route text beside it already rides, so it stops
-                  // dominating the row on a sub-390pt phone.
-                  width: UgamScale.px(context, 72),
-                  height: UgamScale.px(context, 72),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      UgamBusBackdrop(seed: tour.id, label: _routeLabel(tour)),
-                      Positioned(
-                        left: 6,
-                        top: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: UgamSpacing.badgeH,
-                            vertical: UgamSpacing.badgeV,
-                          ),
-                          // Graphite-on-graphite chip reads cleanly over the
-                          // backdrop instead of a stray black box.
-                          decoration: BoxDecoration(
-                            color: c.cardElev,
-                            borderRadius: BorderRadius.circular(UgamRadius.chip),
-                          ),
-                          // No `.toUpperCase()`: it is a no-op in Gujarati and
-                          // Hindi (Indic scripts have no case), so it only ever
-                          // shouted at the English minority. The eyebrow read
-                          // comes from micro's weight + letter-spacing, which
-                          // works in every script.
-                          child: Text(
-                            Formatters.formatDateShort(
-                              tour.departureDate,
-                              // Localizations.localeOf (not easy_localization's
-                              // context.locale) so the date pill never hard-
-                              // crashes if the l10n provider isn't mounted yet;
-                              // app.dart feeds context.locale into the app's
-                              // Localizations, so this is the SAME locale in app.
-                              locale: Localizations.localeOf(context).toString(),
-                            ),
-                            style: UgamText.tabular(
-                              UgamText.micro.copyWith(color: c.ink),
-                            ),
-                          ),
-                        ),
+              // Flat tile: tonal `card` fill, no gradient, no pills — the date
+              // as plain caption and the route code as bold ink text.
+              Container(
+                // Decorative thumbnail — follows the same scale factor the
+                // title/route text beside it already rides, so it stops
+                // dominating the row on a sub-390pt phone.
+                width: UgamScale.px(context, 72),
+                height: UgamScale.px(context, 72),
+                padding: const EdgeInsets.all(UgamSpacing.sm),
+                decoration: BoxDecoration(
+                  color: c.card,
+                  borderRadius: BorderRadius.circular(UgamRadius.photo),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      Formatters.formatDateShort(
+                        tour.departureDate,
+                        // Localizations.localeOf (not easy_localization's
+                        // context.locale) so this never hard-crashes if the
+                        // l10n provider isn't mounted yet.
+                        locale: Localizations.localeOf(context).toString(),
                       ),
-                    ],
-                  ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: UgamText.tabular(
+                        UgamText.caption.copyWith(color: c.ink2),
+                      ),
+                    ),
+                    Text(
+                      _routeLabel(tour) ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: UgamText.bodyStrong.copyWith(
+                        color: c.ink,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: UgamSpacing.md),

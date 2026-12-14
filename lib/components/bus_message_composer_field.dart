@@ -122,7 +122,7 @@ class _BusMessageComposerFieldState extends State<BusMessageComposerField> {
             Expanded(
               child: Text(
                 tr('bus_message.frame_note'),
-                style: UgamText.micro.copyWith(color: c.ink2),
+                style: UgamText.caption.copyWith(color: c.ink2),
               ),
             ),
           ],
@@ -254,7 +254,7 @@ class _FormattingNotice extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 tr('bus_message.preview_label'),
-                style: UgamText.micro.copyWith(color: c.ink2),
+                style: UgamText.caption.copyWith(color: c.ink2),
               ),
             ],
           ),
@@ -271,7 +271,7 @@ class _FormattingNotice extends StatelessWidget {
           const SizedBox(height: UgamSpacing.sm),
           Text(
             tr('bus_message.formatting_note'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink3),
           ),
           const SizedBox(height: UgamSpacing.sm),
           UgamButton(

@@ -47,7 +47,7 @@ class _WizardProgress extends StatelessWidget {
                   'add_bus.step_progress',
                   namedArgs: {'current': '${index + 1}', 'total': '$steps'},
                 ),
-                style: UgamText.tabular(UgamText.micro.copyWith(color: c.ink3)),
+                style: UgamText.tabular(UgamText.caption.copyWith(color: c.ink3)),
               ),
             ],
           ),

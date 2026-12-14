@@ -232,7 +232,7 @@ class _VitalCard extends StatelessWidget {
           ),
           if (sub != null) ...[
             const SizedBox(height: 2),
-            Text(sub!, style: UgamText.micro.copyWith(color: c.ink3)),
+            Text(sub!, style: UgamText.caption.copyWith(color: c.ink3)),
           ],
         ],
       ),

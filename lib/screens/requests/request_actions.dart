@@ -609,7 +609,7 @@ class _CardActions extends StatelessWidget {
     // warmTonal/goodTonal arms rather than a private copy of the same maths.
     final UgamButtonKind primaryKind = cancelRequested
         ? UgamButtonKind.warmTonal
-        : (primaryIsGood ? UgamButtonKind.goodTonal : UgamButtonKind.tonal);
+        : (primaryIsGood ? UgamButtonKind.goodTonal : UgamButtonKind.primary);
 
     return Row(
       children: [

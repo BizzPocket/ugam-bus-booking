@@ -87,7 +87,10 @@ class _HandlerAlertsStripState extends State<HandlerAlertsStrip> {
     final tone = urgent ? c.danger : c.warm;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: UgamSpacing.md),
+      padding: const EdgeInsets.only(
+        top: UgamSpacing.md,
+        bottom: UgamSpacing.md,
+      ),
       child: UgamCard.plain(
         padding: const EdgeInsets.all(UgamSpacing.md),
         child: Column(
@@ -155,7 +158,7 @@ class _HandlerAlertsStripState extends State<HandlerAlertsStrip> {
                               r.reportedBy!.trim().isNotEmpty)
                             Text(
                               r.reportedBy!,
-                              style: UgamText.micro.copyWith(color: c.ink3),
+                              style: UgamText.caption.copyWith(color: c.ink3),
                             ),
                         ],
                       ),
