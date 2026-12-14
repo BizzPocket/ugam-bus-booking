@@ -330,17 +330,16 @@ class _FinanceScreenState extends State<FinanceScreen> {
                         if (tours.isNotEmpty) ...[
                           Text(
                             tr('finance.per_tour'),
-                            style: UgamText.micro.copyWith(color: c.ink3),
+                            style: UgamText.eyebrow.copyWith(color: c.ink2),
                           ),
                           const SizedBox(height: UgamSpacing.sm),
                           for (final (i, tf) in tours.indexed)
                             UgamEnter(
                               index: i + 2,
                               child: Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: UgamSpacing.md,
-                                ),
+                                padding: EdgeInsets.zero,
                                 child: _TourFinanceRow(
+                                  showDivider: i != tours.length - 1,
                                   tf: tf,
                                   onTap: () => _openTour(tf),
                                   onLongPress: () => _confirmDelete(tf),

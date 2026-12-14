@@ -105,7 +105,7 @@ class _OverviewToolsRowState extends State<_OverviewToolsRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(tr('tour_detail.tools_section'),
-            style: UgamText.micro.copyWith(color: c.ink3)),
+            style: UgamText.eyebrow.copyWith(color: c.ink2)),
         const SizedBox(height: UgamSpacing.sm),
         Row(
           children: [
@@ -114,7 +114,7 @@ class _OverviewToolsRowState extends State<_OverviewToolsRow> {
                 c: c,
                 icon: Icons.account_balance_wallet_rounded,
                 label: tr('tour_detail.tool_money'),
-                onTap: () => widget.onSwitchTab(3),
+                onTap: () => widget.onSwitchTab(TourDetailTab.money.index),
               ),
             ),
             const SizedBox(width: UgamSpacing.sm),

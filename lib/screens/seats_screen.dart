@@ -256,7 +256,7 @@ class _SeatsScreenState extends State<SeatsScreen> {
           UgamIconButton(
             icon: Icons.directions_bus_filled_rounded,
             size: 48,
-            onTap: () => Get.to(() => ManageBusesScreen(tourId: widget.tourId)),
+            onTap: () => openTripBuses(context, widget.tourId),
           ),
         ],
       ),

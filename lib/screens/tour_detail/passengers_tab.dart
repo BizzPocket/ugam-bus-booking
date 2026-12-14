@@ -127,16 +127,20 @@ class _PassengersTabState extends State<_PassengersTab> {
             ),
           ),
     ];
-    final rowSlots = filtered.isEmpty ? 0 : filtered.length * 2 - 1;
+    final rowSlots = filtered.length;
 
     return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           if (index < leading.length) return leading[index];
           final slot = index - leading.length;
-          // Even slots are rows, odd slots the 6px separators between them.
-          if (slot.isOdd) return const SizedBox(height: 6);
-          return _PassengerRow(passenger: filtered[slot ~/ 2], tour: tour, c: c);
+          // Divided rows: each draws its own hairline except the last.
+          return _PassengerRow(
+            passenger: filtered[slot],
+            tour: tour,
+            c: c,
+            showDivider: slot != filtered.length - 1,
+          );
         },
         childCount: leading.length + rowSlots,
       ),
@@ -220,7 +224,7 @@ class _FilterChip extends StatelessWidget {
     // — and then on a second one in the Activity tab's own row — put two solid
     // amber slabs on a screen whose primary button carries none.
     return Material(
-      color: selected ? c.accentFill : c.cardElev,
+      color: selected ? c.action : c.cardElev,
       borderRadius: BorderRadius.circular(UgamRadius.control),
       child: InkWell(
         onTap: onTap,
@@ -232,16 +236,14 @@ class _FilterChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(UgamRadius.control),
             border: Border.all(
-              color: selected
-                  ? c.accent.withValues(alpha: 0.32)
-                  : Colors.transparent,
+              color: Colors.transparent,
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Text(
             text,
             style: UgamText.caption.copyWith(
-              color: selected ? c.accent : c.ink2,
+              color: selected ? c.onAction : c.ink2,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -493,11 +495,13 @@ class _PassengerRow extends StatelessWidget {
   final Passenger passenger;
   final Tour tour;
   final UgamColorSet c;
+  final bool showDivider;
 
   const _PassengerRow({
     required this.passenger,
     required this.tour,
     required this.c,
+    this.showDivider = true,
   });
 
   @override
@@ -511,23 +515,13 @@ class _PassengerRow extends StatelessWidget {
     // exactly this meaning. It pairs with the `good` tick on a seated rider
     // below, so the roster reads green = done / rose = open, and the amber is
     // left to the seat chart, where a berth genuinely belongs to someone.
-    return Material(
-      color: needsSeat ? c.warmFill : c.card,
-      borderRadius: BorderRadius.circular(UgamRadius.row),
-      child: InkWell(
-        onTap: () => _showPassengerActions(context, passenger, tour, c),
-        borderRadius: BorderRadius.circular(UgamRadius.row),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: needsSeat
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(UgamRadius.row),
-                  border: Border.all(color: c.warm.withValues(alpha: 0.35)),
-                )
-              : null,
-          child: Row(
-            children: [
+    return UgamListRow(
+      onTap: () => _showPassengerActions(context, passenger, tour, c),
+      showDivider: showDivider,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Row(
+          children: [
               Container(
                 width: 32,
                 height: 32,
@@ -649,7 +643,6 @@ class _PassengerRow extends StatelessWidget {
               ] else
                 Icon(Icons.chevron_right_rounded, size: 16, color: c.ink3),
             ],
-          ),
         ),
       ),
     );

@@ -13,7 +13,11 @@ class _RequestCard extends StatelessWidget {
   final VoidCallback onLongPress;
   final VoidCallback onSelectTap;
 
+  /// Hairline under the collapsed row; false for the last request in a list.
+  final bool showDivider;
+
   const _RequestCard({
+    this.showDivider = true,
     required this.passenger,
     required this.tour,
     required this.c,
@@ -184,7 +188,7 @@ class _RequestCard extends StatelessWidget {
       final busName = bus?.name ?? tr('requests.assigned.bus_fallback');
       chips.add(
         UgamReqChip(
-          label: '$busName · ${seats.join(', ')}'.toUpperCase(),
+          label: '$busName · ${seats.join(', ')}',
           variant: UgamChipVariant.good,
         ),
       );
@@ -308,8 +312,7 @@ class _RequestCard extends StatelessWidget {
         UgamReqChip(
           // Count BERTHS (a Double Sofa = 2 seats), so "2 × Double Sofa" reads
           // as 4 SEATS. Unit word is localized + pluralised.
-          label: '${_seatCount()} ${plural('requests.chip.seats_unit', passenger.seatBerths)}'
-              .toUpperCase(),
+          label: '${_seatCount()} ${plural('requests.chip.seats_unit', passenger.seatBerths)}',
           variant:
               isAssigned ? UgamChipVariant.good : UgamChipVariant.accent,
         ),
@@ -317,8 +320,7 @@ class _RequestCard extends StatelessWidget {
         UgamReqChip(
           label: passenger.requestLines
               .map((l) => l.label)
-              .join(' + ')
-              .toUpperCase(),
+              .join(' + '),
           variant:
               isAssigned ? UgamChipVariant.good : UgamChipVariant.accent,
         ),
@@ -335,12 +337,12 @@ class _RequestCard extends StatelessWidget {
                       'requests.chip.trip_return',
                       namedArgs: {'from': tour.toCity, 'to': tour.fromCity},
                     ))
-              .toUpperCase(),
+              ,
           variant: UgamChipVariant.warm,
         ),
       if (passenger.isPartiallyAssigned)
         UgamReqChip(
-          label: tr('requests.status.partial').toUpperCase(),
+          label: tr('requests.status.partial'),
           variant: UgamChipVariant.warm,
         ),
       // Priority + group ride the SAME UgamReqChip as every other chip in this
@@ -350,7 +352,7 @@ class _RequestCard extends StatelessWidget {
       // come from UgamReqChip's leading slot.
       if (passenger.isPriorityApproved)
         UgamReqChip(
-          label: tr('requests.chip.priority').toUpperCase(),
+          label: tr('requests.chip.priority'),
           variant: UgamChipVariant.warm,
           leading: Icons.star_rounded,
         ),
@@ -370,8 +372,7 @@ class _RequestCard extends StatelessWidget {
           child: UgamReqChip(
             label: (group.label.isEmpty
                     ? tr('tour_groups.group')
-                    : group.label)
-                .toUpperCase(),
+                    : group.label),
             variant: UgamChipVariant.neutral,
             leadingWidget: GroupDot(colorIndex: group.colorIndex, size: 8),
           ),
@@ -391,7 +392,7 @@ class _RequestCard extends StatelessWidget {
               final tail =
                   (code == null || code.isEmpty) ? name : '$code · $name';
               return UgamReqChip(
-                label: '${tr('pickup.reflect_label')}: $tail'.toUpperCase(),
+                label: '${tr('pickup.reflect_label')}: $tail',
                 variant: UgamChipVariant.neutral,
               );
             }
@@ -410,7 +411,7 @@ class _RequestCard extends StatelessWidget {
       // (approve → free seat) lives on the card's primary CTA.
       if (passenger.isCancelRequested)
         UgamReqChip(
-          label: tr('requests.chip.cancel_requested').toUpperCase(),
+          label: tr('requests.chip.cancel_requested'),
           variant: UgamChipVariant.warm,
         ),
       ..._assignedSeatChips(),
@@ -450,22 +451,29 @@ class _RequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (statusLabel, statusVariant) = _status;
 
-    // Attention edge: a pending customer cancellation gets a warm left edge so
-    // it pops during a scan; a selected row keeps the accent edge.
-    final Color edge = passenger.isCancelRequested
-        ? c.warm
-        : (selected ? c.accent : Colors.transparent);
-
-    final card = AnimatedContainer(
-      duration: UgamMotion.tab,
-      curve: UgamMotion.easeOut,
+    // Collapsed = a divided row (no fill, no radius, hairline underneath).
+    // Expanded = the tonal 12-radius card, to group the actions it reveals.
+    // A plain Container (not Animated): the border shape changes between a
+    // bottom-only hairline and a uniform rounded border, which cannot be
+    // interpolated; the AnimatedSize below still animates the height.
+    final card = Container(
+      margin: expanded
+          ? const EdgeInsets.symmetric(vertical: UgamSpacing.xs)
+          : EdgeInsets.zero,
+      padding: expanded
+          ? const EdgeInsets.all(UgamSpacing.md)
+          : const EdgeInsets.symmetric(vertical: UgamSpacing.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(UgamRadius.card),
-        border: Border(left: BorderSide(color: edge, width: 3)),
+        color: expanded ? c.card : null,
+        borderRadius:
+            expanded ? BorderRadius.circular(UgamRadius.card) : null,
+        border: expanded
+            ? Border.all(color: c.border)
+            : (showDivider
+                  ? Border(bottom: BorderSide(color: c.border))
+                  : null),
       ),
-      child: UgamCard.plain(
-        padding: const EdgeInsets.all(UgamSpacing.md),
-        child: Column(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -541,7 +549,7 @@ class _RequestCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     UgamReqChip(
-                      label: statusLabel.toUpperCase(),
+                      label: statusLabel,
                       variant: statusVariant,
                     ),
                     const SizedBox(height: UgamSpacing.xs),
@@ -587,7 +595,6 @@ class _RequestCard extends StatelessWidget {
                   : const SizedBox(width: double.infinity),
             ),
           ],
-        ),
       ),
     );
 

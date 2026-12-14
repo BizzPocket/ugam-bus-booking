@@ -417,25 +417,25 @@ class _TourGroupsScreenState extends State<TourGroupsScreen> {
                           ];
                         }
                         return roster
+                            .asMap()
+                            .entries
                             .map<Widget>(
-                              (p) => Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: UgamSpacing.xs + 2,
-                                ),
-                                child: _PassengerRow(
-                                  passenger: p,
-                                  group: p.groupId != null
-                                      ? groupById[p.groupId]
+                              (e) => _PassengerRow(
+                                  showDivider: e.key != roster.length - 1,
+                                  passenger: e.value,
+                                  group: e.value.groupId != null
+                                      ? groupById[e.value.groupId]
                                       : null,
-                                  groupNumber: p.groupId != null
-                                      ? groupNumberById[p.groupId]
+                                  groupNumber: e.value.groupId != null
+                                      ? groupNumberById[e.value.groupId]
                                       : null,
                                   selecting: _selecting,
-                                  selected: _selected.contains(p.id),
-                                  onSelectToggle: () => _toggleSelected(p.id),
-                                  onPriorityToggle: () => _togglePriority(p),
+                                  selected: _selected.contains(e.value.id),
+                                  onSelectToggle: () =>
+                                      _toggleSelected(e.value.id),
+                                  onPriorityToggle: () =>
+                                      _togglePriority(e.value),
                                   c: c,
-                                ),
                               ),
                             )
                             .toList();

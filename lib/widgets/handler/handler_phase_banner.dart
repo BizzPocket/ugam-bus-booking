@@ -166,8 +166,8 @@ class HandlerPhaseBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              phase.label.toUpperCase(),
-              style: UgamText.micro.copyWith(color: tone),
+              phase.label,
+              style: UgamText.eyebrow.copyWith(color: tone),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -198,10 +198,13 @@ class HandlerPhaseBanner extends StatelessWidget {
     children: [
       Icon(_icon, size: 16, color: tone),
       const SizedBox(width: UgamSpacing.sm),
-      Text(
-        phase.label.toUpperCase(),
-        style: UgamText.micro.copyWith(color: tone),
-        maxLines: 1,
+      Flexible(
+        child: Text(
+          phase.label,
+          style: UgamText.eyebrow.copyWith(color: tone),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       const SizedBox(width: UgamSpacing.sm),
       Expanded(

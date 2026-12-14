@@ -296,7 +296,7 @@ class _MoneyEntrySheetBodyState<T> extends State<_MoneyEntrySheetBody<T>> {
         children: [
           Text(
             tr('bus_money.field_category'),
-            style: UgamText.micro.copyWith(color: c.ink2),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
           UgamSelectorPills(
@@ -396,8 +396,8 @@ class _ReadOnlyLine extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            label.toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.accent),
+            label,
+            style: UgamText.eyebrow.copyWith(color: c.accent),
           ),
           const SizedBox(width: UgamSpacing.md),
           Flexible(

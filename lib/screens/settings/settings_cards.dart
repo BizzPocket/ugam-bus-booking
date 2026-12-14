@@ -95,7 +95,7 @@ class _FinanceCardState extends State<_FinanceCard> {
                 children: [
                   Text(
                     tr('finance.card_eyebrow'),
-                    style: UgamText.micro.copyWith(color: c.ink3),
+                    style: UgamText.eyebrow.copyWith(color: c.ink2),
                   ),
                   const SizedBox(height: 3),
                   if (failed)
@@ -400,11 +400,10 @@ class _ThemeSegment extends StatelessWidget {
           vertical: UgamSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: active ? c.card : Colors.transparent,
+          // Same selected look as UgamSelectorPills: solid `action` fill,
+          // `onAction` ink, 8 radius, no shadow.
+          color: active ? c.action : Colors.transparent,
           borderRadius: BorderRadius.circular(UgamRadius.control),
-          // Was a hand-rolled BoxShadow. The selected segment lifts off the
-          // track using the app's own scale, so it tracks the theme.
-          boxShadow: active ? UgamElevation.of(context).rest : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -412,7 +411,7 @@ class _ThemeSegment extends StatelessWidget {
             Icon(
               icon,
               size: UgamScale.px(context, 20),
-              color: active ? c.accent : c.ink3,
+              color: active ? c.onAction : c.ink3,
             ),
             const SizedBox(height: 6),
             Text(
@@ -425,7 +424,7 @@ class _ThemeSegment extends StatelessWidget {
               textAlign: TextAlign.center,
               // `caption` is the 12px step; only the weight is an override.
               style: UgamText.caption.copyWith(
-                color: active ? c.ink : c.ink2,
+                color: active ? c.onAction : c.ink2,
                 fontWeight: FontWeight.w600,
               ),
             ),

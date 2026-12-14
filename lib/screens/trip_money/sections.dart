@@ -322,8 +322,9 @@ List<Widget> _duesSection(
         UgamEnter(
           index: n + 3,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: UgamSpacing.md),
+            padding: EdgeInsets.zero,
             child: _BusMoneyRow(
+              showDivider: n != actionable.length - 1,
               bus: buses[i],
               summary: summaries[i],
               state: money.stateForBusSummary(summaries[i]),
@@ -350,12 +351,17 @@ List<Widget> _busesSection(
     for (var i = 0; i < buses.length; i++)
       UgamEnter(
         index: i,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: UgamSpacing.lg),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: i == buses.length - 1 && !summary.hasOrphanMoney
+                ? null
+                : Border(bottom: BorderSide(color: c.border)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _BusMoneyRow(
+                showDivider: false,
                 bus: buses[i],
                 summary: summaries[i],
                 state: money.stateForBusSummary(summaries[i]),
@@ -398,12 +404,7 @@ class _BusProfitFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        UgamSpacing.md,
-        UgamSpacing.sm,
-        UgamSpacing.md,
-        0,
-      ),
+      padding: const EdgeInsets.only(bottom: UgamSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -512,7 +513,7 @@ class _MoneyStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: UgamText.micro.copyWith(color: color)),
+          Text(label, style: UgamText.eyebrow.copyWith(color: color)),
           Text(
             value,
             style: UgamText.tabular(UgamText.bodyStrong.copyWith(color: c.ink)),

@@ -52,8 +52,10 @@ class _CollectRow extends StatelessWidget {
   final UgamColorSet c;
   final VoidCallback onTap;
   final bool inDueFilter;
+  final bool showDivider;
 
   const _CollectRow({
+    this.showDivider = true,
     required this.line,
     required this.c,
     required this.onTap,
@@ -113,16 +115,10 @@ class _CollectRow extends StatelessWidget {
         : line.balance.abs();
     final status = _statusLabel;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: UgamSpacing.sm),
-      child: UgamCard.plain(
-        padding: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(UgamRadius.card),
-          child: Padding(
-            padding: const EdgeInsets.all(UgamSpacing.md),
-            child: Row(
+    return UgamListRow(
+      onTap: onTap,
+      showDivider: showDivider,
+      child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -206,9 +202,6 @@ class _CollectRow extends StatelessWidget {
                   ),
                 ],
               ],
-            ),
-          ),
-        ),
       ),
     );
   }

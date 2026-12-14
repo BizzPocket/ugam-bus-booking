@@ -111,7 +111,7 @@ class _OptionRowFrame extends StatelessWidget {
               const SizedBox(width: UgamSpacing.sm),
               if (blockedReason != null)
                 UgamReqChip(
-                  label: blockedReason!.toUpperCase(),
+                  label: blockedReason!,
                   variant: UgamChipVariant.warm,
                 )
               else

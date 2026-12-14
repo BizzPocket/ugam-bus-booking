@@ -11,7 +11,7 @@ import 'package:occubusbooking/models/expense.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/design/components/ugam_button.dart';
-import 'package:occubusbooking/design/components/ugam_card.dart';
+import 'package:occubusbooking/design/components/ugam_list_row.dart';
 import 'package:occubusbooking/design/components/ugam_swipe_action.dart';
 import 'package:occubusbooking/models/pnl_confidence.dart';
 import 'package:occubusbooking/screens/trip_money_screen.dart';
@@ -202,7 +202,7 @@ void main() {
   // typographically. `danger` is rationed for "something needs you"; spending
   // it on the everyday state teaches a handler to scroll past red. An
   // outstanding HANDOVER is a real open obligation, so that one keeps `warm`.
-  testWidgets('to-collect bus stays untinted; handover-due bus tints warm',
+  testWidgets('bus rows are flat list rows (no card tint) in both states',
       (tester) async {
     useTallSurface(tester);
     final tours = _FakeTourController();
@@ -236,14 +236,20 @@ void main() {
     await tester.pumpWidget(_harness());
     await tester.pump();
 
-    final busA = tester.widget<UgamCard>(
-      find.byKey(const ValueKey('bus-money-row-b1')),
+    // Flat-and-sharp restyle: bus money rows are divided UgamListRows, not
+    // tinted cards; the state now shows in the figure's colour only.
+    expect(
+      tester.widget<UgamListRow>(
+        find.byKey(const ValueKey('bus-money-row-b1')),
+      ),
+      isA<UgamListRow>(),
     );
-    final busB = tester.widget<UgamCard>(
-      find.byKey(const ValueKey('bus-money-row-b2')),
+    expect(
+      tester.widget<UgamListRow>(
+        find.byKey(const ValueKey('bus-money-row-b2')),
+      ),
+      isA<UgamListRow>(),
     );
-    expect(busA.tone, UgamCardTone.none);
-    expect(busB.tone, UgamCardTone.warm);
   });
 
   testWidgets('Profit section shows the trip outcome headline + net figure',

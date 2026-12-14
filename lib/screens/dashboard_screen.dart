@@ -266,9 +266,8 @@ class DashboardScreen extends StatelessWidget {
                                 DashboardRecentRow(
                                   entry: recent[i],
                                   onTap: openRequests,
+                                  showDivider: i != recent.length - 1,
                                 ),
-                                if (i != recent.length - 1)
-                                  const SizedBox(height: UgamSpacing.tight),
                               ],
                           ],
                         ),

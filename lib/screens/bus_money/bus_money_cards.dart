@@ -28,9 +28,9 @@ class _OutstandingHero extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            tr('bus_money.stat_outstanding').toUpperCase(),
-            style: UgamText.micro.copyWith(
-              color: c.ink3,
+            tr('bus_money.stat_outstanding'),
+            style: UgamText.eyebrow.copyWith(
+              color: c.ink2,
               letterSpacing: 0.6,
               fontWeight: FontWeight.w700,
             ),
@@ -87,8 +87,8 @@ class _OutstandingHero extends StatelessWidget {
           const SizedBox(height: UgamSpacing.sm),
           // Expected handover sits beneath as quiet context.
           Text(
-            tr('bus_money.stat_expected_handover').toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            tr('bus_money.stat_expected_handover'),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.xs),
           Text(

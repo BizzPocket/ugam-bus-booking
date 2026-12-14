@@ -148,8 +148,8 @@ class _ChartFooterSheetState extends State<_ChartFooterSheet> {
           // and banners itself RETURN — so a completed GO leg no longer leaves
           // the agent printing an outbound chart for the way back.
           Text(
-            tr('chart.scope_label').toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            tr('chart.scope_label'),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
           UgamSelectorPills(
@@ -249,8 +249,8 @@ class _ContextRow extends StatelessWidget {
         SizedBox(
           width: 88,
           child: Text(
-            label.toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            label,
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
         ),
         Expanded(

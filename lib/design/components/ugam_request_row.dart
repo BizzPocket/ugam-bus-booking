@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../text_styles.dart';
 import '../tokens.dart';
-import 'ugam_card.dart';
+import 'ugam_list_row.dart';
 
 enum UgamChipVariant { accent, warm, good, neutral, danger }
 
@@ -108,8 +108,12 @@ class UgamRequestRow extends StatelessWidget {
   final String? timeAgo;
   final VoidCallback? onTap;
 
+  /// Hairline under the row (false for the last item of a list).
+  final bool showDivider;
+
   const UgamRequestRow({
     super.key,
+    this.showDivider = true,
     required this.initials,
     required this.name,
     this.subtitle,
@@ -122,10 +126,9 @@ class UgamRequestRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
 
-    return UgamCard.plain(
-      padding: const EdgeInsets.all(UgamSpacing.md),
-      radius: UgamRadius.row,
+    return UgamListRow(
       onTap: onTap,
+      showDivider: showDivider,
       child: Row(
         children: [
           Container(

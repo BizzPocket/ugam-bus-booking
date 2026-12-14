@@ -26,7 +26,11 @@ class _RequestRow extends StatelessWidget {
   /// Finish paying a banded request-mode charge left unpaid at submit.
   final Future<void> Function(CustomerRequestEntry entry) onPayCharge;
 
+  /// Hairline under the row; false for the last one in the list.
+  final bool showDivider;
+
   const _RequestRow({
+    this.showDivider = true,
     required this.entry,
     required this.isHandler,
     this.claims = const [],
@@ -46,16 +50,10 @@ class _RequestRow extends StatelessWidget {
     final c = UgamColors.of(context);
     final (statusLabel, statusTone) = _statusFor(entry);
 
-    return GestureDetector(
+    return UgamListRow(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.all(UgamSpacing.md),
-        decoration: BoxDecoration(
-          color: c.cardElev,
-          borderRadius: BorderRadius.circular(UgamRadius.card),
-        ),
-        child: Column(
+      showDivider: showDivider,
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -195,7 +193,6 @@ class _RequestRow extends StatelessWidget {
               onContact: onContact,
             ),
           ],
-        ),
       ),
     );
   }

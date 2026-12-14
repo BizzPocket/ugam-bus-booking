@@ -81,15 +81,13 @@ extension _SeatSelectionSections on _SeatSelectionScreenState {
             height: UgamScale.tap(context, 44),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? c.accentFill : c.cardElev,
+              color: on ? c.action : c.cardElev,
               borderRadius: BorderRadius.circular(UgamRadius.control),
-              border: Border.all(
-                color: on ? c.accent.withValues(alpha: 0.32) : c.border,
-              ),
+              border: Border.all(color: on ? c.action : c.border),
             ),
             child: Text(
               label,
-              style: UgamText.bodyStrong.copyWith(color: on ? c.accent : c.ink2),
+              style: UgamText.bodyStrong.copyWith(color: on ? c.onAction : c.ink2),
             ),
           ),
         ),

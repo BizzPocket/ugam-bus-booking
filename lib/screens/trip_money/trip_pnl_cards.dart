@@ -39,7 +39,7 @@ class _TripTotalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_headline, style: UgamText.micro.copyWith(color: c.ink3)),
+          Text(_headline, style: UgamText.eyebrow.copyWith(color: c.ink2)),
           const SizedBox(height: UgamSpacing.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -62,7 +62,7 @@ class _TripTotalCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             tr('money.basis_billed'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.caption.copyWith(color: c.ink2),
           ),
           // A projection is not a fault — it is the same class of thing as the
           // basis line above, so it is set the same way. Only the rent gap
@@ -72,7 +72,7 @@ class _TripTotalCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               tr('trip_pnl.projected_note'),
-              style: UgamText.micro.copyWith(color: c.ink3, height: 1.35),
+              style: UgamText.caption.copyWith(color: c.ink2, height: 1.35),
             ),
           ],
           // A missing rent, by contrast, is a data gap the agent can close, and
@@ -407,7 +407,7 @@ class _MiniStat extends StatelessWidget {
         const SizedBox(height: UgamSpacing.xs),
         Text(
           label,
-          style: UgamText.micro.copyWith(color: c.ink3),
+          style: UgamText.eyebrow.copyWith(color: c.ink2),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

@@ -25,7 +25,19 @@ class _BusesTab extends StatelessWidget {
                 UgamSkeleton(height: 96, radius: UgamRadius.card),
               ],
             ),
-            empty: UgamEmpty(
+            empty: Column(
+              children: [
+                // Same reason the non-empty branch gives: the layout is frozen,
+                // so there is no Add-bus button and the agent is told why.
+                if (!tour.status.allowsLayoutEdit) ...[
+                  UgamCaveat(
+                    message: tr('manage_buses.layout_locked_body'),
+                    icon: Icons.lock_outline_rounded,
+                    tone: UgamCaveatTone.info,
+                  ),
+                  const SizedBox(height: UgamSpacing.md),
+                ],
+                UgamEmpty(
             icon: Icons.directions_bus_outlined,
             title: tr('tour_detail.no_buses_title'),
             body: tr('tour_detail.no_buses_body'),
@@ -43,6 +55,8 @@ class _BusesTab extends StatelessWidget {
                     ),
                   )
                 : null,
+                ),
+              ],
             ),
           ),
         ),

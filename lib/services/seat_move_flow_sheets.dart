@@ -217,7 +217,7 @@ class _SwapAssistSheet extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: c.accentFill,
                                   borderRadius: BorderRadius.circular(
-                                    UgamRadius.chip,
+                                    UgamRadius.control,
                                   ),
                                   border: Border.all(
                                     color: c.accent.withValues(alpha: 0.3),
@@ -416,8 +416,8 @@ class _SwapSectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: UgamSpacing.sm),
       child: Text(
-        '${label.toUpperCase()} · $count',
-        style: UgamText.micro.copyWith(color: c.ink3, letterSpacing: UgamText.tracking(0.8)),
+        '$label · $count',
+        style: UgamText.eyebrow.copyWith(color: c.ink2),
       ),
     );
   }

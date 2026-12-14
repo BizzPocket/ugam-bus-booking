@@ -104,8 +104,8 @@ class _BandPickerBodyState extends State<_BandPickerBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          tr('band_picker.choose_band').toUpperCase(),
-          style: UgamText.micro.copyWith(color: c.ink3),
+          tr('band_picker.choose_band'),
+          style: UgamText.eyebrow.copyWith(color: c.ink2),
         ),
         const SizedBox(height: UgamSpacing.sm),
         for (var i = 0; i < widget.options.length; i++) ...[
@@ -129,8 +129,8 @@ class _BandPickerBodyState extends State<_BandPickerBody> {
         if (_selected != null) ...[
           const SizedBox(height: UgamSpacing.lg),
           Text(
-            tr('band_picker.choose_qty').toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            tr('band_picker.choose_qty'),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
           _QtyRow(

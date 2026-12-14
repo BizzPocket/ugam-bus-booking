@@ -3,8 +3,13 @@ part of '../bus_screen.dart';
 class _ExpenseRow extends StatelessWidget {
   final Expense expense;
   final VoidCallback onTap;
+  final bool showDivider;
 
-  const _ExpenseRow({required this.expense, required this.onTap});
+  const _ExpenseRow({
+    required this.expense,
+    required this.onTap,
+    this.showDivider = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -12,15 +17,11 @@ class _ExpenseRow extends StatelessWidget {
     // Tapping the row opens the edit sheet; delete is a swipe-left gesture
     // owned by the enclosing UgamSwipeAction. `onTap` goes THROUGH the card
     // (an outer GestureDetector swallowed the card's own press animation).
-    return UgamCard.plain(
+    return UgamListRow(
       onTap: onTap,
-      radius: UgamRadius.row,
-      padding: const EdgeInsets.symmetric(
-        horizontal: UgamSpacing.gutter,
-        vertical: UgamSpacing.md,
-      ),
+      showDivider: showDivider,
       child: ConstrainedBox(
-        // 44pt tap floor expressed as content height: the card already adds
+        // 44pt tap floor expressed as content height: the row already adds
         // `md` above and below, so 44 - 12 - 12 = 20. A no-op at the 390pt
         // baseline (the chip row is already ~21) — it only bites once the
         // text scales down and would otherwise drop the row under 44.
@@ -63,8 +64,13 @@ class _IncomeRow extends StatelessWidget {
   /// Opens the edit sheet. Null keeps the row read-only (the handler-facing
   /// surfaces still render it that way).
   final VoidCallback? onTap;
+  final bool showDivider;
 
-  const _IncomeRow({required this.income, this.onTap});
+  const _IncomeRow({
+    required this.income,
+    this.onTap,
+    this.showDivider = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -73,15 +79,11 @@ class _IncomeRow extends StatelessWidget {
     final label = income.label.isEmpty
         ? income.category.displayName
         : income.label;
-    return UgamCard.plain(
-      // Tap goes THROUGH the card (not a nested InkWell) so the press
+    return UgamListRow(
+      // Tap goes THROUGH the row (not a nested InkWell) so the press
       // animation fires — same rule as _ExpenseRow / _HandoverRow.
       onTap: onTap,
-      radius: UgamRadius.row,
-      padding: const EdgeInsets.symmetric(
-        horizontal: UgamSpacing.gutter,
-        vertical: UgamSpacing.md,
-      ),
+      showDivider: showDivider,
       child: Row(
         children: [
           UgamReqChip(
@@ -128,8 +130,13 @@ class _IncomeRow extends StatelessWidget {
 class _HandoverRow extends StatelessWidget {
   final BusHandover handover;
   final VoidCallback onTap;
+  final bool showDivider;
 
-  const _HandoverRow({required this.handover, required this.onTap});
+  const _HandoverRow({
+    required this.handover,
+    required this.onTap,
+    this.showDivider = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -149,13 +156,9 @@ class _HandoverRow extends StatelessWidget {
         : tr('bus_money.handover_by_admin');
     // `onTap` goes THROUGH the card so the press animation fires (the outer
     // GestureDetector that used to wrap it swallowed the feedback).
-    return UgamCard.plain(
+    return UgamListRow(
       onTap: onTap,
-      radius: UgamRadius.row,
-      padding: const EdgeInsets.symmetric(
-        horizontal: UgamSpacing.gutter,
-        vertical: UgamSpacing.md,
-      ),
+      showDivider: showDivider,
       child: ConstrainedBox(
         // Same 44pt tap floor as _ExpenseRow: 44 minus the card's `md`
         // padding top and bottom. No-op at the 390pt baseline.

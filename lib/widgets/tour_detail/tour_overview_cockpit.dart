@@ -193,7 +193,7 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(label, style: UgamText.micro.copyWith(color: c.ink3));
+    return Text(label, style: UgamText.eyebrow.copyWith(color: c.ink2));
   }
 }
 

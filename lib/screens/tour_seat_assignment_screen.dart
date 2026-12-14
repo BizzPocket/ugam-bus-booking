@@ -417,7 +417,7 @@ class _TourSeatAssignmentScreenState extends State<TourSeatAssignmentScreen> {
                 icon: Icons.directions_bus_filled_rounded,
                 tooltip: tr('tour_seat_assignment.tooltip_manage_buses'),
                 onTap: () =>
-                    Get.to(() => ManageBusesScreen(tourId: widget.tourId)),
+                    openTripBuses(context, widget.tourId),
               ),
             ],
           ),
@@ -770,7 +770,7 @@ class _TourSeatAssignmentScreenState extends State<TourSeatAssignmentScreen> {
                         : const [],
                     handlerId: tour.handlerId,
                     onManageBuses: () =>
-                        Get.to(() => ManageBusesScreen(tourId: widget.tourId)),
+                        openTripBuses(context, widget.tourId),
                     pending: pending,
                     activeId: passenger?.id,
                     onTapPassenger: (id) => _selectPassenger(tour, id),

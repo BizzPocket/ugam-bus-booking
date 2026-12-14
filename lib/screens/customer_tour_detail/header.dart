@@ -255,7 +255,7 @@ class _SummaryCard extends StatelessWidget {
           // the one the system reserves for a page title.
           Text(
             tour.title,
-            style: UgamText.titleL.copyWith(color: c.ink),
+            style: UgamText.titleXl.copyWith(color: c.ink),
             // Two lines before ellipsing: a tour title carries the festival
             // name AND the date, and truncating it to one line loses which
             // trip this is.

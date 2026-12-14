@@ -195,11 +195,11 @@ class _BusRidersTabState extends State<_BusRidersTab> {
                         UgamSpacing.huge,
                       ),
                       itemCount: lines.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: UgamSpacing.md),
+                      separatorBuilder: (_, _) => const SizedBox.shrink(),
                       itemBuilder: (_, i) {
                         final line = lines[i];
                         return _PassengerRow(
+                          showDivider: i != lines.length - 1,
                           line: line,
                           bus: widget.bus,
                           onTap: () => _openCollectSheet(context, line),

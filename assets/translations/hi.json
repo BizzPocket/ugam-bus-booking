@@ -319,7 +319,7 @@
     "qa_create": "बनाएँ",
     "qa_tours": "टूर",
     "qa_settings": "सेटिंग्स",
-    "qa_finance": "लाभ और हानि",
+    "qa_finance": "लाभ",
     "this_week": "इस सप्ताह",
     "no_seats_sold": "इस सप्ताह कोई सीट नहीं बिकी",
     "seats_sold": "सक्रिय टूर में {n} सीटें बिकीं",
@@ -406,7 +406,7 @@
     "title": "अनुरोध",
     "filter": {
       "new": "नया",
-      "confirmed": "स्वीकार",
+      "confirmed": "पुष्ट",
       "waitlist": "प्रतीक्षा",
       "assigned": "आवंटित"
     },
@@ -434,7 +434,7 @@
       "cancel_requested": "कैंसलेशन विनती"
     },
     "action": {
-      "confirm": "पुष्ट करें",
+      "confirm": "पुष्टि करें",
       "accept": "पुष्टि करें",
       "assign_seats": "सीट आवंटित करें",
       "view_assignment": "आवंटन देखें",
@@ -447,7 +447,7 @@
       "mark_priority": "प्राथमिकता दें",
       "remove_priority": "प्राथमिकता हटाएं",
       "edit_request": "रिक्वेस्ट बदलें",
-      "confirm_and_seat": "स्वीकार कर सीट दें",
+      "confirm_and_seat": "पुष्टि कर सीट दें",
       "add_to_group": "ग्रुप में जोड़ें",
       "change_group": "ग्रुप बदलें",
       "approve_cancel": "रद्द मंज़ूर करें",
@@ -482,7 +482,7 @@
     },
     "empty_confirmed": {
       "title": "अभी कोई पुष्ट यात्री नहीं",
-      "body": "किसी अनुरोध को पुष्ट करें ताकि वह यहाँ आए — ग्राहक को WhatsApp पर पुष्टि मिलती है।"
+      "body": "किसी अनुरोध की पुष्टि करें ताकि वह यहाँ आए — ग्राहक को WhatsApp पर पुष्टि मिलती है।"
     },
     "sheet": {
       "title": "अनुरोध जोड़ें",
@@ -532,7 +532,7 @@
       "cancel_approved_wa_failed": "मंज़ूर हुआ, पर सूचना के लिए WhatsApp नहीं खुल सका।",
       "cancel_dismissed_title": "विनती खारिज",
       "cancel_dismissed_body": "{name} इस यात्रा में रखे गए।",
-      "confirm_wa_failed": "कन्फर्म हो गया, पर WhatsApp कन्फर्मेशन नहीं भेजा जा सका।"
+      "confirm_wa_failed": "पुष्टि हो गई, पर WhatsApp पुष्टि नहीं भेजी जा सकी।"
     },
     "empty_search": {
       "title": "कोई मेल नहीं",
@@ -555,11 +555,11 @@
       "promoted": "{n} को नया में वापस लाया",
       "send_wa": "WA भेजें",
       "waitlist": "वेटलिस्ट",
-      "confirm": "पुष्ट करें",
-      "accept": "स्वीकार करें",
-      "confirmed": "{n} अनुरोध स्वीकार किए",
-      "confirmed_sent": "{n} स्वीकार · {sent} को संदेश भेजा",
-      "confirmed_sent_partial": "{n} स्वीकार · {sent} को संदेश, {failed} विफल"
+      "confirm": "पुष्टि करें",
+      "accept": "पुष्टि करें",
+      "confirmed": "{n} अनुरोधों की पुष्टि की",
+      "confirmed_sent": "{n} की पुष्टि · {sent} को संदेश भेजा",
+      "confirmed_sent_partial": "{n} की पुष्टि · {sent} को संदेश, {failed} विफल"
     },
     "capacity": {
       "free": "खाली",

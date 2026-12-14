@@ -204,7 +204,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Nothing is stamped, so the phase is boardingGo …
-    expect(find.text('HANDLER_PHASE.BOARDING_GO'), findsOneWidget);
+    expect(find.text('handler_phase.boarding_go'), findsOneWidget);
     // … and exactly one milestone is offered — "we've left".
     expect(find.text('handler_phase.milestone_depart_go'), findsOneWidget);
     // The milestones for later phases are NOT on screen. Offering all four at
@@ -278,7 +278,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('HANDLER_PHASE.SETTLING'), findsOneWidget);
+    expect(find.text('handler_phase.settling'), findsOneWidget);
     // No milestone is offered: the trip is over, whatever the handler stamped.
     expect(find.text('handler_phase.milestone_depart_go'), findsNothing);
     expect(find.text('handler_phase.milestone_end_trip'), findsNothing);
@@ -376,7 +376,7 @@ void main() {
     await tester.pumpAndSettle();
     await openMoney(tester);
 
-    expect(find.text('HANDLER_PHASE.SETTLING'), findsOneWidget);
+    expect(find.text('handler_phase.settling'), findsOneWidget);
     expect(find.text('handler_phase.action_settle'), findsNothing);
   });
 

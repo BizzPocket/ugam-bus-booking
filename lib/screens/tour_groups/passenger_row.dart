@@ -20,8 +20,8 @@ class _SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            label.toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            label,
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(width: UgamSpacing.sm),
           Text(
@@ -45,8 +45,10 @@ class _PassengerRow extends StatelessWidget {
   final VoidCallback onSelectToggle;
   final VoidCallback onPriorityToggle;
   final UgamColorSet c;
+  final bool showDivider;
 
   const _PassengerRow({
+    this.showDivider = true,
     required this.passenger,
     required this.group,
     required this.groupNumber,
@@ -60,15 +62,11 @@ class _PassengerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final approved = passenger.isPriorityApproved;
-    return UgamCard.plain(
+    return UgamListRow(
       // In select mode the whole row toggles selection; otherwise it is a
       // passive row (the star is the only action).
       onTap: selecting ? onSelectToggle : null,
-      radius: UgamRadius.row,
-      padding: const EdgeInsets.symmetric(
-        horizontal: UgamSpacing.md,
-        vertical: UgamSpacing.sm + 2,
-      ),
+      showDivider: showDivider,
       child: Row(
         children: [
           if (selecting) ...[

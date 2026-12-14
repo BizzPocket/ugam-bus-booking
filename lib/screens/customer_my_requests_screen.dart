@@ -457,8 +457,11 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
                           // on a short list (see [_showTailPanel]).
                           itemCount:
                               _visible.length + 1 + (_showTailPanel ? 1 : 0),
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: UgamSpacing.md),
+                          // Rows carry their own hairline; only the gap before
+                          // the tail panel needs air.
+                          separatorBuilder: (_, idx) => idx >= _visible.length
+                              ? const SizedBox(height: UgamSpacing.md)
+                              : const SizedBox.shrink(),
                           itemBuilder: (_, index) {
                             if (index == 0) {
                               return const ContentSlot(
@@ -472,6 +475,7 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
                             return UgamEnter(
                               index: i,
                               child: _RequestRow(
+                                showDivider: i != visible.length - 1,
                                 entry: entry,
                                 isHandler: _handlerStatus[entry.id] ?? false,
                                 claims: _claims[entry.id] ?? const [],

@@ -93,7 +93,7 @@ class _SummaryCard extends StatelessWidget {
           // instead of duplicating a worse version of it here.
           Text(
             tr('tour_overview.seats_placed'),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
           UgamCapacityMeter.tourCounts(
@@ -124,7 +124,7 @@ class _SummaryCard extends StatelessWidget {
               children: [
                 Text(
                   tr('tour_overview.bus_requirements'),
-                  style: UgamText.micro.copyWith(color: c.ink3),
+                  style: UgamText.eyebrow.copyWith(color: c.ink2),
                 ),
                 const Spacer(),
                 GestureDetector(

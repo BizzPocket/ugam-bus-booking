@@ -199,7 +199,7 @@ class _TourIdentityHeader extends StatelessWidget {
                   children: [
                     Text(
                       tour.title,
-                      style: UgamText.titleL.copyWith(color: c.ink),
+                      style: UgamText.titleXl.copyWith(color: c.ink),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

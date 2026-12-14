@@ -17,11 +17,11 @@ class _StickyAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (tab == 4) {
+    if (tab == TourDetailTab.activity.index) {
       // Activity tab → no sticky action (back button is enough).
       return const SizedBox.shrink();
     }
-    if (tab == 3) {
+    if (tab == TourDetailTab.money.index) {
       // Money tab → the trip's totals capsule (hides itself until loaded).
       return TripMoneyTotalsBar(tourId: tour.id);
     }
@@ -33,8 +33,8 @@ class _StickyAction extends StatelessWidget {
   }
 
   Widget? _buildCta(BuildContext context) {
-    switch (tab) {
-      case 1:
+    switch (TourDetailTab.values[tab]) {
+      case TourDetailTab.passengers:
         {
           // Hide the sticky "Seats" button until seating is actually
           // actionable: there must be at least one bus AND at least one
@@ -69,7 +69,7 @@ class _StickyAction extends StatelessWidget {
             ),
           );
         }
-      case 2:
+      case TourDetailTab.buses:
         // When empty, the body's UgamEmpty already owns the "Add bus" CTA
         // (next to its explanatory text) — don't duplicate it here. The sticky
         // bar only owns the "Add another bus" affordance once buses exist.
@@ -87,7 +87,9 @@ class _StickyAction extends StatelessWidget {
             ),
           ),
         );
-      default:
+      case TourDetailTab.overview:
+      case TourDetailTab.money:
+      case TourDetailTab.activity:
         // Overview (1st) tab: NO sticky CTA. The Next-Action card in the tab
         // body is itself tappable and fires the exact same _runAction (and also
         // exposes the secondary action + the compact More-tools row above), so a
@@ -114,8 +116,14 @@ void _runKind(
 ) {
   switch (kind) {
     case _NextActionKind.addBus:
-      // Straight into the add-bus wizard for this tour.
-      _BusAdmin(tour.id)._openAddBus(context);
+      // The wizard only when the layout can still change: on a locked or
+      // completed trip it would run and the controller would refuse at save.
+      // The Buses tab says why instead.
+      if (tour.status.allowsLayoutEdit) {
+        _BusAdmin(tour.id)._openAddBus(context);
+      } else {
+        onSwitchTab(TourDetailTab.buses.index);
+      }
     case _NextActionKind.pickHandler:
       // Handler picking lives on the Buses tab (per-bus handler row), not the
       // seat screen — route the agent there.

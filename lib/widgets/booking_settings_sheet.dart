@@ -197,8 +197,8 @@ class _BookingSettingsSheetState extends State<_BookingSettingsSheet> {
   }
 
   Widget _eyebrow(UgamColorSet c, String label) => Text(
-        label.toUpperCase(),
-        style: UgamText.micro.copyWith(color: c.ink3),
+        label,
+        style: UgamText.eyebrow.copyWith(color: c.ink2),
       );
 
   Widget _modeCard(UgamColorSet c, BookingMode mode) {

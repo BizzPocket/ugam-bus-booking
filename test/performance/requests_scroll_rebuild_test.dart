@@ -86,8 +86,15 @@ void main() {
       Offset.zero,
     );
     var rebuilt = 0;
+    // A card scrolled into the cache extent for the first time is a fresh
+    // build, not a rebuild: only count cards that were already live.
+    String idOf(Widget w) => (w as dynamic).passenger.id as String;
+    final beforeIds = before.map(idOf).toSet();
     for (final w in after) {
-      if (!before.any((b) => identical(b, w))) rebuilt++;
+      if (beforeIds.contains(idOf(w)) &&
+          !before.any((b) => identical(b, w))) {
+        rebuilt++;
+      }
     }
     // ignore: avoid_print
     print('PERF requests scroll flip: $rebuilt/${after.length} cards rebuilt');

@@ -327,8 +327,8 @@ class _WaitlistCollectSheetState extends State<_WaitlistCollectSheet> {
   }
 
   Widget _eyebrow(UgamColorSet c, String label) => Text(
-        label.toUpperCase(),
-        style: UgamText.micro.copyWith(color: c.ink3),
+        label,
+        style: UgamText.eyebrow.copyWith(color: c.ink2),
       );
 
   Widget _note(UgamColorSet c, String text) => Container(

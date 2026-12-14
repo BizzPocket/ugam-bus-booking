@@ -18,7 +18,7 @@ class _NoBuses extends StatelessWidget {
           cta: UgamCTA(
             label: tr('tour_seat_assignment.btn_add_bus'),
             leadingIcon: Icons.add_rounded,
-            onPressed: () => Get.to(() => ManageBusesScreen(tourId: tourId)),
+            onPressed: () => openTripBuses(context, tourId),
           ),
         ),
       ),

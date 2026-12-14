@@ -42,8 +42,8 @@ class _TotalsCapsule extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    tr('tour_money_board.outstanding_handover').toUpperCase(),
-                    style: UgamText.micro.copyWith(color: c.ink3),
+                    tr('tour_money_board.outstanding_handover'),
+                    style: UgamText.eyebrow.copyWith(color: c.ink2),
                     // Wraps rather than ellipsizes: a three-character stub of
                     // a label is worse than a second 12pt line.
                     maxLines: 2,
@@ -154,7 +154,7 @@ class _CapsulePill extends StatelessWidget {
         children: [
           Text(
             label,
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
             // Two lines of a long Gujarati label beats an ellipsis; both pills
             // grow together (the Row above stretches).
             maxLines: 2,

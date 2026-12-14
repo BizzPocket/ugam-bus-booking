@@ -319,7 +319,7 @@
     "qa_create": "Create",
     "qa_tours": "Tours",
     "qa_settings": "Settings",
-    "qa_finance": "Profit & loss",
+    "qa_finance": "Profit",
     "this_week": "This week",
     "no_seats_sold": "No seats sold this week",
     "seats_sold": "{n} seat(s) sold across active tours",
@@ -406,7 +406,7 @@
     "title": "Requests",
     "filter": {
       "new": "New",
-      "confirmed": "Accept",
+      "confirmed": "Confirmed",
       "waitlist": "Wait",
       "assigned": "Allotted"
     },
@@ -447,7 +447,7 @@
       "mark_priority": "Mark priority",
       "remove_priority": "Remove priority",
       "edit_request": "Edit request",
-      "confirm_and_seat": "Accept & seat",
+      "confirm_and_seat": "Confirm & seat",
       "add_to_group": "Add to group",
       "change_group": "Change group",
       "approve_cancel": "Approve cancellation",
@@ -481,8 +481,8 @@
       "body": "Once you assign seats to a passenger, they show up here."
     },
     "empty_confirmed": {
-      "title": "No accepted passengers yet",
-      "body": "Accept a request to move it here — the customer gets a WhatsApp confirmation."
+      "title": "No confirmed passengers yet",
+      "body": "Confirm a request to move it here — the customer gets a WhatsApp confirmation."
     },
     "sheet": {
       "title": "Add Request",
@@ -532,7 +532,7 @@
       "cancel_approved_wa_failed": "Approved, but couldn't open WhatsApp to notify them.",
       "cancel_dismissed_title": "Request dismissed",
       "cancel_dismissed_body": "{name} kept on this tour.",
-      "confirm_wa_failed": "Accepted, but couldn't send the WhatsApp confirmation."
+      "confirm_wa_failed": "Confirmed, but couldn't send the WhatsApp confirmation."
     },
     "bulk": {
       "waitlist": "Waitlist",
@@ -546,10 +546,10 @@
       "decline_body": "This permanently removes {n} selected requests. This cannot be undone.",
       "decline_confirm": "Decline",
       "confirm": "Confirm",
-      "accept": "Accept",
-      "confirmed": "Accepted {n} requests",
-      "confirmed_sent": "Accepted {n} · messaged {sent}",
-      "confirmed_sent_partial": "Accepted {n} · messaged {sent}, {failed} failed"
+      "accept": "Confirm",
+      "confirmed": "Confirmed {n} requests",
+      "confirmed_sent": "Confirmed {n} · messaged {sent}",
+      "confirmed_sent_partial": "Confirmed {n} · messaged {sent}, {failed} failed"
     },
     "capacity": {
       "requested": "Requested",
@@ -1807,7 +1807,7 @@
     "share_to_collect_riders": "Share on WhatsApp to collect riders",
     "add_riders": "Add riders",
     "more_tools": "More tools",
-    "no_passengers_title": "No passengers yet",
+    "no_passengers_title": "No riders yet",
     "no_passengers_body": "Share this tour on WhatsApp to collect requests — or add one yourself for a customer.",
     "filter_all": "All",
     "filter_new": "New",

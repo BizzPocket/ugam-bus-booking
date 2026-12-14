@@ -196,7 +196,9 @@ void main() {
     final row = find
         .ancestor(
           of: find.text('Anjali QA'),
-          matching: find.byType(AnimatedContainer),
+          matching: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == '_RequestCard',
+          ),
         )
         .first;
     Finder iconInRow(IconData icon) =>
@@ -236,7 +238,7 @@ void main() {
     );
 
     // Switch to Confirmed tab (index 2 in New / Wait / Confirm / Assigned).
-    await tester.tap(find.text('requests.filter.confirmed'));
+    await tester.tap(find.text('requests.filter.confirmed').first);
     await tester.pumpAndSettle();
 
     // Both on Confirmed; Partial must appear above Unseated.

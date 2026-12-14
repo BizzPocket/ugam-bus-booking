@@ -141,8 +141,8 @@ class _TripFactCell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          fact.label.toUpperCase(),
-          style: UgamText.micro.copyWith(color: c.ink3),
+          fact.label,
+          style: UgamText.eyebrow.copyWith(color: c.ink2),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -223,8 +223,8 @@ class _NextStepsBlock extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            tr('customer_booking.next_title').toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink3),
+            tr('customer_booking.next_title'),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.md),
           for (var i = 0; i < steps.length; i++)
@@ -334,8 +334,8 @@ class _SectionEyebrow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Text(
-        label.toUpperCase(),
-        style: UgamText.micro.copyWith(color: c.ink3),
+        label,
+        style: UgamText.eyebrow.copyWith(color: c.ink2),
       ),
     );
   }

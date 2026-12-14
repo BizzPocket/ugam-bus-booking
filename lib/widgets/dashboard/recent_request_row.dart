@@ -9,11 +9,13 @@ import 'dashboard_models.dart';
 class DashboardRecentRow extends StatelessWidget {
   final RecentEntry entry;
   final VoidCallback onTap;
+  final bool showDivider;
 
   const DashboardRecentRow({
     super.key,
     required this.entry,
     required this.onTap,
+    this.showDivider = true,
   });
 
   String _initials(String name) {
@@ -40,6 +42,7 @@ class DashboardRecentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = entry.passenger;
     return UgamRequestRow(
+      showDivider: showDivider,
       initials: _initials(p.name),
       name: p.name,
       // Which tour — the dashboard list mixes every active tour.

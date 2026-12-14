@@ -302,7 +302,7 @@ class _HandlerLedgerFormState<C> extends State<HandlerLedgerForm<C>> {
         children: [
           Text(
             tr('handler_chart.category'),
-            style: UgamText.micro.copyWith(color: c.ink2),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
           Wrap(

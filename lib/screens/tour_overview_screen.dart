@@ -139,11 +139,7 @@ class _TourOverviewScreenState extends State<TourOverviewScreen> {
   void _onAddBus() {
     // Nested for the same reason — mirrors tour_detail's `_runKind`
     // (`_NextActionKind.addBus`).
-    Navigator.of(context).push(
-      ugamRoute(
-        builder: (context) => ManageBusesScreen(tourId: widget.tourId),
-      ),
-    );
+    openTripBuses(context, widget.tourId, rootNavigator: false);
   }
 
   /// Tapping a bus card opens the manual seat grid pre-selected to that bus.

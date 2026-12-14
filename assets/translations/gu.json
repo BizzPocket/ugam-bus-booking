@@ -319,7 +319,7 @@
     "qa_create": "બનાવો",
     "qa_tours": "ટૂર",
     "qa_settings": "સેટિંગ્સ",
-    "qa_finance": "નફો અને નુકસાન",
+    "qa_finance": "નફો",
     "this_week": "આ અઠવાડિયે",
     "no_seats_sold": "આ અઠવાડિયે કોઈ સીટ વેચાઈ નથી",
     "seats_sold": "ચાલુ ટૂરમાં {n} સીટ વેચાઈ",
@@ -406,7 +406,7 @@
     "title": "વિનંતીઓ",
     "filter": {
       "new": "નવી",
-      "confirmed": "સ્વીકાર",
+      "confirmed": "પુષ્ટિ થયેલ",
       "waitlist": "વેઇટ",
       "assigned": "ફાળવેલ"
     },
@@ -434,8 +434,8 @@
       "cancel_requested": "કેન્સલેશન વિનંતી"
     },
     "action": {
-      "confirm": "Confirm કરો",
-      "accept": "Confirm કરો",
+      "confirm": "પુષ્ટિ કરો",
+      "accept": "પુષ્ટિ કરો",
       "assign_seats": "સીટ ફાળવો",
       "view_assignment": "ફાળવણી જુઓ",
       "send_wa_ack": "WhatsApp પર જાણ કરો",
@@ -447,7 +447,7 @@
       "mark_priority": "પ્રાયોરિટી આપો",
       "remove_priority": "પ્રાયોરિટી હટાવો",
       "edit_request": "વિનંતી બદલો",
-      "confirm_and_seat": "સ્વીકારી સીટ આપો",
+      "confirm_and_seat": "પુષ્ટિ કરી સીટ આપો",
       "add_to_group": "ગ્રૂપમાં ઉમેરો",
       "change_group": "ગ્રૂપ બદલો",
       "approve_cancel": "રદ મંજૂર કરો",
@@ -481,8 +481,8 @@
       "body": "જ્યારે કોઈ પ્રવાસીને સીટ ફળવો ત્યારે તે અહીં આવશે."
     },
     "empty_confirmed": {
-      "title": "હજી કોઈ Confirm પ્રવાસી નથી",
-      "body": "વિનંતી Confirm કરો એટલે તે અહીં આવશે — ગ્રાહકને WhatsApp પર Confirmation મળશે."
+      "title": "હજી કોઈ પુષ્ટિ થયેલ પ્રવાસી નથી",
+      "body": "વિનંતીની પુષ્ટિ કરો એટલે તે અહીં આવશે — ગ્રાહકને WhatsApp પર પુષ્ટિ મળશે."
     },
     "sheet": {
       "title": "વિનંતી ઉમેરો",
@@ -513,9 +513,9 @@
       "ack_title": "મેસેજ તૈયાર",
       "ack_opened": "{name} માટે WhatsApp ખુલ્યું.",
       "ack_error": "WhatsApp ખૂલ્યું નહીં.",
-      "confirm_sent_title": "સીટ Confirm",
-      "confirm_sent_body": "{name} ને સીટ-Confirm મેસેજ મોકલ્યો.",
-      "confirm_error": "સીટ-Confirm મેસેજ મોકલી ન શકાયો.",
+      "confirm_sent_title": "સીટ પુષ્ટિ",
+      "confirm_sent_body": "{name} ને સીટ-પુષ્ટિ મેસેજ મોકલ્યો.",
+      "confirm_error": "સીટ-પુષ્ટિ મેસેજ મોકલી ન શકાયો.",
       "added_one": "{name} — 1 સીટ સાથે ઉમેર્યા.",
       "added_many": "{name} — {count} સીટ સાથે ઉમેર્યા.",
       "add_error": "વિનંતી ઉમેરી ન શકાઈ — ફરી પ્રયાસ કરો.",
@@ -532,7 +532,7 @@
       "cancel_approved_wa_failed": "મંજૂર થયું, પણ સૂચના માટે WhatsApp ખૂલી શક્યું નહીં.",
       "cancel_dismissed_title": "વિનંતી નકારી",
       "cancel_dismissed_body": "{name} આ પ્રવાસમાં રાખ્યા.",
-      "confirm_wa_failed": "Confirm થયું, પણ WhatsApp Confirmation મોકલી ન શકાયું."
+      "confirm_wa_failed": "પુષ્ટિ થઈ, પણ WhatsApp પુષ્ટિ મોકલી ન શકાયું."
     },
     "empty_search": {
       "title": "કોઈ મેળ નથી",
@@ -555,11 +555,11 @@
       "promoted": "{n} ને નવામાં પાછું લાવ્યું",
       "send_wa": "WA મોકલો",
       "waitlist": "વેઇટલિસ્ટ",
-      "confirm": "Confirm કરો",
-      "accept": "સ્વીકારો",
-      "confirmed": "{n} વિનંતીઓ સ્વીકારી",
-      "confirmed_sent": "{n} સ્વીકારી · {sent}ને સંદેશ મોકલ્યો",
-      "confirmed_sent_partial": "{n} સ્વીકારી · {sent}ને સંદેશ, {failed} નિષ્ફળ"
+      "confirm": "પુષ્ટિ કરો",
+      "accept": "પુષ્ટિ કરો",
+      "confirmed": "{n} વિનંતીઓની પુષ્ટિ કરી",
+      "confirmed_sent": "{n} ની પુષ્ટિ · {sent}ને સંદેશ મોકલ્યો",
+      "confirmed_sent_partial": "{n} ની પુષ્ટિ · {sent}ને સંદેશ, {failed} નિષ્ફળ"
     },
     "capacity": {
       "free": "ખાલી",
@@ -1804,10 +1804,10 @@
     "snack_broadcast_error": "બ્રોડકાસ્ટ નિષ્ફળ: {error}",
     "sending_broadcast": "બ્રોડકાસ્ટ મોકલી રહ્યા છીએ…",
     "send_broadcast_whatsapp": "WhatsApp પર બ્રોડકાસ્ટ મોકલો",
-    "share_to_collect_riders": "પ્રવાસી મેળવવા WhatsApp પર શેર કરો",
-    "add_riders": "પ્રવાસી ઉમેરો",
+    "share_to_collect_riders": "મુસાફર મેળવવા WhatsApp પર શેર કરો",
+    "add_riders": "મુસાફર ઉમેરો",
     "more_tools": "વધુ સાધનો",
-    "no_passengers_title": "હજી કોઈ પ્રવાસી નથી",
+    "no_passengers_title": "હજી કોઈ મુસાફર નથી",
     "no_passengers_body": "વિનંતીઓ એકઠી કરવા આ ટૂર WhatsApp પર શેર કરો — અથવા ગ્રાહક માટે જાતે એક ઉમેરો.",
     "filter_all": "બધા",
     "filter_new": "નવા",
@@ -1817,7 +1817,7 @@
     "no_matches_body": "આ ફિલ્ટરમાં કંઈ નથી — \"બધા\" અજમાવો.",
     "manage_requests": "વિનંતીઓ મેનેજ કરો",
     "manage_requests_hint": "ઉમેરો, બદલો, વેઇટલિસ્ટ કે શોધો",
-    "roster_header": "પ્રવાસીઓ",
+    "roster_header": "મુસાફરો",
     "add": "ઉમેરો",
     "msg_whatsapp": "WhatsApp પર સંદેશ",
     "call": "કૉલ કરો",

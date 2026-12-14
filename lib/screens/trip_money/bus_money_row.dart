@@ -9,8 +9,10 @@ class _BusMoneyRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onCollect;
   final UgamColorSet c;
+  final bool showDivider;
 
   const _BusMoneyRow({
+    this.showDivider = true,
     required this.bus,
     required this.summary,
     required this.state,
@@ -28,7 +30,7 @@ class _BusMoneyRow extends StatelessWidget {
     // where it says something the figure doesn't (settled / not-started).
     final hasHandoverDue = summary.outstandingHandover > 0.005;
     final (
-      UgamCardTone cardTone,
+      UgamCardTone _,
       String numLabel,
       double numAmount,
       Color numColor,
@@ -98,12 +100,11 @@ class _BusMoneyRow extends StatelessWidget {
       rightIcon: Icons.groups_rounded,
       rightLabel: tr('tour_money_board.collect'),
       onRight: onCollect,
-      borderRadius: BorderRadius.circular(UgamRadius.card),
-      child: UgamCard.plain(
+      borderRadius: BorderRadius.zero,
+      child: UgamListRow(
         key: ValueKey('bus-money-row-${bus.id}'),
-        tone: cardTone,
         onTap: onTap,
-        padding: const EdgeInsets.all(UgamSpacing.md),
+        showDivider: showDivider,
         child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -190,11 +191,9 @@ class _BusMoneyRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        numLabel.toUpperCase(),
-                        style: UgamText.micro.copyWith(
-                          color: emphasiseFigure ? c.ink2 : c.ink3,
-                          letterSpacing: 0.5,
-                          fontWeight: FontWeight.w700,
+                        numLabel,
+                        style: UgamText.eyebrow.copyWith(
+                          color: emphasiseFigure ? c.ink : c.ink2,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -319,7 +318,7 @@ class _MoneyPill extends StatelessWidget {
         children: [
           Text(
             label,
-            style: UgamText.micro.copyWith(color: c.ink3),
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

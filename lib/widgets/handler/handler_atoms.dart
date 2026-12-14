@@ -156,14 +156,14 @@ class HandlerCategoryChip extends StatelessWidget {
           vertical: UgamSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: active ? c.accentFill : c.cardElev,
+          color: active ? c.action : c.cardElev,
           borderRadius: BorderRadius.circular(UgamRadius.control),
-          border: Border.all(color: active ? c.accent : c.border),
+          border: Border.all(color: active ? c.action : c.border),
         ),
         child: Text(
           label,
           style: UgamText.caption.copyWith(
-            color: active ? c.accent : c.ink2,
+            color: active ? c.onAction : c.ink2,
             fontWeight: FontWeight.w700,
           ),
         ),

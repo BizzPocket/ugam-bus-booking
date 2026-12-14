@@ -173,7 +173,7 @@ class _CapacityBannerState extends State<_CapacityBanner> {
                 ] else if (!noBus && (full || tight)) ...[
                   const SizedBox(width: UgamSpacing.sm),
                   UgamReqChip(
-                    label: statusLabel.toUpperCase(),
+                    label: statusLabel,
                     variant: full
                         ? UgamChipVariant.danger
                         : UgamChipVariant.accent,
@@ -219,7 +219,7 @@ class _CapacityBannerState extends State<_CapacityBanner> {
                         child: Text(
                           tr('requests.capacity.needs_decision',
                               namedArgs: {'n': '$needsDecision'}),
-                          style: UgamText.micro.copyWith(color: c.warm),
+                          style: UgamText.captionStrong.copyWith(color: c.warm),
                         ),
                       ),
                       Icon(Icons.chevron_right_rounded,
@@ -248,7 +248,7 @@ class _CapacityBannerState extends State<_CapacityBanner> {
                   children: [
                     Text(
                       tr('requests.capacity.free_by_type'),
-                      style: UgamText.micro.copyWith(color: c.ink3),
+                      style: UgamText.eyebrow.copyWith(color: c.ink2),
                     ),
                     const Spacer(),
                     // Colour key for the leg badges — shown only when some type

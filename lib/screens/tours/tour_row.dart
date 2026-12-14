@@ -64,12 +64,14 @@ class _TourRow extends StatelessWidget {
   final UgamColorSet c;
   final bool dim;
   final VoidCallback onTap;
+  final bool showDivider;
 
   const _TourRow({
     required this.tour,
     required this.c,
     required this.onTap,
     this.dim = false,
+    this.showDivider = true,
   });
 
   @override
@@ -87,10 +89,9 @@ class _TourRow extends StatelessWidget {
     final action = _actionFor(tour);
     final dimAlpha = dim ? 0.55 : 1.0;
 
-    final card = UgamCard.plain(
+    final card = UgamListRow(
       onTap: onTap,
-      radius: UgamRadius.card,
-      padding: const EdgeInsets.all(UgamSpacing.md),
+      showDivider: showDivider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -278,7 +279,7 @@ class _TourRow extends StatelessWidget {
             rightIcon: action.icon,
             // No explicit rightColor — the component already defaults to the
             // accent, and the revealed pane genuinely IS "the row you picked".
-            borderRadius: BorderRadius.circular(UgamRadius.card),
+            borderRadius: BorderRadius.zero,
             onRight: () => _runRowAction(context, action.kind, tour),
             // Supplying rightIcon flips the Dismissible to `horizontal`, which
             // also arms the DESTRUCTIVE left swipe — and with no onDelete the

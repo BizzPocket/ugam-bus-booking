@@ -22,7 +22,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:occubusbooking/controllers/money_controller.dart';
+import 'package:occubusbooking/controllers/tour_controller.dart';
 import 'package:occubusbooking/design/ugam.dart';
+import 'package:occubusbooking/models/bus_details.dart';
+import 'package:occubusbooking/models/bus_type.dart';
+import 'package:occubusbooking/models/collection.dart';
+import 'package:occubusbooking/models/passenger.dart';
+import 'package:occubusbooking/models/request_line.dart';
+import 'package:occubusbooking/models/seat_layout.dart';
+import 'package:occubusbooking/models/seat_type.dart';
+import 'package:occubusbooking/models/tour.dart';
+import 'package:occubusbooking/models/tour_status.dart';
+import 'package:occubusbooking/screens/requests_screen.dart';
+import 'package:occubusbooking/screens/tour_detail_screen.dart';
+import 'package:occubusbooking/screens/tours_screen.dart';
+import 'package:occubusbooking/screens/trip_money_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final bool _enabled = Platform.environment['UGAM_RENDER'] == '1';
 
@@ -220,6 +237,312 @@ void main() {
     },
     skip: !_enabled,
   );
+  _screenTests();
+}
+
+
+// ─── Real screens fed by fakes ──────────────────────────────────────────────
+
+class _FakeTourController extends TourController {
+  @override
+  // ignore: must_call_super
+  void onInit() {}
+
+  @override
+  Future<void> ensureTourReadyForSeating(String tourId) async {}
+
+  @override
+  TourRosterState rosterStateOf(String tourId) {
+    tours.length; // keep the Obx valid
+    return TourRosterState.ready;
+  }
+}
+
+class _FakeMoneyController extends MoneyController {
+  @override
+  String? get loadedTourId => 't1';
+
+  @override
+  Future<void> loadForTour(String tourId) async {}
+}
+
+Bus _bus(String id, String name, {int seats = 30, String driver = ''}) => Bus(
+  id: id,
+  name: name,
+  busType: 'Sleeper',
+  driverName: driver,
+  driverPhone: driver.isEmpty ? '' : '+919800000001',
+  layout: BusLayout.generate(busType: BusType.sleeper, totalSeats: seats),
+);
+
+Passenger _pax(
+  String id,
+  String name, {
+  int qty = 1,
+  SeatType type = SeatType.seater,
+  String? note,
+  bool confirmed = false,
+}) => Passenger(
+  id: id,
+  tourId: 't1',
+  name: name,
+  phone: '+9190000000$id',
+  requestLines: [RequestLine(seatType: type, qty: qty)],
+  note: note,
+  isConfirmed: confirmed,
+);
+
+const _names = [
+  'Asha Patel',
+  'Rohan Mehta',
+  'Kiran Shah',
+  'Meera Desai',
+  'Jignesh Trivedi',
+];
+
+Tour _detailTour() => Tour(
+  id: 't1',
+  title: 'Dwarka Yatra',
+  fromCity: 'Surat',
+  toCity: 'Dwarka',
+  departureDate: DateTime(2026, 7, 1),
+  pricePerSeat: 1200,
+  status: TourStatus.collecting,
+  buses: [
+    _bus('b1', 'Bus 1', driver: 'Ramesh Bhai'),
+    _bus('b2', 'Bus 2', seats: 36),
+  ],
+  passengers: [
+    for (var i = 0; i < _names.length; i++)
+      _pax(
+        '$i',
+        _names[i],
+        qty: i == 1 ? 2 : 1,
+        type: i == 1 ? SeatType.doubleSofa : SeatType.seater,
+        note: i == 0 ? 'Window seat if possible' : null,
+        confirmed: i == 2,
+      ),
+  ],
+);
+
+List<Tour> _threeTours() => [
+  Tour(
+    id: 'a',
+    title: 'Dwarka Yatra',
+    fromCity: 'Surat',
+    toCity: 'Dwarka',
+    departureDate: DateTime(2099, 7, 1),
+    pricePerSeat: 1200,
+    status: TourStatus.collecting,
+    buses: [_bus('b1', 'Bus 1')],
+    passengers: [for (var i = 0; i < 3; i++) _pax('$i', _names[i])],
+  ),
+  Tour(
+    id: 'b',
+    title: 'Somnath Weekend',
+    fromCity: 'Ahmedabad',
+    toCity: 'Somnath',
+    departureDate: DateTime(2099, 8, 14),
+    pricePerSeat: 900,
+    status: TourStatus.planning,
+  ),
+  Tour(
+    id: 'c',
+    title: 'Ambaji and Palanpur',
+    fromCity: 'Vadodara',
+    toCity: 'Ambaji',
+    departureDate: DateTime(2099, 9, 2),
+    pricePerSeat: 700,
+    status: TourStatus.locked,
+    buses: [_bus('b3', 'Bus 1', seats: 36)],
+  ),
+];
+
+bool _fontsReady = false;
+Future<void> _prepare() async {
+  if (_fontsReady) return;
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  await EasyLocalization.ensureInitialized();
+  await _loadFont('MaterialIcons', ['fonts/MaterialIcons-Regular.otf']);
+  await _loadFont('Inter', ['assets/fonts/Inter-Variable.ttf']);
+  await _loadFont('Sora', ['assets/fonts/Sora-Variable.ttf']);
+  await _loadFont('NotoSansGujarati', [
+    'assets/fonts/NotoSansGujarati-Regular.ttf',
+  ]);
+  await _loadFont('NotoSansDevanagari', [
+    'assets/fonts/NotoSansDevanagari-Regular.ttf',
+  ]);
+  _fontsReady = true;
+}
+
+Widget _screenApp(Brightness b, GlobalKey key, Widget home) => EasyLocalization(
+  supportedLocales: const [Locale('en')],
+  path: 'assets/translations',
+  fallbackLocale: const Locale('en'),
+  startLocale: const Locale('en'),
+  child: Builder(
+    builder: (context) => GetMaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: b == Brightness.dark ? UgamTheme.dark() : UgamTheme.light(),
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      builder: (ctx, child) => RepaintBoundary(key: key, child: child),
+      home: home,
+    ),
+  ),
+);
+
+/// Mounts [screen] in both themes at 390 logical px wide and writes
+/// `<dir>/<name>_light.png` / `_dark.png`. [setUp] seeds the Get controllers
+/// (they are reset between themes); [act] runs after the first settle.
+Future<void> _shootScreen(
+  WidgetTester tester,
+  String dir,
+  String name, {
+  required double height,
+  required void Function() setUp,
+  required Widget Function() screen,
+  Future<void> Function(WidgetTester)? act,
+}) async {
+  tester.view.physicalSize = Size(390 * 2, height * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  for (final b in [Brightness.light, Brightness.dark]) {
+    Get.reset();
+    setUp();
+    final key = GlobalKey();
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(_screenApp(b, key, screen()));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    if (act != null) await act(tester);
+    final bytes = await tester.runAsync<Uint8List>(() async {
+      final ro =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await ro.toImage(pixelRatio: 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      return data!.buffer.asUint8List();
+    });
+    File('$dir/${name}_${b.name}.png').writeAsBytesSync(bytes!);
+    await tester.pumpWidget(const SizedBox());
+  }
+  Get.reset();
+}
+
+void _screenTests() {
+  final dir = Platform.environment['UGAM_RENDER_DIR'];
+
+  void seedTours(List<Tour> tours) {
+    final ctrl = _FakeTourController();
+    Get.put<TourController>(ctrl);
+    ctrl.tours.assignAll(tours);
+  }
+
+  testWidgets('screen: trips list', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_trips',
+      height: 760,
+      setUp: () => seedTours(_threeTours()),
+      screen: () => const ToursScreen(),
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: tour detail riders', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_riders',
+      height: 1100,
+      setUp: () => seedTours([_detailTour()]),
+      screen: () => const TourDetailScreen(
+        tourId: 't1',
+        initialTab: TourDetailTab.passengers,
+      ),
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: tour detail buses', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_buses',
+      height: 900,
+      setUp: () => seedTours([_detailTour()]),
+      screen: () => const TourDetailScreen(
+        tourId: 't1',
+        initialTab: TourDetailTab.buses,
+      ),
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: requests', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_requests',
+      height: 900,
+      setUp: () => seedTours([_detailTour()]),
+      screen: () => const RequestsScreen(),
+      act: (t) async {
+        await t.tap(find.text('Rohan Mehta'));
+        for (var i = 0; i < 4; i++) {
+          await t.pump(const Duration(milliseconds: 400));
+        }
+      },
+    );
+  }, skip: !_enabled);
+
+  testWidgets('screen: trip money profit', (tester) async {
+    await _prepare();
+    Directory(dir!).createSync(recursive: true);
+    await _shootScreen(
+      tester,
+      dir,
+      'screen_trip_money',
+      height: 1000,
+      setUp: () {
+        seedTours([_detailTour()]);
+        final money = _FakeMoneyController();
+        money.loadedOnce.value = true;
+        money.collections.assignAll([
+          Collection(
+            tourId: 't1',
+            busId: 'b1',
+            passengerId: '0',
+            seatId: 'A1',
+            amountDue: 1200,
+            amountReceived: 1200,
+          ),
+          Collection(
+            tourId: 't1',
+            busId: 'b1',
+            passengerId: '1',
+            seatId: 'A2',
+            amountDue: 2400,
+            amountReceived: 1000,
+          ),
+        ]);
+        Get.put<MoneyController>(money);
+      },
+      screen: () => const TripMoneyScreen(tourId: 't1'),
+    );
+  }, skip: !_enabled);
 }
 
 Map<String, dynamic> _readJson(String path) =>

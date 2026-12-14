@@ -366,7 +366,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
 
     return UgamSwipeAction(
       key: ValueKey('swipe_${p.id}'),
-      borderRadius: BorderRadius.circular(UgamRadius.card),
+      borderRadius: BorderRadius.zero,
       rightIcon: rightIcon,
       // Tonal, not solid: the sticky "Seats" CTA is the screen's one solid
       // accent, so the swipe pane must not paint a competing full-bleed slab.
@@ -763,12 +763,12 @@ class _RequestsScreenState extends State<RequestsScreen> {
                       ),
                     ),
                     itemCount: passengers.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: UgamSpacing.tight),
+                    separatorBuilder: (_, _) => const SizedBox.shrink(),
                     itemBuilder: (_, i) {
                       final p = passengers[i];
                       final selected = _selectedIds.contains(p.id);
                       final card = _RequestCard(
+                        showDivider: i != passengers.length - 1,
                         passenger: p,
                         tour: selectedTour,
                         c: c,

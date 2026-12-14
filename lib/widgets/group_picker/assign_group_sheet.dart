@@ -238,7 +238,7 @@ class _CurrentGroupRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(tr('tour_groups.current_group'),
-                    style: UgamText.micro.copyWith(color: c.ink3)),
+                    style: UgamText.eyebrow.copyWith(color: c.ink2)),
                 const SizedBox(height: 2),
                 Text(label,
                     style: UgamText.titleS.copyWith(color: c.ink),

@@ -95,9 +95,37 @@ class TourDetailScreen extends StatefulWidget {
 
   @override
   State<TourDetailScreen> createState() => _TourDetailScreenState();
+
+  /// If a Tour detail for [tourId] is mounted inside [navigator], pop back to
+  /// it, switch it to [tab] and return true. Returns false (touching nothing)
+  /// when there is none in that navigator, so the caller pushes a new one.
+  ///
+  /// This is what stops "Manage buses" taps from the seating screens (which
+  /// are usually opened FROM a Tour detail) stacking a second Tour detail for
+  /// the same trip, without bound.
+  static bool popBackAndSelect({
+    required String tourId,
+    required NavigatorState navigator,
+    required TourDetailTab tab,
+  }) {
+    for (final state in _TourDetailScreenState._mounted.reversed) {
+      if (state.widget.tourId != tourId || !state.mounted) continue;
+      final route = ModalRoute.of(state.context);
+      if (route == null || !route.isActive || route.navigator != navigator) {
+        continue;
+      }
+      navigator.popUntil((r) => identical(r, route));
+      state._selectTab(tab.index);
+      return true;
+    }
+    return false;
+  }
 }
 
 class _TourDetailScreenState extends State<TourDetailScreen> {
+  /// Mounted Tour details, oldest first. See [TourDetailScreen.popBackAndSelect].
+  static final List<_TourDetailScreenState> _mounted = [];
+
   late int _tabIndex = widget.initialTab.index;
 
   /// One scroll view serves all five tabs, so we own its controller: it drives
@@ -122,6 +150,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _mounted.add(this);
     _scroll.addListener(_onScroll);
     // Cold start fetches rosters for RUNNING tours only — that scoping is what
     // makes launch viable on 2G. An ARCHIVED tour therefore arrives without
@@ -140,6 +169,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
 
   @override
   void dispose() {
+    _mounted.remove(this);
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
     _collapsed.dispose();
@@ -244,7 +274,7 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                   // concurrently.
                   await Future.wait([
                     tourCtrl.refreshTours(),
-                    if (_tabIndex == 3 && Get.isRegistered<MoneyController>())
+                    if (_tabIndex == TourDetailTab.money.index && Get.isRegistered<MoneyController>())
                       Get.find<MoneyController>()
                           .refreshForTour(widget.tourId),
                   ]);
@@ -428,11 +458,13 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
     }
   }
 
-  Widget _buildTabBody(Tour tour, UgamColorSet c) => switch (_tabIndex) {
-        1 => _PassengersTab(tour: tour, c: c),
-        2 => _BusesTab(tour: tour, c: c),
-        3 => TourMoneyTab(tour: tour),
-        4 => _ActivityTab(tour: tour, c: c),
-        _ => _OverviewTab(tour: tour, c: c, onSwitchTab: _selectTab),
+  Widget _buildTabBody(Tour tour, UgamColorSet c) =>
+      switch (TourDetailTab.values[_tabIndex]) {
+        TourDetailTab.passengers => _PassengersTab(tour: tour, c: c),
+        TourDetailTab.buses => _BusesTab(tour: tour, c: c),
+        TourDetailTab.money => TourMoneyTab(tour: tour),
+        TourDetailTab.activity => _ActivityTab(tour: tour, c: c),
+        TourDetailTab.overview =>
+          _OverviewTab(tour: tour, c: c, onSwitchTab: _selectTab),
       };
 }

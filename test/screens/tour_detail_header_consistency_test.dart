@@ -106,7 +106,7 @@ Finder _headerTitle() => find.byWidgetPredicate(
       (w) =>
           w is Text &&
           w.data == _title &&
-          w.style?.fontSize == UgamText.titleL.fontSize,
+          w.style?.fontSize == UgamText.titleXl.fontSize,
     );
 
 /// True for the poster's provider. `cacheWidth` wraps it in a [ResizeImage],

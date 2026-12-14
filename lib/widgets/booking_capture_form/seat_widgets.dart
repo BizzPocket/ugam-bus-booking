@@ -55,8 +55,8 @@ class _SectionEyebrow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Text(
-        label.toUpperCase(),
-        style: UgamText.micro.copyWith(color: c.ink3),
+        label,
+        style: UgamText.eyebrow.copyWith(color: c.ink2),
       ),
     );
   }
@@ -139,7 +139,7 @@ class _LegTab extends StatelessWidget {
     // every locale — the long gu/hi words ("આવક-જાવક", "ફક્ત આવવા") no longer
     // fight an inline icon for horizontal room and get ellipsised — WITHOUT
     // depending on fragile locale detection to decide whether to show the icon.
-    final fg = active ? c.accent : c.ink2;
+    final fg = active ? c.onAction : c.ink2;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -151,12 +151,9 @@ class _LegTab extends StatelessWidget {
           vertical: 8,
         ),
         decoration: BoxDecoration(
-          color: active ? c.accentFill : c.cardElev,
+          color: active ? c.action : c.cardElev,
           borderRadius: BorderRadius.circular(UgamRadius.control),
-          border: Border.all(
-            color: active ? c.accent : c.border,
-            width: active ? 1.5 : 1,
-          ),
+          border: Border.all(color: active ? c.action : c.border),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -174,14 +171,14 @@ class _LegTab extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(
                       color:
-                          active ? c.accent : c.ink3.withValues(alpha: 0.25),
+                          active ? c.onAction.withValues(alpha: 0.9) : c.ink3.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '$count',
                       style: UgamText.tabular(
                         UgamText.caption.copyWith(
-                          color: active ? c.onAccent : c.ink2,
+                          color: active ? c.action : c.ink2,
                           fontSize: 11,
                         ),
                       ),

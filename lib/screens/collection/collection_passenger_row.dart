@@ -14,8 +14,10 @@ class _PassengerRow extends StatelessWidget {
 
   /// Reverse the money recorded on this seat. Null when nothing is recorded.
   final VoidCallback? onUndoPayment;
+  final bool showDivider;
 
   const _PassengerRow({
+    this.showDivider = true,
     required this.line,
     required this.bus,
     required this.onTap,
@@ -71,8 +73,9 @@ class _PassengerRow extends StatelessWidget {
       chipVariant = UgamChipVariant.neutral;
     }
 
-    final card = UgamCard.plain(
+    final card = UgamListRow(
       onTap: onTap,
+      showDivider: showDivider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -283,7 +286,7 @@ class _PassengerRow extends StatelessWidget {
         namedArgs: {'amount': Formatters.formatMoneyInr(shortfall)},
       ),
       onRight: onMarkPaid,
-      borderRadius: BorderRadius.circular(UgamRadius.card),
+      borderRadius: BorderRadius.zero,
       child: card,
     );
   }

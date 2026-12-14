@@ -23,7 +23,12 @@ class _ManagedBusCard extends StatelessWidget {
   /// Opens the per-bus handler picker (tapping the handler row).
   final VoidCallback onHandler;
 
+  /// Hairline under the row; the last bus of a list passes false.
+  final bool showDivider;
+
   const _ManagedBusCard({
+    // ignore: unused_element_parameter
+    this.showDivider = true,
     required this.c,
     required this.bus,
     required this.busCap,
@@ -50,9 +55,9 @@ class _ManagedBusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return UgamCard.media(
+    return UgamListRow(
       onTap: onOpen,
-      elev: true,
+      showDivider: showDivider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -61,7 +66,6 @@ class _ManagedBusCard extends StatelessWidget {
           // painted an empty generated backdrop beside the name.
           Row(
             children: [
-              const SizedBox(width: UgamSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,10 +169,7 @@ class _ManagedBusCard extends StatelessWidget {
           // has no engine slice yet (no layout).
           if (busCap != null && busCap!.capacity > 0) ...[
             const SizedBox(height: UgamSpacing.md),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.sm),
-              child: UgamCapacityMeter.bus(busCap!),
-            ),
+            UgamCapacityMeter.bus(busCap!),
             const SizedBox(height: UgamSpacing.xs),
           ],
           if (busCap == null && fallbackCapacity > 0) ...[
@@ -176,7 +177,7 @@ class _ManagedBusCard extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.sm),
+                padding: EdgeInsets.zero,
                 child: UgamReqChip(
                   label: tr(
                     'tour_detail.bus_occupancy',

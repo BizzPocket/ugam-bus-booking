@@ -48,7 +48,7 @@ class UgamCaveat extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(UgamRadius.row),
+        borderRadius: BorderRadius.circular(UgamRadius.control),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

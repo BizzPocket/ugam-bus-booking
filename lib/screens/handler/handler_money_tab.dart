@@ -366,8 +366,9 @@ class _HandlerMoneyTabState extends State<HandlerMoneyTab> {
               ),
             )
           else
-            for (final line in shown)
+            for (final (i, line) in shown.indexed)
               _CollectRow(
+                showDivider: i != shown.length - 1,
                 line: line,
                 c: colors,
                 // Under the "to collect" filter every row is uncollected or

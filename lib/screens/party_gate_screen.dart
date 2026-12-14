@@ -397,16 +397,14 @@ class _PartyGateScreenState extends State<PartyGateScreen> {
         height: height,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? c.accentFill : c.cardElev,
+          color: selected ? c.action : c.cardElev,
           borderRadius: BorderRadius.circular(UgamRadius.control),
-          border: Border.all(
-            color: selected ? c.accent.withValues(alpha: 0.32) : c.border,
-          ),
+          border: Border.all(color: selected ? c.action : c.border),
         ),
         child: Text(
           '$n',
           style: UgamText.tabular(
-            textStyle.copyWith(color: selected ? c.accent : c.ink2),
+            textStyle.copyWith(color: selected ? c.onAction : c.ink2),
           ),
         ),
       ),
@@ -464,11 +462,9 @@ class _YesNo extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.sm),
             decoration: BoxDecoration(
-              color: on ? c.accentFill : c.cardElev,
-              borderRadius: BorderRadius.circular(UgamRadius.card),
-              border: Border.all(
-                color: on ? c.accent.withValues(alpha: 0.32) : c.border,
-              ),
+              color: on ? c.action : c.cardElev,
+              borderRadius: BorderRadius.circular(UgamRadius.control),
+              border: Border.all(color: on ? c.action : c.border),
             ),
             // Wraps rather than ellipsising. "Yes"/"No" is two glyphs in every
             // locale today, but this widget takes arbitrary label text and the
@@ -477,7 +473,7 @@ class _YesNo extends StatelessWidget {
               text,
               textAlign: TextAlign.center,
               style: UgamText.bodyStrong.copyWith(
-                color: on ? c.accent : c.ink2,
+                color: on ? c.onAction : c.ink2,
               ),
             ),
           ),

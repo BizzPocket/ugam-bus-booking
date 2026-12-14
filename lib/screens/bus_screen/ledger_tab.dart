@@ -205,6 +205,8 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
     BusMoneySummary s,
     List<Expense> expenses,
   ) {
+    final expenseRowCount =
+        expenses.where((e) => !_rollupExpenseInMalikCard(e, s)).length;
     return [
       _SectionHeader(
         title: tr('bus_money.section_expenses'),
@@ -234,19 +236,23 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
           ),
         ...expenses
             .where((e) => !_rollupExpenseInMalikCard(e, s))
+            .toList()
+            .asMap()
+            .entries
             .map(
               // Swipe-left to delete; tap still opens the edit
               // sheet. Money records are irreversible, so the
               // destructive swipe is gated by a confirm.
-              (e) => _swipeDeleteRow(
+              (en) => _swipeDeleteRow(
                 context,
-                key: ValueKey('expense-${e.id}'),
+                key: ValueKey('expense-${en.value.id}'),
                 titleKey: 'bus_money.delete_expense_title',
                 bodyKey: 'bus_money.delete_expense_body',
-                delete: () => controller.deleteExpense(e.id),
+                delete: () => controller.deleteExpense(en.value.id),
                 child: _ExpenseRow(
-                  expense: e,
-                  onTap: () => _openExpenseSheet(context, existing: e),
+                  expense: en.value,
+                  showDivider: en.key != expenseRowCount - 1,
+                  onTap: () => _openExpenseSheet(context, existing: en.value),
                 ),
               ),
             ),
@@ -272,18 +278,19 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
       if (incomes.isEmpty)
         _sectionEmpty(Icons.savings_outlined, tr('bus_money.income_empty'))
       else
-        ...incomes.map(
+        ...incomes.asMap().entries.map(
           // Same swipe-to-delete + tap-to-edit idiom as
           // the expense rows directly above.
-          (i) => _swipeDeleteRow(
+          (en) => _swipeDeleteRow(
             context,
-            key: ValueKey('income-${i.id}'),
+            key: ValueKey('income-${en.value.id}'),
             titleKey: 'bus_money.delete_income_title',
             bodyKey: 'bus_money.delete_income_body',
-            delete: () => controller.deleteIncome(i.id),
+            delete: () => controller.deleteIncome(en.value.id),
             child: _IncomeRow(
-              income: i,
-              onTap: () => _openIncomeSheet(context, existing: i),
+              income: en.value,
+              showDivider: en.key != incomes.length - 1,
+              onTap: () => _openIncomeSheet(context, existing: en.value),
             ),
           ),
         ),
@@ -324,19 +331,23 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
           tr('bus_money.handover_empty'),
         )
       else
-        ...handovers.map(
+        ...handovers.asMap().entries.map(
           // Swipe-left to delete; tap still opens the edit
           // sheet. Irreversible record — gated by a confirm.
-          (h) => _swipeDeleteRow(
+          (en) => _swipeDeleteRow(
             context,
-            key: ValueKey('handover-${h.id}'),
+            key: ValueKey('handover-${en.value.id}'),
             titleKey: 'bus_money.delete_handover_title',
             bodyKey: 'bus_money.delete_handover_body',
-            delete: () => controller.deleteHandover(h.id),
+            delete: () => controller.deleteHandover(en.value.id),
             child: _HandoverRow(
-              handover: h,
-              onTap: () =>
-                  _openHandoverSheet(context, h.expectedAmount, existing: h),
+              handover: en.value,
+              showDivider: en.key != handovers.length - 1,
+              onTap: () => _openHandoverSheet(
+                context,
+                en.value.expectedAmount,
+                existing: en.value,
+              ),
             ),
           ),
         ),
@@ -366,9 +377,10 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
     required Widget child,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: UgamSpacing.sm),
+      padding: EdgeInsets.zero,
       child: UgamSwipeAction(
         key: key,
+        borderRadius: BorderRadius.zero,
         confirmDelete: () => UgamDialog.confirm(
           context,
           title: tr(titleKey),

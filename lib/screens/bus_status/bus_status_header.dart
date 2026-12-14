@@ -66,8 +66,8 @@ class _Tally extends StatelessWidget {
                 style: UgamText.numLg.copyWith(color: c.ink),
               ),
               Text(
-                tr('bus_status.legend_booked').toUpperCase(),
-                style: UgamText.micro.copyWith(color: c.ink2),
+                tr('bus_status.legend_booked'),
+                style: UgamText.eyebrow.copyWith(color: c.ink2),
               ),
             ],
           ),

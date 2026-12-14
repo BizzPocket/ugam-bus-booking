@@ -140,10 +140,7 @@ class HandlerDriverContact extends StatelessWidget {
                 children: [
                   Text(
                     tr('handler_chart.driver'),
-                    style: UgamText.micro.copyWith(
-                      color: c.ink3,
-                      letterSpacing: 0.6,
-                    ),
+                    style: UgamText.eyebrow.copyWith(color: c.ink2),
                   ),
                   const SizedBox(height: 1),
                   Text(

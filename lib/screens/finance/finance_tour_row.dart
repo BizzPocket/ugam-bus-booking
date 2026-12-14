@@ -9,7 +9,9 @@ class _TourFinanceRow extends StatelessWidget {
   /// Long-press → delete this trip (confirmed by a dialog first).
   final VoidCallback? onLongPress;
   final UgamColorSet c;
+  final bool showDivider;
   const _TourFinanceRow({
+    this.showDivider = true,
     required this.tf,
     required this.onTap,
     this.onLongPress,
@@ -59,9 +61,9 @@ class _TourFinanceRow extends StatelessWidget {
           )
         : null;
 
-    final card = UgamCard.plain(
+    final card = UgamListRow(
       onTap: onTap,
-      padding: const EdgeInsets.all(UgamSpacing.lg),
+      showDivider: showDivider,
       child: Row(
         children: [
           // Decorative leading tile — [UgamScale.px], so the glyph box

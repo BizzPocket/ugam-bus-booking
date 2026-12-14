@@ -301,6 +301,7 @@ class _ToursScreenState extends State<ToursScreen> {
                                   tour: g.tours[j],
                                   c: c,
                                   dim: isPast,
+                                  showDivider: j != g.tours.length - 1,
                                   onTap: () => Navigator.of(context).push(
                                     ugamRoute(
                                       builder: (context) => TourDetailScreen(
@@ -310,8 +311,6 @@ class _ToursScreenState extends State<ToursScreen> {
                                   ),
                                 ),
                               ),
-                              if (j != g.tours.length - 1)
-                                const SizedBox(height: UgamSpacing.md),
                             ],
                           ],
                         ),
