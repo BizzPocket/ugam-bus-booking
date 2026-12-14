@@ -163,8 +163,6 @@ void main() {
       for (final key in const [
         'tour_detail.tool_requests',
         'tour_detail.tool_seats',
-        'tour_detail.tool_money',
-        'tour_detail.tool_buses',
         'tour_detail.tool_groups',
         'tour_detail.tool_lock',
       ]) {
@@ -174,9 +172,24 @@ void main() {
           reason: '"$key" must be tappable the moment the sheet opens',
         );
       }
+
+      // Money and Buses are tabs on this very screen; a row for either only
+      // pushed a second copy of a screen the user was already on.
+      expect(
+        find.descendant(
+            of: sheet, matching: find.text(tr('tour_detail.tool_money'))),
+        findsNothing,
+        reason: 'Money is a tab, not a More-sheet row',
+      );
+      expect(
+        find.descendant(
+            of: sheet, matching: find.byIcon(Icons.directions_bus_rounded)),
+        findsNothing,
+        reason: 'Buses is a tab, not a More-sheet row',
+      );
     });
 
-    testWidgets('groups the six tools under Actions and Manage eyebrows',
+    testWidgets('groups the four tools under Actions and Manage eyebrows',
         (tester) async {
       useSurface(tester);
       await mount(tester);
@@ -199,7 +212,7 @@ void main() {
 
     testWidgets('scrolls instead of overflowing on a short phone',
         (tester) async {
-      // Six always-drawn rows are taller than the sheet's 92%-of-screen cap
+      // Four always-drawn rows are taller than the sheet's 92%-of-screen cap
       // here, and the shell puts the body in a Flexible — without an internal
       // scroll view the bottom rows would be clipped off, which is the same
       // "you can't reach it" defect the expander had. A RenderFlex overflow

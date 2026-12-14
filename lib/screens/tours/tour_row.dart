@@ -365,7 +365,7 @@ class _TourRow extends StatelessWidget {
   ///   • seats      -> SeatsScreen SUMMARY (tourOverview), the single "Seats"
   ///                   destination — never the bare grid.
   ///   • addBus /
-  ///     pickHandler -> ManageBusesScreen, the per-bus home where buses are
+  ///     pickHandler -> TourDetail on its Buses tab, the per-bus home where buses are
   ///                   added and the handler is picked (NOT the seat screen).
   ///   • lockNotify -> NotifyScreen focused on this tour (the one lock+send
   ///                   path).
@@ -382,7 +382,10 @@ class _TourRow extends StatelessWidget {
       case _RowActionKind.pickHandler:
         Navigator.of(context).push(
           ugamRoute(
-            builder: (context) => ManageBusesScreen(tourId: t.id),
+            builder: (context) => TourDetailScreen(
+              tourId: t.id,
+              initialTab: TourDetailTab.buses,
+            ),
           ),
         );
       case _RowActionKind.lockNotify:

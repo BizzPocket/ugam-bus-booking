@@ -48,11 +48,7 @@ class _OverviewTab extends StatelessWidget {
             tour: tour,
             c: c,
             onSwitchTab: onSwitchTab,
-            onOpenManageBuses: () => Navigator.of(context).push(
-              ugamRoute(
-                builder: (_) => ManageBusesScreen(tourId: tour.id),
-              ),
-            ),
+            onOpenManageBuses: () => onSwitchTab(TourDetailTab.buses.index),
           ),
         ],
         const SizedBox(height: UgamSpacing.md),

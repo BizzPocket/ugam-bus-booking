@@ -66,11 +66,12 @@ class _HeroVitals extends StatelessWidget {
 /// FLAT BY DESIGN. This used to show three rows plus a "More tools" expander
 /// hiding Buses / Groups / Lock — an affordance from when the list rendered
 /// INLINE on the Overview tab. Its only caller is now the sheet the Overview's
-/// More tile opens, which is itself titled "More tools": the screen read
-/// "More tools ▸ More tools" and buried half the tools behind a second tap
-/// inside the surface opened to reveal them. Six rows fit; nothing is hidden.
-/// Two eyebrows carry the grouping the expander used to imply — ACTIONS is the
-/// tour lifecycle (requests → seats → money → lock/send), MANAGE is setup.
+/// More tile opens, which is itself titled "More tools": nothing is hidden
+/// behind a second tap. Money and Buses are NOT listed here: both are tabs on
+/// this same screen (and Overview has a Money tile), so a row would only push a
+/// second copy of a screen the user is already on. Two eyebrows carry the
+/// grouping — ACTIONS is the tour lifecycle (requests → seats → lock/send),
+/// MANAGE is setup (Groups).
 class _ActionsGrid extends StatelessWidget {
   final Tour tour;
   final UgamColorSet c;
@@ -124,19 +125,6 @@ class _ActionsGrid extends StatelessWidget {
             : SeatsScreen(tourId: tour.id, initialMode: SeatsMode.summary),
       ),
     );
-    final money = _TourToolRow(
-      icon: Icons.account_balance_wallet_rounded,
-      label: tr('tour_detail.tool_money'),
-      c: c,
-      onTap: () => push(TripMoneyScreen(tourId: tour.id)),
-    );
-
-    final buses = _TourToolRow(
-      icon: Icons.directions_bus_rounded,
-      label: tr('tour_detail.tool_buses'),
-      c: c,
-      onTap: () => push(ManageBusesScreen(tourId: tour.id)),
-    );
     final groups = _TourToolRow(
       icon: Icons.groups_rounded,
       label: tr('tour_detail.tool_groups'),
@@ -164,7 +152,7 @@ class _ActionsGrid extends StatelessWidget {
 
     const gap = UgamSpacing.tight;
 
-    // Six rows always drawn is taller than the sheet's 92%-of-screen cap on a
+    // Four rows always drawn is taller than the sheet's 92%-of-screen cap on a
     // short phone (or at a large text scale), and the shell's Flexible would
     // clip rather than scroll. Scrolling here keeps every row reachable, so
     // dropping the expander doesn't trade a hidden section for a hidden edge.
@@ -179,7 +167,6 @@ class _ActionsGrid extends StatelessWidget {
           const SizedBox(height: gap),
           seats,
           const SizedBox(height: gap),
-          money,
           // The milestone closes the lifecycle group, where it reads as the
           // next step rather than as one more shortcut — and a COMPLETED tour
           // has already passed it. NotifyScreen refuses a finished tour
@@ -198,8 +185,6 @@ class _ActionsGrid extends StatelessWidget {
           const SizedBox(height: UgamSpacing.lg),
           _SectionEyebrow(label: tr('tour_detail.manage'), c: c),
           const SizedBox(height: UgamSpacing.md),
-          buses,
-          const SizedBox(height: gap),
           groups,
         ],
       ),

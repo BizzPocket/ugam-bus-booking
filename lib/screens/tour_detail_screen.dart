@@ -21,9 +21,13 @@ import '../services/whatsapp_service.dart';
 import '../utils/app_nav.dart';
 import '../utils/formatters.dart';
 import '../utils/app_snackbar.dart';
+import '../utils/admin_handler_operate.dart';
 import '../utils/in_flight.dart';
+import '../utils/passenger_display.dart';
 import '../utils/phone_dialer.dart';
 import '../utils/search_debounce.dart';
+import '../utils/time_format.dart';
+import '../utils/tour_capacity.dart';
 import '../utils/tour_detail_cockpit.dart';
 import '../widgets/tour_detail/tour_money_tab.dart';
 import '../widgets/tour_detail/tour_overview_cockpit.dart';
@@ -35,7 +39,6 @@ import 'edit_tour_screen.dart';
 import 'bus_status_screen.dart';
 
 import 'live_map_screen.dart';
-import 'manage_buses_screen.dart';
 import 'notify_screen.dart';
 import 'past_tour_seat_history_screen.dart';
 import 'requests_screen.dart';
@@ -47,6 +50,8 @@ part 'tour_detail/identity_header.dart';
 part 'tour_detail/overview_tab.dart';
 part 'tour_detail/passengers_tab.dart';
 part 'tour_detail/buses_tab.dart';
+part 'tour_detail/bus_admin_card.dart';
+part 'tour_detail/bus_admin_sheets.dart';
 part 'tour_detail/activity_tab.dart';
 part 'tour_detail/next_action.dart';
 part 'tour_detail/shared.dart';
@@ -71,18 +76,29 @@ part 'tour_detail/shared.dart';
 /// Overview body as [_TourCoverCard] and the header never changes.
 ///
 /// Business logic is unchanged from the previous incarnation:
-/// `TourController.getTour`, `ManageBusesScreen`, `TourSeatAssignmentScreen`,
-/// `EditTourScreen`, `AddBusScreen` are all reused as before.
+/// `TourController.getTour`, `TourSeatAssignmentScreen`, `EditTourScreen`,
+/// `AddBusScreen` are all reused as before. Bus management (edit / duplicate /
+/// handler / delete / add) lives in the Buses tab; the old standalone Manage
+/// buses screen is now a shim that opens this screen on that tab.
+enum TourDetailTab { overview, passengers, buses, money, activity }
+
 class TourDetailScreen extends StatefulWidget {
   final String tourId;
-  const TourDetailScreen({super.key, required this.tourId});
+
+  /// The tab to open on. The enum's index is the tab index used throughout.
+  final TourDetailTab initialTab;
+  const TourDetailScreen({
+    super.key,
+    required this.tourId,
+    this.initialTab = TourDetailTab.overview,
+  });
 
   @override
   State<TourDetailScreen> createState() => _TourDetailScreenState();
 }
 
 class _TourDetailScreenState extends State<TourDetailScreen> {
-  int _tabIndex = 0;
+  late int _tabIndex = widget.initialTab.index;
 
   /// One scroll view serves all five tabs, so we own its controller: it drives
   /// the sticky mini bar and lets a tab switch return to the top.

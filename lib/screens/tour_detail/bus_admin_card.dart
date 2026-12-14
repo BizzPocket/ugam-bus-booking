@@ -1,30 +1,6 @@
-part of '../manage_buses_screen.dart';
+part of '../tour_detail_screen.dart';
 
-/// First-load placeholder shaped like the bus list it becomes, instead of a
-/// centred spinner that pops.
-class _BusListSkeleton extends StatelessWidget {
-  const _BusListSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        UgamSpacing.gutter,
-        0,
-        UgamSpacing.gutter,
-        UgamSpacing.lg,
-      ),
-      children: [
-        for (var i = 0; i < 3; i++) ...[
-          const UgamSkeleton(height: 176, radius: UgamRadius.card),
-          const SizedBox(height: UgamSpacing.md),
-        ],
-      ],
-    );
-  }
-}
-
-class _BusListItem extends StatelessWidget {
+class _ManagedBusCard extends StatelessWidget {
   final UgamColorSet c;
   final Bus bus;
 
@@ -32,6 +8,12 @@ class _BusListItem extends StatelessWidget {
   /// (`cap.byBus[bus.id]`). Null when the bus isn't in the plan (no layout
   /// yet) — the meter is simply skipped in that case.
   final BusCapacity? busCap;
+
+  /// Leg-aware berths filled / total for a bus the engine has no slice for yet
+  /// (no layout). Drawn as the old Buses-tab occupancy chip, so a bus never
+  /// loses its occupancy just because [busCap] is null.
+  final int fallbackFilled;
+  final int fallbackCapacity;
 
   /// Display name of this bus's handler, or null when none is assigned yet.
   final String? handlerName;
@@ -41,10 +23,12 @@ class _BusListItem extends StatelessWidget {
   /// Opens the per-bus handler picker (tapping the handler row).
   final VoidCallback onHandler;
 
-  const _BusListItem({
+  const _ManagedBusCard({
     required this.c,
     required this.bus,
     required this.busCap,
+    this.fallbackFilled = 0,
+    this.fallbackCapacity = 0,
     required this.handlerName,
     required this.onOpen,
     required this.onMore,
@@ -100,7 +84,57 @@ class _BusListItem extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                    ] else ...[
+                      const SizedBox(height: UgamSpacing.xs),
+                      Text(
+                        tr('tour_detail.driver_not_set'),
+                        style: UgamText.caption.copyWith(color: c.ink3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
+                    // Driver contact, carried over from the old Buses-tab card:
+                    // the number plus WhatsApp / call without leaving the tour.
+                    // The wrapper absorbs a near-miss tap so it does not fall
+                    // through to the card's own onTap and open the seat chart.
+                    if (bus.driverPhone.trim().isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: GestureDetector(
+                          onTap: () {},
+                          behavior: HitTestBehavior.opaque,
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  bus.driverPhone,
+                                  style: UgamText.tabular(
+                                    UgamText.caption.copyWith(color: c.ink3),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: UgamSpacing.sm),
+                              UgamIconButton(
+                                icon: Icons.chat_rounded,
+                                onTap: () => _contactDriverOnWhatsApp(bus),
+                                size: 32,
+                                iconSize: 16,
+                                semanticLabel: tr('tour_detail.msg_whatsapp'),
+                              ),
+                              const SizedBox(width: 6),
+                              UgamIconButton(
+                                icon: Icons.call_rounded,
+                                onTap: () => PhoneDialer.call(bus.driverPhone),
+                                size: 32,
+                                iconSize: 16,
+                                semanticLabel: tr('tour_detail.call'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     if (_departureLine.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -136,6 +170,29 @@ class _BusListItem extends StatelessWidget {
               child: UgamCapacityMeter.bus(busCap!),
             ),
             const SizedBox(height: UgamSpacing.xs),
+          ],
+          if (busCap == null && fallbackCapacity > 0) ...[
+            const SizedBox(height: UgamSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.sm),
+                child: UgamReqChip(
+                  label: tr(
+                    'tour_detail.bus_occupancy',
+                    namedArgs: {
+                      'filled': '$fallbackFilled',
+                      'total': '$fallbackCapacity',
+                    },
+                  ),
+                  variant: fallbackFilled >= fallbackCapacity
+                      ? UgamChipVariant.good
+                      : (fallbackFilled > 0
+                          ? UgamChipVariant.warm
+                          : UgamChipVariant.neutral),
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: UgamSpacing.sm),
           _HandlerRow(c: c, handlerName: handlerName, onTap: onHandler),

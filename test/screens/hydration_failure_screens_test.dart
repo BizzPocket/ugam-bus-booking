@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:occubusbooking/controllers/tour_controller.dart';
+import 'package:occubusbooking/design/ugam.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/screens/board/board_screen.dart';
 import 'package:occubusbooking/models/tour_status.dart';
-import 'package:occubusbooking/screens/manage_buses_screen.dart';
 import 'package:occubusbooking/screens/seating_exceptions_screen.dart';
+import 'package:occubusbooking/screens/tour_detail_screen.dart';
 import 'package:occubusbooking/screens/tour_seat_assignment_screen.dart';
 import 'package:occubusbooking/services/sync_service.dart';
 
@@ -72,77 +74,118 @@ class _FakeTourController extends TourController {
 Future<void> _drainDiskSave(WidgetTester tester) =>
     tester.pump(const Duration(seconds: 2));
 
-Tour _archived() => Tour(
+Tour _archived({TourStatus status = TourStatus.completed}) => Tour(
       id: 't1',
       title: 'Ambaji Yatra',
       fromCity: 'Ahmedabad',
       toCity: 'Ambaji',
       departureDate: DateTime(2026, 8, 10),
-      status: TourStatus.completed,
+      status: status,
       pricePerSeat: 1500,
     );
 
-({_FakeSync sync, TourController ctrl}) _setUp({int failRelations = 0}) {
+({_FakeSync sync, TourController ctrl}) _setUp({
+  int failRelations = 0,
+  TourStatus status = TourStatus.completed,
+}) {
   final sync = _FakeSync(failRelations: failRelations);
   Get.put<SyncService>(sync);
   final ctrl = _FakeTourController();
   Get.put<TourController>(ctrl);
-  ctrl.tours.assignAll([_archived()]);
+  ctrl.tours.assignAll([_archived(status: status)]);
   return (sync: sync, ctrl: ctrl);
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await EasyLocalization.ensureInitialized();
+  });
+
   tearDown(Get.reset);
 
-  group('Manage buses', () {
+  group('Buses tab', () {
+    // The bus list now lives on Tour detail's Buses tab. The header reads
+    // `context.locale`, so a real EasyLocalization ancestor is mounted and the
+    // finders match translated strings.
+    Future<void> mount(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          EasyLocalization(
+            supportedLocales: const [Locale('en')],
+            path: 'assets/translations',
+            fallbackLocale: const Locale('en'),
+            startLocale: const Locale('en'),
+            child: Builder(
+              builder: (context) => GetMaterialApp(
+                theme: ThemeData(brightness: Brightness.dark),
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                locale: context.locale,
+                home: const TourDetailScreen(
+                  tourId: 't1',
+                  initialTab: TourDetailTab.buses,
+                ),
+              ),
+            ),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+    }
+
+    // A tour whose layout is still editable, so "Add bus" is a real offer and
+    // its absence while the roster is unanswered actually means something.
+    ({_FakeSync sync, TourController ctrl}) setUp({
+      int failRelations = 0,
+    }) =>
+        _setUp(failRelations: failRelations, status: TourStatus.collecting);
+
     testWidgets('a FAILED roster read shows Retry, never "No buses · Add bus"',
         (tester) async {
-      final env = _setUp(failRelations: 1);
+      final env = setUp(failRelations: 1);
 
-      await tester.pumpWidget(
-        const GetMaterialApp(home: ManageBusesScreen(tourId: 't1')),
-      );
+      await mount(tester);
       await tester.pumpAndSettle();
 
-      expect(find.text('actions.retry'), findsOneWidget);
-      expect(find.text('manage_buses.empty_title'), findsNothing);
-      expect(find.text('manage_buses.add_bus'), findsNothing);
+      expect(find.text(tr('actions.retry')), findsOneWidget);
+      expect(find.text(tr('tour_detail.no_buses_title')), findsNothing);
+      expect(find.text(tr('tour_detail.add_bus')), findsNothing);
 
       // Retry re-reads, and an answered-empty tour may now offer "Add bus".
-      await tester.tap(find.text('actions.retry'));
+      await tester.tap(find.text(tr('actions.retry')));
       await tester.pumpAndSettle();
       expect(env.sync.relationCalls, 2);
-      expect(find.text('manage_buses.empty_title'), findsOneWidget);
+      expect(find.text(tr('tour_detail.no_buses_title')), findsOneWidget);
+      expect(find.text(tr('tour_detail.add_bus')), findsOneWidget);
       await _drainDiskSave(tester);
     });
 
     testWidgets('while the roster is in flight it is a skeleton, not empty',
         (tester) async {
-      final env = _setUp();
+      final env = setUp();
       env.sync.gate = Completer<void>();
 
-      await tester.pumpWidget(
-        const GetMaterialApp(home: ManageBusesScreen(tourId: 't1')),
-      );
+      await mount(tester);
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('manage_buses.empty_title'), findsNothing);
-      expect(find.text('manage_buses.add_bus'), findsNothing);
-      expect(find.text('actions.retry'), findsNothing);
+      expect(find.byType(UgamSkeleton), findsWidgets);
+      expect(find.text(tr('tour_detail.no_buses_title')), findsNothing);
+      expect(find.text(tr('tour_detail.add_bus')), findsNothing);
+      expect(find.text(tr('actions.retry')), findsNothing);
 
       env.sync.gate!.complete();
       await tester.pumpAndSettle();
-      expect(find.text('manage_buses.empty_title'), findsOneWidget);
+      expect(find.text(tr('tour_detail.no_buses_title')), findsOneWidget);
       await _drainDiskSave(tester);
     });
 
     testWidgets('a failed read is NOT re-sent on every rebuild', (tester) async {
-      final env = _setUp(failRelations: 5);
+      final env = setUp(failRelations: 5);
 
-      await tester.pumpWidget(
-        const GetMaterialApp(home: ManageBusesScreen(tourId: 't1')),
-      );
+      await mount(tester);
       await tester.pumpAndSettle();
       expect(env.sync.relationCalls, 1);
 
@@ -154,7 +197,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(env.sync.relationCalls, 1);
-      expect(find.text('actions.retry'), findsOneWidget);
+      expect(find.text(tr('actions.retry')), findsOneWidget);
     });
   });
 
@@ -167,8 +210,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('actions.retry'), findsOneWidget);
-    expect(find.text('tour_seat_assignment.no_buses_title'), findsNothing);
+    expect(find.text(tr('actions.retry')), findsOneWidget);
+    expect(find.text(tr('tour_seat_assignment.no_buses_title')), findsNothing);
   });
 
   testWidgets('Seating decisions: a failed roster read is not "All clear"',
@@ -180,8 +223,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('actions.retry'), findsOneWidget);
-    expect(find.text('seating_exceptions.all_clear_title'), findsNothing);
+    expect(find.text(tr('actions.retry')), findsOneWidget);
+    expect(find.text(tr('seating_exceptions.all_clear_title')), findsNothing);
   });
 
   testWidgets('Board: a failed roster read is Retry, not "no bus · Add bus"',
@@ -197,14 +240,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('actions.retry'), findsOneWidget);
-    expect(find.text('board_screen.no_bus_title'), findsNothing);
-    expect(find.text('add_bus.title'), findsNothing);
+    expect(find.text(tr('actions.retry')), findsOneWidget);
+    expect(find.text(tr('board_screen.no_bus_title')), findsNothing);
+    expect(find.text(tr('add_bus.title')), findsNothing);
 
-    await tester.tap(find.text('actions.retry'));
+    await tester.tap(find.text(tr('actions.retry')));
     await tester.pumpAndSettle();
     expect(env.sync.relationCalls, 2);
-    expect(find.text('board_screen.no_bus_title'), findsOneWidget);
+    expect(find.text(tr('board_screen.no_bus_title')), findsOneWidget);
     await _drainDiskSave(tester);
   });
 }

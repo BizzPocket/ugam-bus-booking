@@ -284,7 +284,7 @@ void main() {
       // hidden section.
       expect(
         find.descendant(
-            of: sheet, matching: find.text(tr('tour_detail.tool_money'))),
+            of: sheet, matching: find.text(tr('tour_detail.tool_seats'))),
         findsOneWidget,
       );
       expect(

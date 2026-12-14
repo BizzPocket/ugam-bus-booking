@@ -74,6 +74,10 @@ class _StickyAction extends StatelessWidget {
         // (next to its explanatory text) — don't duplicate it here. The sticky
         // bar only owns the "Add another bus" affordance once buses exist.
         if (tour.buses.isEmpty) return null;
+        // The layout freezes at Lock & notify: on a locked/completed trip the
+        // wizard would run and the controller would refuse at save. The Buses
+        // tab says why (its locked caveat) instead of offering the dead end.
+        if (!tour.status.allowsLayoutEdit) return null;
         return UgamCTA(
           label: tr('tour_detail.add_another_bus'),
           leadingIcon: Icons.add_rounded,
@@ -110,14 +114,12 @@ void _runKind(
 ) {
   switch (kind) {
     case _NextActionKind.addBus:
-    // Handler picking lives in ManageBusesScreen (per-bus handler picker),
-    // not the seat screen — route the agent there.
+      // Straight into the add-bus wizard for this tour.
+      _BusAdmin(tour.id)._openAddBus(context);
     case _NextActionKind.pickHandler:
-      Navigator.of(context).push(
-        ugamRoute(
-          builder: (context) => ManageBusesScreen(tourId: tour.id),
-        ),
-      );
+      // Handler picking lives on the Buses tab (per-bus handler row), not the
+      // seat screen — route the agent there.
+      onSwitchTab(TourDetailTab.buses.index);
     case _NextActionKind.assignSeats:
       // "Seats" entry -> SeatsScreen SUMMARY (tourOverview), never the bare grid.
       Navigator.of(context).push(
