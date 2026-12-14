@@ -196,7 +196,7 @@ void main() {
         reason: 'Overview must use the one identity header, not a photo hero');
     final overviewDy = tester.getTopLeft(_headerTitle()).dy;
 
-    for (final tab in const ['Passengers', 'Buses', 'Money', 'Activity']) {
+    for (final tab in const ['Riders', 'Buses', 'Money', 'Activity']) {
       await _switchTab(tester, tab);
       expect(_headerTitle(), findsOneWidget, reason: '$tab lost the header');
       expect(
@@ -226,7 +226,7 @@ void main() {
     );
 
     // And it never leaks onto the work tabs.
-    await _switchTab(tester, 'Passengers');
+    await _switchTab(tester, 'Riders');
     expect(_poster(), findsNothing);
   });
 
@@ -234,7 +234,7 @@ void main() {
       (tester) async {
     useSurface(tester);
     await mount(tester);
-    await _switchTab(tester, 'Passengers');
+    await _switchTab(tester, 'Riders');
 
     // Drive the roster well past the header. The list is lazy, so its max
     // scroll extent only grows as it is walked — hence repeated drags.
@@ -253,7 +253,7 @@ void main() {
     // scrolled its chrome away with nothing to replace it.
     for (final tab in const [
       'Overview',
-      'Passengers',
+      'Riders',
       'Buses',
       'Money',
       'Activity',
@@ -267,7 +267,7 @@ void main() {
     useSurface(tester);
     await mount(tester);
 
-    await _switchTab(tester, 'Passengers');
+    await _switchTab(tester, 'Riders');
     expect(_scrollOffset(tester), 0);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));

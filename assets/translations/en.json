@@ -299,7 +299,7 @@
     "cta_add_bus": "Add bus",
     "cta_assign": "Assign",
     "cta_decide": "Decide",
-    "cta_pick": "Pick",
+    "cta_pick": "Choose",
     "cta_lock": "Lock",
     "cta_renotify": "Re-notify",
     "cta_call": "Call them",
@@ -319,7 +319,7 @@
     "qa_create": "Create",
     "qa_tours": "Tours",
     "qa_settings": "Settings",
-    "qa_finance": "Finance",
+    "qa_finance": "Profit & loss",
     "this_week": "This week",
     "no_seats_sold": "No seats sold this week",
     "seats_sold": "{n} seat(s) sold across active tours",
@@ -367,7 +367,7 @@
     "completed_tours": "{n} finished tours"
   },
   "tours": {
-    "title": "My Tours",
+    "title": "Trips",
     "create": "Create",
     "search": "Search tours",
     "stat": {
@@ -435,7 +435,7 @@
     },
     "action": {
       "confirm": "Confirm",
-      "accept": "Accept",
+      "accept": "Confirm",
       "assign_seats": "Assign Seats",
       "view_assignment": "View Assignment",
       "send_wa_ack": "Send WhatsApp Ack",
@@ -953,8 +953,8 @@
     "action_operate_as_handler": "Operate as handler",
     "action": {
       "edit_bus": "Edit bus details",
-      "open_seat_assignment": "Open seat assignment",
-      "collection_money": "Collection & money"
+      "open_seat_assignment": "Edit seats",
+      "collection_money": "Bus money"
     }
   },
   "admin_handler_operate": {
@@ -1311,7 +1311,7 @@
   },
   "main_shell": {
     "tab_home": "Home",
-    "tab_tour": "Tour",
+    "tab_tour": "Trips",
     "tab_requests": "Requests",
     "tab_settings": "Settings"
   },
@@ -1358,7 +1358,7 @@
     "title": "Seats",
     "edit_by_hand": "Edit seats by hand",
     "back_to_summary": "Back to summary",
-    "summary_subtitle": "Overview & auto-fill",
+    "summary_subtitle": "Check buses and auto-seat",
     "grid_subtitle": "Edit seats by hand"
   },
   "seat_history": {
@@ -1412,7 +1412,7 @@
     "remove_done": "Handler removed from this bus.",
     "row_current": "Handler: {name}",
     "row_empty": "No handler picked",
-    "set_cta": "Set handler"
+    "set_cta": "Choose handler"
   },
   "bus_message": {
     "composer_title": "Message this bus",
@@ -1724,7 +1724,7 @@
     "actions_title": "Tour actions",
     "snack_tour_deleted": "Tour deleted",
     "tab_overview": "Overview",
-    "tab_passengers": "Passengers",
+    "tab_passengers": "Riders",
     "tab_buses": "Buses",
     "tab_money": "Money",
     "tab_activity": "Activity",
@@ -1859,10 +1859,10 @@
     "tool_requests": "Requests",
     "actions_section": "Actions",
     "tool_send": "Send",
-    "tool_lock": "Lock",
+    "tool_lock": "Lock & notify",
     "tool_money": "Money",
     "tool_groups": "Groups",
-    "pick_handler": "Pick handler",
+    "pick_handler": "Choose handler",
     "view_timeline": "View timeline",
     "action_add_bus_title": "Add a bus to start assigning seats",
     "action_add_bus_subtitle_one": "1 request waiting on a bus.",
@@ -1874,7 +1874,7 @@
     "action_pick_handler_subtitle": "Choose one passenger to handle on-trip coordination.",
     "action_lock_title": "Ready to lock and notify",
     "action_lock_subtitle": "All seats placed and a handler is set. Lock closes bookings; seats stay editable.",
-    "action_lock_cta": "Go to Notify",
+    "action_lock_cta": "Lock & tell riders",
     "action_renotify_title": "Seat changes need WhatsApp",
     "action_renotify_subtitle": "{n} passenger(s) moved since the last send",
     "action_renotify_cta": "Re-notify",
@@ -2620,9 +2620,9 @@
     "status_needs_review": "Needs review",
     "status_unplaced": "Unplaced seats",
     "no_buses": "No buses on this tour yet.",
-    "fill_bus": "Fill bus",
-    "regenerate_plan": "Re-generate plan",
-    "cta_edit_by_hand": "Edit by hand",
+    "fill_bus": "Auto-seat everyone",
+    "regenerate_plan": "Redo auto-seating",
+    "cta_edit_by_hand": "Edit seats",
     "cta_regenerate": "Re-generate",
     "regenerate_confirm_title": "Re-generate seating plan?",
     "regenerate_confirm_body": "This discards the current seat arrangement and re-assigns every passenger from scratch.",

@@ -319,7 +319,7 @@
     "qa_create": "બનાવો",
     "qa_tours": "ટૂર",
     "qa_settings": "સેટિંગ્સ",
-    "qa_finance": "ફાઇનાન્સ",
+    "qa_finance": "નફો અને નુકસાન",
     "this_week": "આ અઠવાડિયે",
     "no_seats_sold": "આ અઠવાડિયે કોઈ સીટ વેચાઈ નથી",
     "seats_sold": "ચાલુ ટૂરમાં {n} સીટ વેચાઈ",
@@ -367,7 +367,7 @@
     "completed_tours": "{n} પૂરી થયેલી ટૂર"
   },
   "tours": {
-    "title": "મારી ટૂર",
+    "title": "ટ્રિપ",
     "create": "બનાવો",
     "search": "ટૂર શોધો",
     "stat": {
@@ -435,7 +435,7 @@
     },
     "action": {
       "confirm": "Confirm કરો",
-      "accept": "સ્વીકારો",
+      "accept": "Confirm કરો",
       "assign_seats": "સીટ ફાળવો",
       "view_assignment": "ફાળવણી જુઓ",
       "send_wa_ack": "WhatsApp પર જાણ કરો",
@@ -953,8 +953,8 @@
     "action_operate_as_handler": "હેન્ડલર તરીકે ચલાવો",
     "action": {
       "edit_bus": "બસ વિગતો બદલો",
-      "open_seat_assignment": "સીટ સોંપણી ખોલો",
-      "collection_money": "વસૂલી અને પૈસા"
+      "open_seat_assignment": "સીટ બદલો",
+      "collection_money": "બસના પૈસા"
     }
   },
   "admin_handler_operate": {
@@ -1311,7 +1311,7 @@
   },
   "main_shell": {
     "tab_home": "હોમ",
-    "tab_tour": "ટૂર",
+    "tab_tour": "ટ્રિપ",
     "tab_requests": "વિનંતીઓ",
     "tab_settings": "સેટિંગ"
   },
@@ -1358,7 +1358,7 @@
     "title": "બેઠકો",
     "edit_by_hand": "જાતે બેઠકો ગોઠવો",
     "back_to_summary": "સારાંશ પર પાછા",
-    "summary_subtitle": "વિહંગાવલોકન અને ઑટો ભરો",
+    "summary_subtitle": "બસ તપાસો અને ઑટો સીટ આપો",
     "grid_subtitle": "જાતે બેઠકો ગોઠવો"
   },
   "seat_history": {
@@ -1724,7 +1724,7 @@
     "actions_title": "ટૂરની ક્રિયાઓ",
     "snack_tour_deleted": "ટૂર કાઢી નાખ્યો",
     "tab_overview": "ઝાંખી",
-    "tab_passengers": "પ્રવાસીઓ",
+    "tab_passengers": "મુસાફરો",
     "tab_buses": "બસ",
     "tab_money": "પૈસા",
     "tab_activity": "પ્રવૃત્તિ",
@@ -1859,7 +1859,7 @@
     "tool_requests": "વિનંતીઓ",
     "actions_section": "ક્રિયાઓ",
     "tool_send": "મોકલો",
-    "tool_lock": "લૉક કરો",
+    "tool_lock": "લૉક અને જાણ કરો",
     "tool_money": "પૈસા",
     "tool_groups": "ગ્રૂપ",
     "pick_handler": "હેન્ડલર પસંદ કરો",
@@ -1874,7 +1874,7 @@
     "action_pick_handler_subtitle": "ટ્રિપ દરમિયાનનું સંકલન સંભાળવા એક પ્રવાસી પસંદ કરો.",
     "action_lock_title": "લૉક અને નોટિફાય કરવા તૈયાર",
     "action_lock_subtitle": "બધી સીટ ગોઠવાઈ ગઈ અને હેન્ડલર સેટ છે. લૉકથી બુકિંગ બંધ; સીટ હજુ એડિટ થઈ શકે.",
-    "action_lock_cta": "નોટિફાય પર જાઓ",
+    "action_lock_cta": "લૉક કરો અને મુસાફરોને જણાવો",
     "action_renotify_title": "સીટ ફેરફારને WhatsApp જોઈએ",
     "action_renotify_subtitle": "છેલ્લા સેન્ડ પછી {n} મુસાફર ખસેડાયા",
     "action_renotify_cta": "ફરી જાણ કરો",
@@ -2620,9 +2620,9 @@
     "status_needs_review": "તપાસ જરૂરી",
     "status_unplaced": "ગોઠવાયા વગરની સીટ",
     "no_buses": "આ ટૂરમાં હજી કોઈ બસ નથી.",
-    "fill_bus": "બસ ભરો",
-    "regenerate_plan": "પ્લાન ફરી બનાવો",
-    "cta_edit_by_hand": "જાતે ગોઠવો",
+    "fill_bus": "બધાને ઑટો સીટ આપો",
+    "regenerate_plan": "ઑટો સીટિંગ ફરી કરો",
+    "cta_edit_by_hand": "સીટ બદલો",
     "cta_regenerate": "ફરી બનાવો",
     "regenerate_confirm_title": "બેઠક પ્લાન ફરી બનાવવો?",
     "regenerate_confirm_body": "આ વર્તમાન બેઠક ગોઠવણ રદ કરીને બધા મુસાફરોને ફરીથી ગોઠવશે.",
