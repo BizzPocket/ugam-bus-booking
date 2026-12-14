@@ -221,16 +221,16 @@ class _FilterChip extends StatelessWidget {
     // amber slabs on a screen whose primary button carries none.
     return Material(
       color: selected ? c.accentFill : c.cardElev,
-      borderRadius: BorderRadius.circular(UgamRadius.chip),
+      borderRadius: BorderRadius.circular(UgamRadius.control),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(UgamRadius.chip),
+        borderRadius: BorderRadius.circular(UgamRadius.control),
         child: Container(
           // The border lives on a Container INSIDE the InkWell, not on the
           // Material: the ripple has to paint over it, and a selected chip must
           // not shift its neighbours by a pixel when the border appears.
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(UgamRadius.chip),
+            borderRadius: BorderRadius.circular(UgamRadius.control),
             border: Border.all(
               color: selected
                   ? c.accent.withValues(alpha: 0.32)
@@ -372,7 +372,7 @@ class _RosterHeader extends StatelessWidget {
               HapticFeedback.selectionClick();
               onAdd();
             },
-            borderRadius: BorderRadius.circular(UgamRadius.chip),
+            borderRadius: BorderRadius.circular(UgamRadius.control),
             // The only "add a rider" entry on a populated roster was a ~33pt
             // pill. The Center is load-bearing: without it the minHeight
             // propagates into the Container and inflates the painted pill.
@@ -387,7 +387,7 @@ class _RosterHeader extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: c.cardElev,
-                    borderRadius: BorderRadius.circular(UgamRadius.chip),
+                    borderRadius: BorderRadius.circular(UgamRadius.control),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

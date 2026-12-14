@@ -21,6 +21,10 @@ class UgamTheme {
   static ThemeData dark() => _build(UgamColors.dark, Brightness.dark);
   static ThemeData light() => _build(UgamColors.light, Brightness.light);
 
+  /// FLAT AND SHARP: resting surfaces carry no shadow, so [_restDp] is 0 and a
+  /// stock [Card] / [Material] at rest paints none. Only overlays that truly
+  /// float (sheet, dialog, snackbar, FAB) sit at [_raisedDp].
+  ///
   /// Material's own depth API is a single `elevation` double feeding a preset
   /// shadow, so a stock [Card], [FloatingActionButton] or [BottomSheet] cannot
   /// literally consume an [UgamElevationSet]'s `BoxShadow` list. What it CAN do
@@ -35,7 +39,7 @@ class UgamTheme {
   ///
   /// These are the Material 3 level-1 and level-2 dp values, so the framework's
   /// own shadow geometry lands where the token scale does.
-  static const double _restDp = 1;
+  static const double _restDp = 0;
   static const double _raisedDp = 3;
 
   static ThemeData _build(UgamColorSet c, Brightness brightness) {
@@ -49,7 +53,7 @@ class UgamTheme {
     // Skia multiplies the shadow colour's alpha by its own ambient/spot factors
     // (0.039 / 0.25) before painting, so passing the token's own 10% would
     // render a shadow at ~2.5% and Material would still look flat.
-    final shadowColor = e.rest.last.color.withValues(alpha: 1);
+    final shadowColor = e.raised.last.color.withValues(alpha: 1);
 
     final base = ThemeData(
       useMaterial3: true,
@@ -89,7 +93,7 @@ class UgamTheme {
             : SystemUiOverlayStyle.dark,
         centerTitle: false,
         iconTheme: IconThemeData(color: c.ink),
-        titleTextStyle: UgamText.titleM.copyWith(color: c.ink),
+        titleTextStyle: UgamText.display.copyWith(color: c.ink),
       ),
       // NO `fontFamilyFallback` wiring here, on purpose — it is already
       // present and re-stating it would be dead code. Every slot below is an
@@ -119,34 +123,43 @@ class UgamTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: c.accent,
-          foregroundColor: c.onAccent,
+          backgroundColor: c.action,
+          foregroundColor: c.onAction,
           elevation: 0,
           shadowColor: Colors.transparent,
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: UgamSpacing.xxl,
-            vertical: UgamSpacing.lg,
+            vertical: UgamSpacing.md,
           ),
-          shape: const StadiumBorder(),
-          textStyle: UgamText.titleS.copyWith(color: c.onAccent),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(UgamRadius.button),
+          ),
+          textStyle: UgamText.button.copyWith(color: c.onAction),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: c.accent,
-          side: BorderSide(color: c.accent, width: 1.5),
+          foregroundColor: c.ink,
+          side: BorderSide(color: c.border),
+          minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: UgamSpacing.xl,
-            vertical: UgamSpacing.md + 2,
+            vertical: UgamSpacing.md,
           ),
-          shape: const StadiumBorder(),
-          textStyle: UgamText.bodyStrong.copyWith(color: c.accent),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(UgamRadius.button),
+          ),
+          textStyle: UgamText.button.copyWith(color: c.ink),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: c.accent,
-          textStyle: UgamText.bodyStrong.copyWith(color: c.accent),
+          foregroundColor: c.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(UgamRadius.button),
+          ),
+          textStyle: UgamText.button.copyWith(color: c.ink),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -166,7 +179,7 @@ class UgamTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(UgamRadius.input),
-          borderSide: BorderSide(color: c.accent, width: 1.5),
+          borderSide: BorderSide(color: c.ink, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(UgamRadius.input),
@@ -177,14 +190,13 @@ class UgamTheme {
           borderSide: BorderSide(color: c.danger, width: 2),
         ),
         hintStyle: UgamText.body.copyWith(color: c.ink3),
-        labelStyle: UgamText.micro.copyWith(color: c.ink2),
+        labelStyle: UgamText.eyebrow.copyWith(color: c.ink2),
         errorStyle: UgamText.caption.copyWith(color: c.danger),
       ),
       cardTheme: CardThemeData(
         color: c.card,
-        // A stock [Card] is a card. It was pinned at 0 while [UgamCard] moved
-        // to level 1, so the handful of screens still using the Material widget
-        // read as holes in an otherwise lifted app.
+        // Flat: a stock [Card] has no shadow, a 1px hairline instead — the
+        // same construction as [UgamCard].
         elevation: _restDp,
         shadowColor: shadowColor,
         // M3 composites `surfaceTint` (= colorScheme.surfaceTint = the amber
@@ -195,19 +207,38 @@ class UgamTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(UgamRadius.card),
+          side: BorderSide(color: c.border),
         ),
         margin: EdgeInsets.zero,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: c.cardElev,
-        selectedColor: c.accentFill,
+        selectedColor: c.action,
+        secondaryLabelStyle: UgamText.caption.copyWith(color: c.onAction),
+        checkmarkColor: c.onAction,
+        elevation: 0,
+        pressElevation: 0,
         labelStyle: UgamText.caption.copyWith(color: c.ink),
         padding: const EdgeInsets.symmetric(
           horizontal: UgamSpacing.lg,
           vertical: UgamSpacing.sm,
         ),
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(UgamRadius.control),
+        ),
         side: BorderSide(color: c.border),
+      ),
+      // Underlined text tabs — mirrors [UgamTabPills] for any stock TabBar.
+      tabBarTheme: TabBarThemeData(
+        labelColor: c.ink,
+        unselectedLabelColor: c.ink2,
+        labelStyle: UgamText.tab,
+        unselectedLabelStyle: UgamText.tab,
+        indicatorColor: c.ink,
+        indicatorSize: TabBarIndicatorSize.label,
+        dividerColor: c.border,
+        dividerHeight: 1,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 0),
       bottomSheetTheme: BottomSheetThemeData(
@@ -251,7 +282,7 @@ class UgamTheme {
         shadowColor: shadowColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UgamRadius.card),
+          borderRadius: BorderRadius.circular(UgamRadius.dialog),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -288,7 +319,8 @@ class UgamTheme {
         actionTextColor: c.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UgamRadius.input),
+          borderRadius: BorderRadius.circular(UgamRadius.card),
+          side: BorderSide(color: c.border),
         ),
       ),
       // INTERIM. Three screens still call the raw Material `showTimePicker`
@@ -304,9 +336,9 @@ class UgamTheme {
       timePickerTheme: TimePickerThemeData(
         backgroundColor: c.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UgamRadius.sheet),
+          borderRadius: BorderRadius.circular(UgamRadius.dialog),
         ),
-        helpTextStyle: UgamText.micro.copyWith(color: c.ink2),
+        helpTextStyle: UgamText.eyebrow.copyWith(color: c.ink2),
         dialBackgroundColor: c.cardElev,
         dialHandColor: c.accent,
         dialTextColor: WidgetStateColor.resolveWith(
@@ -341,6 +373,9 @@ class UgamTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: c.accent,
         linearTrackColor: c.cardElev,
+        // Meters / progress bars: 4px tall, 2px radius.
+        linearMinHeight: 4,
+        borderRadius: BorderRadius.circular(2),
       ),
       iconTheme: IconThemeData(color: c.ink),
     );

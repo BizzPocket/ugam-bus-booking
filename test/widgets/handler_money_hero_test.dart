@@ -136,7 +136,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // UgamHeroStat renders its label upper-cased.
-    expect(find.text('HANDLER_CHART.STAT_IN_HAND'), findsOneWidget);
-    expect(find.text('HANDLER_CHART.STAT_SETTLED'), findsNothing);
+    expect(find.text('handler_chart.stat_in_hand'), findsOneWidget);
+    expect(find.text('handler_chart.stat_settled'), findsNothing);
   });
 }

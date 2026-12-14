@@ -218,7 +218,7 @@ class _BusLayoutCardState extends State<_BusLayoutCard> {
               padding: const EdgeInsets.all(UgamSpacing.md),
               decoration: BoxDecoration(
                 color: c.cardElev,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(UgamRadius.card),
                 border: Border.all(color: c.border),
               ),
               child: CombinedSeatGrid(

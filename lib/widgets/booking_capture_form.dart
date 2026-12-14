@@ -810,7 +810,7 @@ class BookingCaptureFormState extends State<BookingCaptureForm> {
                 ),
                 decoration: BoxDecoration(
                   color: c.cardElev,
-                  borderRadius: BorderRadius.circular(UgamRadius.chip),
+                  borderRadius: BorderRadius.circular(UgamRadius.control),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

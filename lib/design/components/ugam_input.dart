@@ -14,7 +14,8 @@ import '../ui_scale.dart';
 const double _lineFocus = 1.5;
 const double _lineRest = 1.0;
 
-/// Labelled filled input. Label sits above the field in `micro` caps style.
+/// Labelled filled input. Label sits above the field in sentence-case
+/// [UgamText.eyebrow]; 8 radius, 1px border, focused border in primary ink.
 ///
 /// The field paints its OWN surface (fill + hairline border) instead of leaning
 /// on the ambient `InputDecorationTheme`, for two reasons:
@@ -137,7 +138,7 @@ class _UgamInputState extends State<UgamInput> {
     final Color line = hasError
         ? c.danger
         : _focused
-            ? c.accent
+            ? c.ink
             : c.border;
     final double lineWidth = (hasError || _focused) ? _lineFocus : _lineRest;
 
@@ -181,14 +182,14 @@ class _UgamInputState extends State<UgamInput> {
           AnimatedDefaultTextStyle(
             duration: UgamMotion.tab,
             curve: UgamMotion.easeOut,
-            style: UgamText.micro.copyWith(
+            style: UgamText.eyebrow.copyWith(
               color: hasError
                   ? c.danger
                   : _focused
-                      ? c.accent
+                      ? c.ink
                       : c.ink2,
             ),
-            child: Text(widget.label!.toUpperCase()),
+            child: Text(widget.label!),
           ),
           const SizedBox(height: UgamSpacing.sm),
         ],
@@ -222,7 +223,7 @@ class _UgamInputState extends State<UgamInput> {
             onSubmitted: widget.onSubmitted,
             readOnly: widget.readOnly,
             enabled: widget.enabled,
-            cursorColor: c.accent,
+            cursorColor: c.ink,
             // Single-line fields centre inside the (rarely binding) minimum
             // height; multi-line notes stay top-aligned.
             textAlignVertical:
@@ -363,8 +364,8 @@ class UgamPhoneInput extends StatelessWidget {
       children: [
         if (label != null) ...[
           Text(
-            label!.toUpperCase(),
-            style: UgamText.micro.copyWith(color: hasError ? c.danger : c.ink2),
+            label!,
+            style: UgamText.eyebrow.copyWith(color: hasError ? c.danger : c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
         ],
@@ -423,7 +424,7 @@ class UgamPhoneInput extends StatelessWidget {
                   autofillHints: autofillHints,
                   onChanged: onChanged,
                   onSubmitted: onSubmitted,
-                  cursorColor: c.accent,
+                  cursorColor: c.ink,
                   textAlignVertical: TextAlignVertical.center,
                   style: valueStyle,
                   decoration: InputDecoration(

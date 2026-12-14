@@ -34,7 +34,7 @@ class UgamSkeleton extends StatefulWidget {
   const UgamSkeleton.chip({super.key})
       : width = 60,
         height = 28,
-        radius = UgamRadius.chip;
+        radius = UgamRadius.control;
 
   /// Inline text placeholder.
   const UgamSkeleton.text({super.key, this.width = 120})

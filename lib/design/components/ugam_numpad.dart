@@ -34,8 +34,8 @@ class UgamAmountHero extends StatelessWidget {
       children: [
         if (label != null) ...[
           Text(
-            label!.toUpperCase(),
-            style: UgamText.micro.copyWith(color: c.ink2),
+            label!,
+            style: UgamText.eyebrow.copyWith(color: c.ink2),
           ),
           const SizedBox(height: UgamSpacing.sm),
         ],
@@ -283,8 +283,8 @@ class _AmountSheetBodyState extends State<_AmountSheetBody> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    (widget.dueLabel ?? 'Due').toUpperCase(),
-                    style: UgamText.micro.copyWith(color: c.accent),
+                    (widget.dueLabel ?? 'Due'),
+                    style: UgamText.eyebrow.copyWith(color: c.accent),
                   ),
                   Text(
                     '${widget.due}',

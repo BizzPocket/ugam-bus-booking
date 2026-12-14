@@ -152,7 +152,7 @@ class _LegTab extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? c.accentFill : c.cardElev,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.control),
           border: Border.all(
             color: active ? c.accent : c.border,
             width: active ? 1.5 : 1,
@@ -262,7 +262,7 @@ class _SeatCounterTile extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: selected ? c.accent.withValues(alpha: 0.18) : c.card,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(UgamRadius.card),
             ),
             alignment: Alignment.center,
             child: Icon(icon, size: 22, color: selected ? c.accent : c.ink2),
@@ -400,7 +400,7 @@ class _BandedSeatTile extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: selected ? c.accent.withValues(alpha: 0.18) : c.card,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(UgamRadius.card),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
@@ -466,7 +466,7 @@ class _BandedSeatTile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: c.card,
-                borderRadius: BorderRadius.circular(UgamRadius.chip),
+                borderRadius: BorderRadius.circular(UgamRadius.control),
                 border: Border.all(color: c.border),
               ),
               child: Row(

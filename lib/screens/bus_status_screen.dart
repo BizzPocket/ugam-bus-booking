@@ -132,12 +132,21 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
             // `layout == null` is AMBIGUOUS: cold start ships buses without
             // their grids, so it means "still loading" or "genuinely none".
             final loaded = tourCtrl.layoutsLoadedFor(tour.id);
-            final seatedRiders = tour.occupiedBerthsFor(bus.id);
             // A bus with riders seated did NOT arrive unconfigured: it LOST its
             // grid. Offering "create" would renumber every seat id and
             // unassign the riders, so lead with the repair, which re-derives
             // the same grid from the surviving ids.
-            final lost = loaded && seatedRiders > 0;
+            //
+            // "Seated" is decided from the RAW seat rows, not from
+            // `occupiedBerthsFor`: that counts berths through request lines, so
+            // a rider holding seats here with no request lines counts as zero,
+            // and this bus would have been offered "Build" over live seats.
+            final ridersHoldingSeats = tour.passengers
+                .where((p) => p.assignedSeats.any((a) => a.busId == bus.id))
+                .length;
+            final berths = tour.occupiedBerthsFor(bus.id);
+            final seatedRiders = berths > 0 ? berths : ridersHoldingSeats;
+            final lost = loaded && ridersHoldingSeats > 0;
             return Column(
               children: [
                 _StatusAppBar(bus: bus, tourTitle: tour.title),

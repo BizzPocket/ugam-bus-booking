@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../text_styles.dart';
 import '../tokens.dart';
 
-/// Full-width sticky pill CTA. Sits in the `Scaffold.bottomNavigationBar`
+/// Full-width sticky CTA: an 8-radius rectangle, 52 tall, no shadow, no
+/// gradient. Sits in the `Scaffold.bottomNavigationBar`
 /// slot (or above the dock nav for primary workflow buttons) and ends
 /// every action screen.
 ///
@@ -85,7 +86,7 @@ class _UgamCTAState extends State<UgamCTA> with SingleTickerProviderStateMixin {
             Flexible(
               child: Text(
                 widget.label,
-                style: UgamText.titleS.copyWith(color: c.onAccent),
+                style: UgamText.button.copyWith(color: c.onAccent),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -125,11 +126,7 @@ class _UgamCTAState extends State<UgamCTA> with SingleTickerProviderStateMixin {
       constraints: const BoxConstraints(minHeight: 52),
       decoration: BoxDecoration(
         color: _enabled ? c.action : c.action.withValues(alpha: 0.4),
-        // `UgamRadius.button` (16), not `chip` (999). The pill radius made a
-        // full-width CTA read as one giant lozenge — the shape says "tag", not
-        // "button" — and the system already defines a button radius that
-        // nothing was using. Squaring it up is what lets the CTA carry its
-        // maximum-contrast fill without dominating the screen.
+        // `UgamRadius.button` (8): a sharp rectangle, never a pill.
         borderRadius: BorderRadius.circular(UgamRadius.button),
       ),
       child: inner,

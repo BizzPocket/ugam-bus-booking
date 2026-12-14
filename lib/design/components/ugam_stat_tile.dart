@@ -46,7 +46,7 @@ class UgamStatTile extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(UgamRadius.control),
             ),
             alignment: Alignment.center,
             child: Icon(icon, size: 16, color: iconFg),

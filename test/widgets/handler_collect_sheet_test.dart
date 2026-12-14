@@ -111,9 +111,9 @@ void main() {
     await tester.pumpWidget(app(const []));
     await tester.pumpAndSettle();
 
-    // UgamInput upper-cases its label.
-    const returned = 'HANDLER_CHART.FIELD_RETURNED';
-    const note = 'HANDLER_CHART.FIELD_NOTE';
+    // UgamInput labels are sentence case now (no longer upper-cased).
+    const returned = 'handler_chart.field_returned';
+    const note = 'handler_chart.field_note';
     expect(find.text('handler_chart.collect_more_details'), findsOneWidget);
     // AnimatedCrossFade keeps the folded child mounted (ignored, invisible),
     // so "folded" means not hit-testable.

@@ -67,7 +67,7 @@ class UgamCaveat extends StatelessWidget {
               // in Daylight, under AA for text this size, and a fully tinted
               // strip shouted over the very figure it is qualifying. The fill
               // and the glyph carry the signal; the sentence just has to read.
-              style: UgamText.micro.copyWith(color: c.ink2, height: 1.35),
+              style: UgamText.caption.copyWith(color: c.ink2, height: 1.35),
             ),
           ),
         ],

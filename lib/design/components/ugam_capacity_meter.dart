@@ -347,11 +347,13 @@ class UgamCapacityMeter extends StatelessWidget {
 
   // ── shared bar ──────────────────────────────────────────────────────────
 
+  /// Flat-and-sharp meter: ALWAYS 4px tall with a 2px radius. [height] is kept
+  /// so existing call sites compile; the track no longer varies with it.
   Widget _bar(UgamColorSet c, double frac, double height, bool full) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(UgamRadius.chip),
+      borderRadius: BorderRadius.circular(2),
       child: SizedBox(
-        height: height,
+        height: 4,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,

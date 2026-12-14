@@ -139,7 +139,7 @@ class UgamSnackbar extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: c.card,
-        borderRadius: BorderRadius.circular(UgamRadius.input),
+        borderRadius: BorderRadius.circular(UgamRadius.card),
         border: Border.all(color: c.border),
         // A toast floats above everything, which is exactly the level-2
         // contract — previously a hand-rolled shadow predating the scale.
@@ -243,7 +243,7 @@ class _SnackActionButton extends StatelessWidget {
         // that token means "this is yours", and an undo button is not a
         // selection. Findability at 5am is the whole requirement here.
         color: c.action,
-        borderRadius: BorderRadius.circular(UgamRadius.chip),
+        borderRadius: BorderRadius.circular(UgamRadius.button),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

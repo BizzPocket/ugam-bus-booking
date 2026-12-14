@@ -227,7 +227,7 @@ class _MemberChip extends StatelessWidget {
       padding: const EdgeInsets.only(left: UgamSpacing.md, right: UgamSpacing.xs),
       decoration: BoxDecoration(
         color: c.cardElev,
-        borderRadius: BorderRadius.circular(UgamRadius.chip),
+        borderRadius: BorderRadius.circular(UgamRadius.control),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -290,7 +290,7 @@ class _AddChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.md),
           decoration: BoxDecoration(
             color: enabled ? c.accentFill : c.cardElev,
-            borderRadius: BorderRadius.circular(UgamRadius.chip),
+            borderRadius: BorderRadius.circular(UgamRadius.control),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

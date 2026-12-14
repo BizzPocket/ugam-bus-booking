@@ -162,7 +162,7 @@ void main() {
           await _measure(tester, _wide, build()),
           await _measure(tester, _narrow, build()),
           interactive: true,
-          // UgamScale.tap(50): 50 -> 46.2. Above the floor, so it must move.
+          // UgamScale.tap(48): 48 -> 44.3. Above the floor, so it must move.
           expect: _Expect.shrinksInHeight,
         ),
       );
@@ -399,7 +399,7 @@ void main() {
     }
   });
 
-  testWidgets('UgamButton shrinks to exactly tap(50) on a 360pt device', (
+  testWidgets('UgamButton shrinks to exactly tap(48) on a 360pt device', (
     tester,
   ) async {
     // The single most-used interactive primitive, pinned to an exact number so
@@ -409,7 +409,7 @@ void main() {
       _narrow,
       UgamButton(label: 'Confirm', onPressed: () {}),
     );
-    expect(size.height, closeTo(50 * _narrowFactor, 0.01)); // 46.15
+    expect(size.height, closeTo(48 * _narrowFactor, 0.01)); // 44.3
     expect(size.height, greaterThanOrEqualTo(_minTap));
   });
 }

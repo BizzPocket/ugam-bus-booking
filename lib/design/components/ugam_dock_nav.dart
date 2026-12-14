@@ -71,7 +71,7 @@ class UgamDockNav extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: c.cardElev,
-              borderRadius: BorderRadius.circular(UgamRadius.chip),
+              borderRadius: BorderRadius.circular(UgamRadius.card),
               border: Border.all(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.08)
@@ -209,7 +209,7 @@ class _DockButton extends StatelessWidget {
               constraints: BoxConstraints(minWidth: UgamScale.tap(context, 44)),
               decoration: BoxDecoration(
                 color: active ? c.accent : Colors.transparent,
-                borderRadius: BorderRadius.circular(UgamRadius.chip),
+                borderRadius: BorderRadius.circular(UgamRadius.control),
               ),
               // Hugs its content and is centred in the cell, so the pill can
               // never reach the capsule's rounded end — the last tab's pill is

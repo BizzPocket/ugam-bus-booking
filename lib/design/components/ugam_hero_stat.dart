@@ -77,8 +77,8 @@ class _UgamHeroStatState extends State<UgamHeroStat> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.label.toUpperCase(),
-                style: UgamText.micro.copyWith(color: c.ink2),
+                widget.label,
+                style: UgamText.eyebrow.copyWith(color: c.ink2),
               ),
               const SizedBox(height: UgamSpacing.sm),
               Text(

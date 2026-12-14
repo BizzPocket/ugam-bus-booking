@@ -189,7 +189,7 @@ class _BulkActionBar extends StatelessWidget {
         padding: const EdgeInsets.all(UgamSpacing.sm),
         decoration: BoxDecoration(
           color: c.card,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.card),
         ),
         // Cancel lives in the top bar (the close-X shown in selection mode),
         // so the bar focuses on the real moves. The first slot flips between

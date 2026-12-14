@@ -4,7 +4,7 @@ import '../text_styles.dart';
 import '../tokens.dart';
 import '../ui_scale.dart';
 
-/// The one search pill used across the app — Requests, Tour Groups, Notify,
+/// The one search field used across the app — Requests, Tour Groups, Notify,
 /// Customer list, etc. Replaces the ~5 hand-rolled `Container + TextField`
 /// search bars that each re-derived padding, radius, and icon colour.
 ///
@@ -41,7 +41,8 @@ class UgamSearchField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.md),
       decoration: BoxDecoration(
         color: c.cardElev,
-        borderRadius: BorderRadius.circular(UgamRadius.chip),
+        borderRadius: BorderRadius.circular(UgamRadius.input),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         children: [
@@ -53,7 +54,7 @@ class UgamSearchField extends StatelessWidget {
               autofocus: autofocus,
               onChanged: onChanged,
               style: UgamText.body.copyWith(color: c.ink, fontSize: 14),
-              cursorColor: c.accent,
+              cursorColor: c.ink,
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,

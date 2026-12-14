@@ -28,6 +28,7 @@ export 'components/ugam_hero_stat.dart';
 export 'components/ugam_icon_button.dart';
 export 'components/ugam_picker_field.dart';
 export 'components/ugam_input.dart';
+export 'components/ugam_list_row.dart';
 export 'components/ugam_numpad.dart';
 export 'components/ugam_person_row.dart';
 export 'components/ugam_pinch_zoom.dart';

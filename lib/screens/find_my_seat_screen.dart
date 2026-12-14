@@ -610,7 +610,7 @@ class _QueryChip extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: c.cardElev,
-                    borderRadius: BorderRadius.circular(UgamRadius.chip),
+                    borderRadius: BorderRadius.circular(UgamRadius.control),
                   ),
                   child: Text(
                     tr('find_seat.change_number'),

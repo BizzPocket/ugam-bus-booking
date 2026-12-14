@@ -157,7 +157,7 @@ class HandlerCategoryChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? c.accentFill : c.cardElev,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.control),
           border: Border.all(color: active ? c.accent : c.border),
         ),
         child: Text(

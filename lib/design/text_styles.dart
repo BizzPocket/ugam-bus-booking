@@ -14,14 +14,15 @@ import 'package:flutter/material.dart';
 /// | Step            | Family | Size | Weight | Translated text? |
 /// |-----------------|--------|------|--------|------------------|
 /// | [hero]          | Sora   | 56*  | w300   | figures only     |
-/// | [display]       | Sora   | 32   | w600   | yes              |
-/// | [titleXl]       | Sora   | 26   | w600   | yes              |
-/// | [titleL]        | Sora   | 22   | w600   | yes              |
-/// | [titleM]        | Sora   | 18   | w600   | yes              |
+/// | [display]       | Sora   | 28   | w700   | yes (page title) |
+/// | [titleXl]       | Sora   | 26   | w700   | yes              |
+/// | [titleL]        | Sora   | 22   | w700   | yes (section)    |
+/// | [titleM]        | Sora   | 17   | w600   | yes (card title) |
 /// | [titleS]        | Sora   | 15   | w600   | yes              |
 /// | [bodyLg]        | Inter  | 15   | w500   | yes              |
 /// | [body]          | Inter  | 14   | w500   | yes              |
 /// | [bodyStrong]    | Inter  | 14   | w600   | yes              |
+/// | [eyebrow]       | Inter  | 13   | w500   | yes (section label) |
 /// | [label]         | Inter  | 13   | w700   | yes              |
 /// | [caption]       | Inter  | 12   | w500   | yes              |
 /// | [captionStrong] | Inter  | 12   | w600   | yes              |
@@ -145,37 +146,37 @@ class UgamText {
   static const TextStyle display = TextStyle(
     fontFamily: _display,
     fontFamilyFallback: indicFallback,
-    fontSize: 32,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.6,
-    height: 1.06,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.28, // -0.01em
+    height: 1.12,
   );
 
   static const TextStyle titleXl = TextStyle(
     fontFamily: _display,
     fontFamilyFallback: indicFallback,
     fontSize: 26,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.5,
-    height: 1.12,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+    height: 1.14,
   );
 
   static const TextStyle titleL = TextStyle(
     fontFamily: _display,
     fontFamilyFallback: indicFallback,
     fontSize: 22,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.4,
-    height: 1.16,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.22,
+    height: 1.18,
   );
 
   static const TextStyle titleM = TextStyle(
     fontFamily: _display,
     fontFamilyFallback: indicFallback,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.3,
-    height: 1.22,
+    letterSpacing: -0.17,
+    height: 1.25,
   );
 
   static const TextStyle titleS = TextStyle(
@@ -277,6 +278,39 @@ class UgamText {
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
     height: 1.25,
+  );
+
+  /// Section label in the flat-and-sharp language: plain sentence case,
+  /// Inter 13 / w500, no tracking. Pair with `ink2`. This is what
+  /// `UgamSectionLabel` renders. Prefer it over [micro] for anything that
+  /// introduces a group of content.
+  static const TextStyle eyebrow = TextStyle(
+    fontFamily: _body,
+    fontFamilyFallback: indicFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+    height: 1.3,
+  );
+
+  /// Button label: Inter 15 / w600.
+  static const TextStyle button = TextStyle(
+    fontFamily: _body,
+    fontFamilyFallback: indicFallback,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+    height: 1.2,
+  );
+
+  /// Tab label: Inter 14 / w600.
+  static const TextStyle tab = TextStyle(
+    fontFamily: _body,
+    fontFamilyFallback: indicFallback,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+    height: 1.2,
   );
 
   /// UPPERCASE Sora eyebrow — **Latin/numeric strings only. Never use this

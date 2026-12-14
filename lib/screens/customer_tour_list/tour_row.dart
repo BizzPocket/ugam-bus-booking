@@ -491,7 +491,7 @@ class _BookPill extends StatelessWidget {
           // black booking button despite a green brand — spending the brand
           // hue on controls is what leaves nothing to carry meaning.
           color: c.action,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.button),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

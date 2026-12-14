@@ -294,7 +294,7 @@ class _QtyRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: c.cardElev,
-                borderRadius: BorderRadius.circular(UgamRadius.chip),
+                borderRadius: BorderRadius.circular(UgamRadius.control),
                 border: Border.all(color: c.border),
               ),
               child: Text(

@@ -5,8 +5,8 @@ import '../tokens.dart';
 
 /// The eyebrow above a section ("Seat types", "Today", "Paid").
 ///
-/// Renders on [UgamText.label] — Inter 13 / w700 / no tracking / sentence
-/// case — because every string that reaches this widget is translated copy.
+/// Renders on [UgamText.eyebrow] — Inter 13 / w500 / no tracking / sentence
+/// case / secondary ink (flat-and-sharp language) — because every string that reaches this widget is translated copy.
 ///
 /// ## Why this is not uppercase Sora any more
 ///
@@ -60,7 +60,7 @@ import '../tokens.dart';
 class UgamSectionLabel extends StatelessWidget {
   final String label;
 
-  /// Defaults to [UgamColorSet.ink3] — the tertiary/meta ink an eyebrow wants.
+  /// Defaults to [UgamColorSet.ink2] — the secondary ink an eyebrow wants.
   final Color? color;
 
   const UgamSectionLabel(this.label, {super.key, this.color});
@@ -70,7 +70,7 @@ class UgamSectionLabel extends StatelessWidget {
     final c = UgamColors.of(context);
     return Text(
       label,
-      style: UgamText.label.copyWith(color: color ?? c.ink3),
+      style: UgamText.eyebrow.copyWith(color: color ?? c.ink2),
     );
   }
 }

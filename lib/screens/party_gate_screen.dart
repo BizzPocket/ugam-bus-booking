@@ -398,7 +398,7 @@ class _PartyGateScreenState extends State<PartyGateScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? c.accentFill : c.cardElev,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.control),
           border: Border.all(
             color: selected ? c.accent.withValues(alpha: 0.32) : c.border,
           ),

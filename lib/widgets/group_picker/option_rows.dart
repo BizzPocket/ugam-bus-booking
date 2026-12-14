@@ -217,7 +217,7 @@ class _SheetSearchField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.md),
       decoration: BoxDecoration(
         color: c.cardElev,
-        borderRadius: BorderRadius.circular(UgamRadius.chip),
+        borderRadius: BorderRadius.circular(UgamRadius.input),
       ),
       child: Row(
         children: [

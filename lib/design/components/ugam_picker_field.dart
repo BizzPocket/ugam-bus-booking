@@ -42,7 +42,7 @@ class UgamPickerField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          Text(label!, style: UgamText.caption.copyWith(color: c.ink2)),
+          Text(label!, style: UgamText.eyebrow.copyWith(color: c.ink2)),
           const SizedBox(height: UgamSpacing.sm),
         ],
         Opacity(

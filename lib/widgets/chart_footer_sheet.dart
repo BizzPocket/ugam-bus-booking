@@ -200,7 +200,7 @@ class _ChartFooterSheetState extends State<_ChartFooterSheet> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: c.cardElev,
-                      borderRadius: BorderRadius.circular(UgamRadius.chip),
+                      borderRadius: BorderRadius.circular(UgamRadius.button),
                       border: Border.all(color: c.border),
                     ),
                     child: Text(

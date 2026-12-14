@@ -260,7 +260,7 @@ extension _SeatBookingConfirmForm on _SeatBookingConfirmScreenState {
             padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.xs),
             decoration: BoxDecoration(
               color: on ? c.cardElev : Colors.transparent,
-              borderRadius: BorderRadius.circular(UgamRadius.chip),
+              borderRadius: BorderRadius.circular(UgamRadius.control),
               border: Border.all(color: on ? c.ink3 : c.border),
             ),
             child: Text(

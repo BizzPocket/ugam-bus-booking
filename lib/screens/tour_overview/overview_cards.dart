@@ -210,7 +210,7 @@ class _DecisionChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: c.warmFill,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.control),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

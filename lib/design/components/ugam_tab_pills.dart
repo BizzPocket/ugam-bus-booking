@@ -4,75 +4,42 @@ import 'package:flutter/services.dart';
 import '../text_styles.dart';
 import '../tokens.dart';
 
-// ── Segment geometry ────────────────────────────────────────────────────
+// ── Tab geometry ────────────────────────────────────────────────────────
 //
-// These are the SINGLE source of truth for how wide a segment needs to be.
-// [UgamTabPills._labelsFitEqually] measures with them and [_TabSegment]
-// renders with them, so the fit decision can never drift away from the thing
-// it is deciding about. Change one number and both sides follow.
+// FLAT AND SHARP: underlined text tabs. Labels sit in a row ~20px apart; the
+// selected one is primary ink with a 2px underline in primary ink; a 1px
+// hairline runs under the whole row. Natural-width tabs — when the row is wider
+// than the space it scrolls horizontally, so no label is ever ellipsised.
+//
+// These constants are the SINGLE source of truth for how wide a tab needs to be:
+// [UgamTabPills._fits] measures with them and [_TabSegment] renders with them.
 
-/// Padding of the track (the `cardElev` container) around the segment row.
-const double _trackPad = 3;
+/// Gap between two tabs.
+const double _tabGap = 20;
 
-/// Horizontal inset inside a segment when the row divides the width equally.
-/// Was 0, which let two Gujarati labels touch across a segment boundary at
-/// the point where they only just fit.
-const double _segPadFit = UgamSpacing.xs;
-
-/// Horizontal inset inside a segment when the row scrolls and each segment is
-/// its own natural width.
-const double _segPadScroll = UgamSpacing.md;
+/// Height of the underline under the selected tab.
+const double _underline = 2;
 
 const double _iconSize = 14;
 const double _iconGap = 5;
 const double _countGap = 5;
 
-/// The label's TYPE, with no colour on it: colour is decided per segment at
-/// paint time and has no effect on metrics. Hoisted out of [_TabSegment] so
-/// the measurement below and the `Text` further down cannot disagree about
-/// what is being measured.
-final TextStyle _labelType = UgamText.bodyStrong.copyWith(fontSize: 12);
+/// The label's TYPE, with no colour on it: colour is decided per tab at paint
+/// time and has no effect on metrics.
+final TextStyle _labelType = UgamText.tab.copyWith(fontSize: 13.5);
 
 /// Ditto for the count badge.
 final TextStyle _countType =
     UgamText.tabular(UgamText.caption.copyWith(fontWeight: FontWeight.w700));
 
-/// Segmented pill tabs. Supports 2–5 segments. Active segment fills with
-/// surface card; inactive segments stay transparent on the cardElev container.
+/// Underlined text tabs (the class keeps its historical name so no call site
+/// changes). Supports 2-5 tabs.
 ///
-/// ## Equal division vs. horizontal scroll is MEASURED, not counted
-///
-/// This used to be `items.length >= 5`, on the theory that five segments is
-/// where Gujarati labels stop fitting. A count is only ever a proxy for the
-/// thing that actually matters — whether the copy fits — and it was wrong in
-/// both directions:
-///
-/// * `collection_screen`'s THREE segments crushed "પાછું આપવાનું" down to an
-///   ellipsis in all sixteen locale/width/text-scale combinations the overflow
-///   guard runs, including 375pt at text scale 1.0, where the label wanted
-///   153.3pt and got 115.0;
-/// * `add_bus_screen`'s TWO segments carry "બધા માટે સરખું" plus an icon, and
-///   `notify_screen`/`passenger_sheet` fill their labels from USER DATA (tour
-///   titles, passenger names), which has no length bound at all. No count
-///   threshold can be right for those.
-///
-/// So the widget measures instead. Equal flex hands every segment exactly
-/// `track / n`, which means the binding constraint is the WIDEST segment, not
-/// the total: if the widest label (plus its icon, its count badge and its
-/// insets) fits its share, no segment can ellipsise. When it does not fit, the
-/// row falls back to the horizontal scroll strip, where every segment is its
-/// own natural width and every label renders whole.
-///
-/// Consequences worth knowing:
-///
-/// * a control whose labels fit is byte-for-byte the layout it always was — it
-///   gains no scroll affordance;
-/// * the decision is re-made on every layout, so rotation and a change to the
-///   OS text-scale setting move a control between the two modes by themselves;
-/// * a set with very uneven labels (one long, two short) whose TOTAL fits but
-///   whose widest × n does not will scroll, and the strip will then be
-///   narrower than the track. That is cosmetic and rare; the alternative was
-///   ellipsising the long one, which is not.
+/// Tabs are laid out left-aligned at their natural width with a 20px gap. The
+/// "fits or scrolls" decision is MEASURED, not counted: if the natural widths
+/// plus gaps fit the available width the row is a plain [Row]; otherwise it is
+/// a horizontal scroll strip, so a long Gujarati label or a user-data label is
+/// always rendered whole. The decision is re-made on every layout.
 class UgamTabPills extends StatelessWidget {
   final List<UgamTabItem> items;
   final int currentIndex;
@@ -90,48 +57,53 @@ class UgamTabPills extends StatelessWidget {
     final c = UgamColors.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final scrollable = !_labelsFitEqually(context, constraints.maxWidth);
-        final segments = List.generate(items.length, (i) {
-          final active = i == currentIndex;
-          final segment = _TabSegment(
-            item: items[i],
-            active: active,
-            scrollable: scrollable,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onChanged(i);
-            },
+        final scrollable = !_fits(context, constraints.maxWidth);
+        final tabs = <Widget>[];
+        for (var i = 0; i < items.length; i++) {
+          if (i > 0) tabs.add(const SizedBox(width: _tabGap));
+          tabs.add(
+            _TabSegment(
+              item: items[i],
+              active: i == currentIndex,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onChanged(i);
+              },
+            ),
           );
-          return scrollable ? segment : Expanded(child: segment);
-        });
-
-        return Container(
-          padding: const EdgeInsets.all(_trackPad),
-          decoration: BoxDecoration(
-            color: c.cardElev,
-            borderRadius: BorderRadius.circular(UgamRadius.input),
-          ),
-          child: scrollable
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: segments),
-                )
-              : Row(children: segments),
+        }
+        final row = Row(mainAxisSize: MainAxisSize.min, children: tabs);
+        return Stack(
+          children: [
+            // The hairline under the whole row; the selected tab's 2px
+            // underline paints over it.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 1,
+              child: ColoredBox(color: c.border),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: scrollable
+                  ? SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: row,
+                    )
+                  : row,
+            ),
+          ],
         );
       },
     );
   }
 
-  /// True when EVERY label survives whole under an equal division of the
-  /// track — the only condition under which the equal-[Expanded] layout is
-  /// correct.
-  bool _labelsFitEqually(BuildContext context, double maxWidth) {
-    // Unbounded width — a `Row` child with no `Expanded`, a horizontal
-    // scroller. `Expanded` cannot lay out there at all (the old code asserted),
-    // so the scrolling strip, which can, is the only correct answer.
+  /// True when every tab at its natural width, plus the gaps, fits [maxWidth].
+  bool _fits(BuildContext context, double maxWidth) {
+    // Unbounded width — a horizontal scroller. Scrolling is the only answer.
     if (!maxWidth.isFinite) return false;
 
-    final share = (maxWidth - _trackPad * 2) / items.length;
     // Resolved exactly the way `Text` resolves its own style — merged onto the
     // ambient `DefaultTextStyle` — so this measures the string the renderer
     // will actually draw rather than an approximation of it.
@@ -141,19 +113,18 @@ class UgamTabPills extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
 
+    var total = _tabGap * (items.length - 1);
     for (final item in items) {
-      var needed =
-          _segPadFit * 2 + _measureWidth(item.label, labelStyle, scaler, direction);
+      total += _measureWidth(item.label, labelStyle, scaler, direction);
       // `Icon` does not apply text scaling unless the ambient IconTheme asks
       // for it, and this app's does not, so the glyph is a flat 14pt.
-      if (item.icon != null) needed += _iconSize + _iconGap;
+      if (item.icon != null) total += _iconSize + _iconGap;
       if (item.count != null) {
-        needed +=
+        total +=
             _countGap + _measureWidth('${item.count}', countStyle, scaler, direction);
       }
-      if (needed > share) return false;
     }
-    return true;
+    return total <= maxWidth;
   }
 }
 
@@ -187,81 +158,58 @@ class UgamTabItem {
 class _TabSegment extends StatelessWidget {
   final UgamTabItem item;
   final bool active;
-  final bool scrollable;
   final VoidCallback onTap;
 
   const _TabSegment({
     required this.item,
     required this.active,
     required this.onTap,
-    this.scrollable = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
-    final e = UgamElevation.of(context);
-    final label = Text(
-      item.label,
-      maxLines: 1,
-      softWrap: false,
-      overflow: TextOverflow.ellipsis,
-      style: _labelType.copyWith(color: active ? c.ink : c.ink2),
-    );
+    final ink = active ? c.ink : c.ink2;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      // 44pt hit box around an UNCHANGED painted pill. The `Center` is
-      // load-bearing: without it the ConstrainedBox's minHeight propagates
-      // into the AnimatedContainer and inflates the visible pill.
+      // 44pt tall hit box; the underline is the bottom 2px of it.
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: Center(
-          child: AnimatedContainer(
-            duration: UgamMotion.tab,
-            curve: UgamMotion.easeOut,
-            padding: EdgeInsets.symmetric(
-              vertical: 8,
-              horizontal: scrollable ? _segPadScroll : _segPadFit,
+        child: AnimatedContainer(
+          duration: UgamMotion.tab,
+          curve: UgamMotion.easeOut,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: active ? c.ink : Colors.transparent,
+                width: _underline,
+              ),
             ),
-            decoration: BoxDecoration(
-              color: active ? c.card : Colors.transparent,
-              borderRadius: BorderRadius.circular(11),
-              // Level 1 for the selected segment, level 0 for the rest — the
-              // thumb of a segmented control is lifted off its track (the
-              // iOS/Material convention) while the unselected segments ARE the
-              // track. Not `raised`: this is an inline control on the page, not
-              // a layer over it.
-              //
-              // Was a hand-rolled 6% pure black, theme-blind and untinted. The
-              // scale reads the two themes the way they actually differ: in
-              // Daylight the pill's `card` fill is LIGHTER than the `cardElev`
-              // track, so it wants (and now gets) a warm contact shadow; in
-              // Midnight the same pair inverts — `card` is darker than
-              // `cardElev` — so the selected segment already reads as an inset
-              // well and `rest` correctly collapses to almost nothing there.
-              boxShadow: active ? e.rest : e.flat,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
-              children: [
-                if (item.icon != null) ...[
-                  Icon(item.icon, size: _iconSize, color: active ? c.ink : c.ink2),
-                  const SizedBox(width: _iconGap),
-                ],
-                if (scrollable) label else Flexible(child: label),
-                if (item.count != null) ...[
-                  const SizedBox(width: _countGap),
-                  Text(
-                    '${item.count}',
-                    style: _countType.copyWith(
-                      color: active ? c.accent : c.ink3,
-                    ),
-                  ),
-                ],
+          ),
+          padding: const EdgeInsets.only(top: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (item.icon != null) ...[
+                Icon(item.icon, size: _iconSize, color: ink),
+                const SizedBox(width: _iconGap),
               ],
-            ),
+              Text(
+                item.label,
+                maxLines: 1,
+                softWrap: false,
+                style: _labelType.copyWith(color: ink),
+              ),
+              if (item.count != null) ...[
+                const SizedBox(width: _countGap),
+                Text(
+                  '${item.count}',
+                  style: _countType.copyWith(color: active ? c.ink : c.ink3),
+                ),
+              ],
+            ],
           ),
         ),
       ),

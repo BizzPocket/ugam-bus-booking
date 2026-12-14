@@ -155,7 +155,7 @@ class UgamButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  style: UgamText.bodyStrong.copyWith(color: fg),
+                  style: UgamText.button.copyWith(color: fg),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -173,17 +173,17 @@ class UgamButton extends StatelessWidget {
                   onPressed!();
                 }
               : null,
-          borderRadius: BorderRadius.circular(UgamRadius.input),
+          borderRadius: BorderRadius.circular(UgamRadius.button),
           child: Container(
             // Interactive box: shrinks with the device but never below the
             // 44pt minimum tap target (50 -> 44 at the 0.85 floor).
-            height: UgamScale.tap(context, 50),
+            height: UgamScale.tap(context, 48),
             width: expand ? double.infinity : null,
             padding: const EdgeInsets.symmetric(horizontal: UgamSpacing.lg),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(UgamRadius.input),
+              borderRadius: BorderRadius.circular(UgamRadius.button),
               border: border == null ? null : Border.all(color: border),
             ),
             child: content,

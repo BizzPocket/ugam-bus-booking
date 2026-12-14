@@ -177,7 +177,7 @@ class _BackPill extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: c.cardElev,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.button),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

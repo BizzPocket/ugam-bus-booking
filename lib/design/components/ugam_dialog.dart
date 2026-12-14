@@ -94,12 +94,12 @@ class UgamDialog {
           // corner (it clips ink and defines the shell's geometry) even though
           // it no longer paints a fill.
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(UgamRadius.card),
+            borderRadius: BorderRadius.circular(UgamRadius.dialog),
           ),
           child: Container(
             decoration: BoxDecoration(
               color: c.card,
-              borderRadius: BorderRadius.circular(UgamRadius.card),
+              borderRadius: BorderRadius.circular(UgamRadius.dialog),
               // Level 2. A dialog floats clearly above everything, paired with
               // the scrim above — the same contract as a sheet. It had no
               // shadow at all, which is what left it flat on top of an app

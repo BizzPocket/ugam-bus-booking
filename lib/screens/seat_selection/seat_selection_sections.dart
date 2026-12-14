@@ -82,7 +82,7 @@ extension _SeatSelectionSections on _SeatSelectionScreenState {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: on ? c.accentFill : c.cardElev,
-              borderRadius: BorderRadius.circular(UgamRadius.chip),
+              borderRadius: BorderRadius.circular(UgamRadius.control),
               border: Border.all(
                 color: on ? c.accent.withValues(alpha: 0.32) : c.border,
               ),
@@ -156,7 +156,7 @@ extension _SeatSelectionSections on _SeatSelectionScreenState {
                     ),
                     decoration: BoxDecoration(
                       color: i == _busIndex ? c.cardElev : Colors.transparent,
-                      borderRadius: BorderRadius.circular(UgamRadius.chip),
+                      borderRadius: BorderRadius.circular(UgamRadius.control),
                       border: Border.all(
                         color: i == _busIndex ? c.ink3 : c.border,
                       ),

@@ -95,7 +95,7 @@ class _DatePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = UgamColors.of(context);
-    final dayLabel = _dayFormat().format(date).toUpperCase();
+    final dayLabel = _dayFormat().format(date);
     final dayNum = date.day.toString();
 
     return GestureDetector(
@@ -110,12 +110,10 @@ class _DatePill extends StatelessWidget {
           horizontal: UgamSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: active ? c.accentFill : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
+          color: active ? c.action : Colors.transparent,
+          borderRadius: BorderRadius.circular(UgamRadius.control),
           border: Border.all(
-            color: active
-                ? c.accent.withValues(alpha: 0.32)
-                : Colors.transparent,
+            color: active ? c.action : Colors.transparent,
           ),
         ),
         child: Column(
@@ -125,7 +123,7 @@ class _DatePill extends StatelessWidget {
               dayNum,
               style: UgamText.tabular(
                 UgamText.titleM.copyWith(
-                  color: active ? c.accent : c.ink,
+                  color: active ? c.onAction : c.ink,
                   fontSize: 19,
                 ),
               ),
@@ -133,8 +131,8 @@ class _DatePill extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               dayLabel,
-              style: UgamText.micro.copyWith(
-                color: active ? c.accent.withValues(alpha: 0.88) : c.ink3,
+              style: UgamText.caption.copyWith(
+                color: active ? c.onAction.withValues(alpha: 0.88) : c.ink3,
               ),
             ),
           ],

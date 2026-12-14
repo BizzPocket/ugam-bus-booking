@@ -20,9 +20,10 @@ class UgamSelectorItem {
 /// bus / filter selector rows hand-rolled across Charts, Requests, Notify,
 /// Seat-assignment and Handler-chart.
 ///
-/// The active pill is **tonal** (accentFill + accent ink + hairline accent
-/// border), never solid champagne — solid gold stays reserved for the one
-/// focal CTA per screen (the accent-rationing law).
+/// Filter chips in the flat-and-sharp language: compact, 8 radius, no shadow.
+/// The selected chip is solid `action` fill with `onAction` text; the others
+/// are the tonal `cardElev` fill with a 1px `border` hairline. (`action` is the
+/// neutral max-contrast control fill, never the accent hue.)
 ///
 /// The selected pill is scrolled into view on first build and whenever
 /// [currentIndex] changes — a tour picked from elsewhere (dashboard deep link,
@@ -122,13 +123,9 @@ class _UgamSelectorPillsState extends State<UgamSelectorPills> {
                 vertical: UgamSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: active ? c.accentFill : c.cardElev,
-                borderRadius: BorderRadius.circular(UgamRadius.chip),
-                border: Border.all(
-                  color: active
-                      ? c.accent.withValues(alpha: 0.32)
-                      : Colors.transparent,
-                ),
+                color: active ? c.action : c.cardElev,
+                borderRadius: BorderRadius.circular(UgamRadius.control),
+                border: Border.all(color: active ? c.action : c.border),
               ),
               alignment: Alignment.center,
               child: Row(
@@ -148,7 +145,7 @@ class _UgamSelectorPillsState extends State<UgamSelectorPills> {
                   Text(
                     item.label,
                     style: UgamText.bodyStrong.copyWith(
-                      color: active ? c.accent : c.ink2,
+                      color: active ? c.onAction : c.ink2,
                       fontSize: 12.5,
                     ),
                   ),
@@ -158,7 +155,7 @@ class _UgamSelectorPillsState extends State<UgamSelectorPills> {
                       '${item.count}',
                       style: UgamText.tabular(
                         UgamText.bodyStrong.copyWith(
-                          color: active ? c.accent : c.ink3,
+                          color: active ? c.onAction : c.ink3,
                           fontSize: 12.5,
                         ),
                       ),

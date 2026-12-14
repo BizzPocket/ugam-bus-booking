@@ -212,136 +212,60 @@ class UgamColorSet {
 /// Elevation scale — the app's **depth**, resolved per theme exactly like
 /// [UgamColors].
 ///
-/// Before this existed the entire app carried eleven hand-rolled [BoxShadow]s
-/// across 42k lines, so every surface sat at the same optical height and the
-/// UI read as a wireframe: a flat plane of rounded rectangles. Depth is what
-/// separates a wireframe from an interface.
+/// FLAT AND SHARP (2026-12 shape language). Resting surfaces carry NO shadow in
+/// either theme: separation comes from the tonal `card` fill and the 1px
+/// hairline [UgamColorSet.border]. Only things that truly float over the page
+/// keep a shadow, and they keep exactly ONE soft one.
 ///
-/// Three levels only. Resist adding a fourth — an elevation scale stops
-/// communicating hierarchy the moment it has more steps than the eye can rank:
-///
-/// * [UgamElevationSet.flat] — flush with the page. Rows, strips, inline
-///   chips: things that ARE the page, not things ON it.
-/// * [UgamElevationSet.rest] — a card at rest, lifted just off the page.
-///   Applied for the whole app by [UgamCard].
-/// * [UgamElevationSet.raised] — a sheet, modal or dialog floating clearly
-///   above everything, paired with [UgamElevationSet.scrim]. Applied by
-///   `UgamSheet`.
-///
-/// The two themes need genuinely different shadows, which is why this is a
-/// resolved set and not a constant. On **Daylight** the shadow is the only
-/// depth cue there is, so it is soft, low-alpha and tinted warm (a neutral
-/// grey-blue shadow would fight the warm neutrals). On **Midnight** black
-/// alpha barely registers against a near-black ground, so the shadows are
-/// deeper and much larger — they read as a vignette that separates the lighter
-/// card from the darker page, reinforcing the hairline [UgamColorSet.border]
-/// that already does half this job.
+/// * [UgamElevationSet.flat] — no shadow. Rows, strips, inline chips.
+/// * [UgamElevationSet.rest] — a card at rest. **Identical to `flat`** now; the
+///   name is kept so every `boxShadow: e.rest` call site stays correct and
+///   simply paints nothing.
+/// * [UgamElevationSet.raised] — a sheet, dialog, snackbar or the floating dock:
+///   one soft shadow, paired with [UgamElevationSet.scrim].
 ///
 /// Usage mirrors colours, so call sites stay one line:
 /// ```dart
 /// final e = UgamElevation.of(context);
-/// BoxDecoration(color: c.card, boxShadow: e.rest);
+/// BoxDecoration(color: c.card, boxShadow: e.rest); // empty list
 /// ```
 class UgamElevation {
   const UgamElevation._();
 
-  // Every Daylight shadow is tinted `0E1014` — a cool near-black on the same
-  // axis as the neutral surfaces, so it reads as shade rather than dirt.
-  //
-  // Level 1 — Daylight. Two layers: a 1px contact edge that defines the shape,
-  // and a soft ambient lift that gives it height.
-  static const List<BoxShadow> _restLight = [
-    BoxShadow(
-      color: Color(0x0F0E1014), // cool black @ 6%
-      offset: Offset(0, 1),
-      blurRadius: 2,
-    ),
-    BoxShadow(
-      color: Color(0x1A0E1014), // cool black @ 10%
-      offset: Offset(0, 4),
-      blurRadius: 12,
-      spreadRadius: -2,
-    ),
-  ];
+  static const List<BoxShadow> _flat = <BoxShadow>[];
 
-  // Level 2 — Daylight. The wide layer is deliberately offset-free so a bottom
-  // sheet, whose only visible edge is its TOP, still casts upward. A purely
-  // downward shadow would fall off the bottom of the screen and the sheet
-  // would look pasted on.
+  // The single floating shadow. The offset-free ambient pool is deliberate: a
+  // bottom sheet's only visible edge is its TOP, so a purely downward cast
+  // would fall off screen and the sheet would look pasted on.
   static const List<BoxShadow> _raisedLight = [
     BoxShadow(
-      color: Color(0x1F0E1014), // cool black @ 12%
+      color: Color(0x290E1014), // cool black @ 16%
       offset: Offset(0, 2),
-      blurRadius: 8,
-      spreadRadius: -1,
-    ),
-    BoxShadow(
-      color: Color(0x2E0E1014), // cool black @ 18%
-      offset: Offset(0, 0),
-      blurRadius: 34,
-      spreadRadius: -6,
+      blurRadius: 24,
+      spreadRadius: -4,
     ),
   ];
 
-  // Level 1 — Midnight. Pure black, heavier and wider: on a #0B0C0E ground a
-  // 10% shadow is invisible, so these carry 3-4x the alpha of their Daylight
-  // counterparts.
-  // Level 1 — Midnight.
-  //
-  // DELIBERATELY ALMOST NOTHING. Depth in dark mode comes from the surface
-  // being LIGHTER than the ground (tonal elevation), not from a darker shadow.
-  // This is the one rule that separates a dark theme from an inverted light
-  // theme: on a near-black page a drop shadow is either invisible, or — pushed
-  // hard enough to see — a dirty halo pooling around every card.
-  //
-  // HISTORY: this shipped at 36% + 28% black and did exactly that. Every card
-  // on the dashboard sat in a visible smudge. The fault was compensating for
-  // weak tonal separation with shadow instead of fixing the separation, so the
-  // `card`/`cardElev` steps in [UgamColors.dark] were lifted at the same time
-  // this was cut. If depth ever looks insufficient in Midnight, lift the
-  // surface token — do NOT bring the alpha back.
-  static const List<BoxShadow> _restDark = [
-    BoxShadow(
-      color: Color(0x1F000000), // black @ 12% — softens the edge, nothing more
-      offset: Offset(0, 1),
-      blurRadius: 3,
-      spreadRadius: -1,
-    ),
-  ];
-
-  // Level 2 — Midnight. A sheet genuinely floats above the page, so it earns a
-  // real shadow — but it is a soft ambient pool, not a hard cast, and it is
-  // still far below what a light-mode sheet needs.
+  // On a near-black ground alpha must be higher to register at all.
   static const List<BoxShadow> _raisedDark = [
     BoxShadow(
-      color: Color(0x3D000000), // black @ 24%
+      color: Color(0x4D000000), // black @ 30%
       offset: Offset(0, 2),
-      blurRadius: 10,
-      spreadRadius: -2,
-    ),
-    BoxShadow(
-      color: Color(0x2E000000), // black @ 18%
-      offset: Offset(0, 0),
-      blurRadius: 30,
-      spreadRadius: -10,
+      blurRadius: 24,
+      spreadRadius: -4,
     ),
   ];
-
-  static const List<BoxShadow> _flat = <BoxShadow>[];
 
   static const UgamElevationSet dark = UgamElevationSet(
     flat: _flat,
-    rest: _restDark,
+    rest: _flat,
     raised: _raisedDark,
-    // 60% black. The old scrim was the Cupertino/Material default (20-32%),
-    // which left the page behind an open sheet fully bright and legible — the
-    // sheet read as another card rather than as a layer above everything.
-    scrim: Color(0x99000000),
+    scrim: Color(0x99000000), // 60% black
   );
 
   static const UgamElevationSet light = UgamElevationSet(
     flat: _flat,
-    rest: _restLight,
+    rest: _flat,
     raised: _raisedLight,
     scrim: Color(0x8C000000), // 55% black
   );
@@ -356,7 +280,8 @@ class UgamElevationSet {
   /// rather than being an unexplained `null`.
   final List<BoxShadow> flat;
 
-  /// Level 1 — a card at rest on the page.
+  /// Level 1 — a card at rest on the page. Empty in the flat language (same as
+  /// [flat]); kept as a separate field so call sites do not change.
   final List<BoxShadow> rest;
 
   /// Level 2 — a sheet / modal / dialog above the page.
@@ -439,21 +364,34 @@ class UgamOnPhoto {
   static const Color ink = Color(0xFFFFFFFF);
 }
 
-/// Radius scale — crisp/precise for the operational look. Corners read as a
-/// tool (16), not a toy (22). Reshaped app-wide from here: every [UgamCard],
-/// sheet, stat tile and row derives its radius from these tokens.
+/// Radius scale — FLAT AND SHARP. Controls (button, input, search, picker,
+/// filter chip) are 8; cards and containers 12; sheets 16 on the top corners;
+/// dialogs 12. Only badges, dots, counters, avatars and icon buttons are fully
+/// round ([round]). Nothing else is a pill.
 class UgamRadius {
   const UgamRadius._();
 
-  static const double card = 16; // was 22 — precise, not soft
-  static const double photo = 16;
-  static const double input = 14;
-  static const double button = 16;
-  static const double chip = 999; // pill
+  /// Card / container / tile.
+  static const double card = 12; // was 16
+  static const double photo = 12; // was 16
+  /// Text input, search field, picker field.
+  static const double input = 8; // was 14
+  /// Button (primary, secondary, tonal, CTA).
+  static const double button = 8; // was 16
+  /// Any other small interactive control: filter chip, tab-ish tappable.
+  static const double control = 8;
+  /// Fully round: badges, status dots, counters, avatars, progress tracks.
+  /// Do NOT use for anything a finger presses as a button or chip.
+  static const double round = 999;
+  /// Legacy alias of [round]. Still used by badges/dots; new code that is a
+  /// tappable chip or button must use [control] / [button].
+  static const double chip = 999;
   static const double iconBtn = 999; // circle when w==h
-  static const double sheet = 22; // was 28
-  static const double stat = 16; // was 20
-  static const double row = 14; // was 18
+  /// Bottom sheet, TOP corners only.
+  static const double sheet = 16; // was 22
+  static const double dialog = 12;
+  static const double stat = 12; // was 16
+  static const double row = 12; // was 14
   static const double seat = 14;
 }
 

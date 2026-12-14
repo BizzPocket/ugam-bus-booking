@@ -401,7 +401,7 @@ class _ThemeSegment extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: active ? c.card : Colors.transparent,
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(UgamRadius.control),
           // Was a hand-rolled BoxShadow. The selected segment lifts off the
           // track using the app's own scale, so it tracks the theme.
           boxShadow: active ? UgamElevation.of(context).rest : null,

@@ -264,7 +264,7 @@ class _FindMySeatBar extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: c.cardElev,
                                 borderRadius: BorderRadius.circular(
-                                  UgamRadius.chip,
+                                  UgamRadius.control,
                                 ),
                               ),
                               child: Row(
@@ -319,7 +319,7 @@ class _FindMySeatBar extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: c.action,
                                   borderRadius: BorderRadius.circular(
-                                    UgamRadius.chip,
+                                    UgamRadius.button,
                                   ),
                                 ),
                                 alignment: Alignment.center,

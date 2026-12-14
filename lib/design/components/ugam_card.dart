@@ -8,11 +8,14 @@ import '../tokens.dart';
 /// attention/danger/success cards stop being hand-rolled per screen.
 enum UgamCardTone { none, accent, good, warm, danger }
 
-/// Base card surface. Two variants:
+/// Base card surface — flat and sharp: 12 radius, tonal fill, NO shadow. Tone
+/// cards add a hairline border; plain cards get a 1px `border` hairline so the
+/// surface is separated by line + tone rather than depth. For list items prefer
+/// `UgamListRow` / `UgamRowList` (no card per item). Two variants:
 ///
 /// * [UgamCard.plain] — text-only card, default 14 px inner padding.
 /// * [UgamCard.media] — card whose top region holds a hero photo
-///   (16 px radius, 124 px tall by default), with the photo positioned
+///   (12 px radius, 124 px tall by default), with the photo positioned
 ///   inside an 8 px outer padding so the card edge surrounds it. The
 ///   [child] sits below the photo with its own padding.
 ///
@@ -142,7 +145,7 @@ class _UgamCardState extends State<UgamCard>
       decoration: BoxDecoration(
         color: toneFill ?? (widget.elev ? c.cardElev : c.card),
         borderRadius: BorderRadius.circular(widget.radius),
-        border: toneBorder == null ? null : Border.all(color: toneBorder),
+        border: Border.all(color: toneBorder ?? c.border),
         // Level 1 for EVERY card, in both themes and both tones. This used to
         // be a single hand-rolled shadow that only painted on light-mode
         // untinted cards, which is why the app read as one flat plane: dark

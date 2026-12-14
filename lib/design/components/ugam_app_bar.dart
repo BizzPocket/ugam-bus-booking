@@ -17,7 +17,7 @@ import 'ugam_icon_button.dart';
 /// Slots:
 ///   * [title] (required) — screen heading, single line with ellipsis
 ///   * [eyebrow] — optional small champagne label ABOVE the title (section
-///     context, e.g. "FINANCE" / "TOUR MONEY"). Rendered uppercase.
+///     context, e.g. "FINANCE" / "TOUR MONEY"). Rendered in sentence case (never uppercased).
 ///   * [subtitle] — optional muted line BELOW the title (e.g. a route, a date)
 ///   * [showBack] — render the circular back button (default `true`)
 ///   * [onBack] — override the default `Get.back` pop behaviour
@@ -84,12 +84,8 @@ class UgamAppBar extends StatelessWidget {
               children: [
                 if (eyebrow != null) ...[
                   Text(
-                    eyebrow!.toUpperCase(),
-                    style: UgamText.micro.copyWith(
-                      color: c.accent,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                    ),
+                    eyebrow!,
+                    style: UgamText.eyebrow.copyWith(color: c.ink2),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -97,7 +93,7 @@ class UgamAppBar extends StatelessWidget {
                 ],
                 Text(
                   title,
-                  style: UgamText.titleL.copyWith(color: c.ink),
+                  style: UgamText.display.copyWith(color: c.ink),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

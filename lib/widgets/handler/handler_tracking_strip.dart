@@ -104,10 +104,10 @@ class HandlerTrackingStrip extends StatelessWidget {
         label: '${copy.label}. ${copy.cta}',
         child: Material(
           color: fill,
-          borderRadius: BorderRadius.circular(UgamRadius.chip),
+          borderRadius: BorderRadius.circular(UgamRadius.button),
           child: InkWell(
             onTap: onFix,
-            borderRadius: BorderRadius.circular(UgamRadius.chip),
+            borderRadius: BorderRadius.circular(UgamRadius.button),
             child: Container(
               // The strip is the whole tap target, so it carries the 44 floor
               // itself — its own padding lands near 34 once the caption inside
