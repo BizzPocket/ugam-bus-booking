@@ -93,6 +93,16 @@ class CustomerRequestEntry {
   /// exact failure this whole feature exists to avoid on the other side.
   final int claimedPaise;
 
+  /// A payment the customer SAYS they made whose claim could NOT be recorded
+  /// (network/RPC failure after the UPI app returned). Local-only.
+  ///
+  /// The money has already left their bank, so the retry must re-send THIS
+  /// claim — never re-open the UPI sheet, which asked them to pay again.
+  final int unsavedClaimPaise;
+  final String? unsavedClaimRef;
+
+  bool get hasUnsavedClaim => unsavedClaimPaise > 0;
+
   CustomerRequestEntry({
     required this.id,
     required this.tourId,
@@ -125,6 +135,8 @@ class CustomerRequestEntry {
     this.collectVpa,
     this.collectPayeeName,
     this.claimedPaise = 0,
+    this.unsavedClaimPaise = 0,
+    this.unsavedClaimRef,
   });
 
   bool get hasSeatsAssigned => assignedSeats.isNotEmpty;
@@ -156,6 +168,7 @@ class CustomerRequestEntry {
       isHeld &&
       (holdId?.isNotEmpty ?? false) &&
       advancePaise > 0 &&
+      claimedPaise < advancePaise &&
       (collectVpa?.isNotEmpty ?? false);
 
   /// Paise still owed on a banded request.
@@ -259,10 +272,15 @@ class CustomerRequestEntry {
     String? collectVpa,
     String? collectPayeeName,
     int? claimedPaise,
+    int? unsavedClaimPaise,
+    String? unsavedClaimRef,
 
     /// Wins over [holdExpiresAt] so a finalized/dead hold can be nulled out —
     /// plain copyWith cannot set null through the `??` fallback.
     bool clearHold = false,
+
+    /// Drops the unsaved claim once it has been recorded.
+    bool clearUnsavedClaim = false,
   }) {
     return CustomerRequestEntry(
       id: id,
@@ -296,6 +314,12 @@ class CustomerRequestEntry {
       collectVpa: collectVpa ?? this.collectVpa,
       collectPayeeName: collectPayeeName ?? this.collectPayeeName,
       claimedPaise: claimedPaise ?? this.claimedPaise,
+      unsavedClaimPaise: clearUnsavedClaim
+          ? 0
+          : (unsavedClaimPaise ?? this.unsavedClaimPaise),
+      unsavedClaimRef: clearUnsavedClaim
+          ? null
+          : (unsavedClaimRef ?? this.unsavedClaimRef),
     );
   }
 
@@ -346,6 +370,8 @@ class CustomerRequestEntry {
     if (holdId != null) 'hold_id': holdId,
     if (advancePaise > 0) 'advance_paise': advancePaise,
     if (claimedPaise > 0) 'claimed_paise': claimedPaise,
+    if (unsavedClaimPaise > 0) 'unsaved_claim_paise': unsavedClaimPaise,
+    if (unsavedClaimRef != null) 'unsaved_claim_ref': unsavedClaimRef,
     if (collectVpa != null) 'collect_vpa': collectVpa,
     if (collectPayeeName != null) 'collect_payee_name': collectPayeeName,
   };
@@ -386,6 +412,8 @@ class CustomerRequestEntry {
       holdId: m['hold_id'] as String?,
       advancePaise: (m['advance_paise'] as num?)?.toInt() ?? 0,
       claimedPaise: (m['claimed_paise'] as num?)?.toInt() ?? 0,
+      unsavedClaimPaise: (m['unsaved_claim_paise'] as num?)?.toInt() ?? 0,
+      unsavedClaimRef: m['unsaved_claim_ref'] as String?,
       collectVpa: m['collect_vpa'] as String?,
       collectPayeeName: m['collect_payee_name'] as String?,
       cancelRequestedAt: m['cancel_requested_at'] != null

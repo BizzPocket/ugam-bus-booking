@@ -700,7 +700,10 @@
     "next_steps_3": "Your seat number shows here once the trip is locked.",
     "payment_due": "{amount} due to confirm your seats",
     "payment_recorded": "Payment recorded — waiting for the organiser to confirm it",
+    "payment_confirmed": "Payment of {amount} confirmed by the organiser",
+    "payment_rejected": "The organiser couldn't find your payment of {amount}. Please contact them.",
     "payment_pay_now": "Pay now",
+    "payment_resave": "Save my payment",
     "view_my_seat": "View my seat"
   },
   "add_bus": {
@@ -3038,7 +3041,7 @@
     "claim_ref_hint": "e.g. 447112345678",
     "claim_done": "I've paid",
     "claim_saved": "Thanks — your payment is noted and will be checked.",
-    "claim_failed": "Couldn't record that payment. Please tell the organiser."
+    "claim_failed": "Your payment couldn't be saved. Don't pay again — tap “Save my payment” on My Requests."
   },
   "seat_pick": {
     "title": "Pick berths",

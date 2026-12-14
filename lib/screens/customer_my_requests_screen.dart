@@ -8,6 +8,7 @@ import '../controllers/tour_controller.dart';
 import '../components/content_block_view.dart';
 import '../design/ugam.dart';
 import '../design/components/ugam_tappable.dart';
+import '../models/payment_claim.dart';
 import '../models/tour.dart';
 import '../models/trip_type.dart';
 import '../routes/app_routes.dart';
@@ -55,6 +56,9 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
   bool _cancelBusy = false;
   bool _loading = true;
   bool _refreshing = false;
+
+  /// Latest UPI claims per request id (newest first), for rows with a payment.
+  final Map<String, List<PaymentClaim>> _claims = {};
 
   /// True when we have nothing to show AND the device is offline — i.e. a fresh
   /// device that can't reach the server. Distinguishes a real load failure from
@@ -104,6 +108,17 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Fetches claim statuses only for live entries that actually paid.
+  Future<void> _loadClaims(List<CustomerRequestEntry> entries) async {
+    for (final e in entries.where(
+      (e) => !e.isCancelled && e.claimedPaise > 0,
+    )) {
+      final claims = await _store.myPaymentClaims(e.id);
+      if (!mounted) return;
+      setState(() => _claims[e.id] = claims);
+    }
+  }
+
   // ─── DATA LAYER — PRESERVED ────────────────────────────────────────
 
   Future<void> _bootstrap() async {
@@ -132,6 +147,7 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
         _loadFailed = fresh.isEmpty && offline;
       });
       _resolveHandlers(fresh);
+      _loadClaims(fresh);
     } catch (_) {
       // Cached list is still usable; only flag a failure when there is nothing
       // already on screen to keep.
@@ -165,7 +181,8 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
   Future<void> _payCharge(CustomerRequestEntry entry) async {
     if (!entry.canPayCharge) return;
     final owed = entry.outstandingPaise;
-    final recorded = await ChartAdvancePayment.collect(
+    // ChartAdvancePayment stamps claimedPaise on the stored ticket itself.
+    await ChartAdvancePayment.collect(
       context: context,
       requestId: entry.id,
       payeeVpa: entry.collectVpa!,
@@ -175,11 +192,6 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
       amountPaise: owed,
       note: '${entry.tourFromCity}-${entry.tourToCity} · ${entry.customerName}',
     );
-    if (recorded) {
-      await CustomerRequestsStore().upsert(
-        entry.copyWith(claimedPaise: entry.claimedPaise + owed),
-      );
-    }
     await _refresh();
   }
 
@@ -473,6 +485,7 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
                             onCancel: () => _cancel(entry),
                             onRequestCancel: () => _requestCancel(entry),
                             onContact: () => _contactOrganiser(entry),
+                            claims: _claims[entry.id] ?? const [],
                           );
                         },
                       ),

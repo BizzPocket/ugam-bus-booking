@@ -493,10 +493,7 @@ class _CustomerBookingRequestScreenState
         amountPaise: plan.amountPaise,
         note: '${widget.tour.fromCity}-${widget.tour.toCity} · $name',
       );
-      if (recorded) {
-        await CustomerRequestsStore()
-            .upsert(entry.copyWith(claimedPaise: plan.amountPaise));
-      }
+      // ChartAdvancePayment stamps claimedPaise on the stored ticket itself.
       _paymentRecorded = recorded;
     }
 

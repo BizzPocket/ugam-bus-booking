@@ -76,6 +76,29 @@ mixin _CustomerRequestsHandlerRpcs {
     }
   }
 
+  /// The customer's own UPI claims on [requestId], newest first, via the
+  /// anon-callable `my_payment_claims` RPC. Never throws: any failure reads as
+  /// "no claims known" so the row falls back to its neutral wording.
+  Future<List<PaymentClaim>> myPaymentClaims(String requestId) async {
+    try {
+      final result = await Supabase.instance.client.rpc(
+        'my_payment_claims',
+        params: {'p_request_id': requestId},
+      );
+      if (result is! List) return const [];
+      return [
+        for (final m in result)
+          if (m is Map) PaymentClaim.fromMap(Map<String, dynamic>.from(m)),
+      ];
+    } catch (e) {
+      dev.log(
+        'myPaymentClaims failed for $requestId — $e',
+        name: 'CustomerRequestsStore',
+      );
+      return const [];
+    }
+  }
+
   /// UPI claim against a soft seat hold (advance chart flow) — no passenger yet.
   Future<String?> claimUpiAdvanceForHold({
     required String holdId,

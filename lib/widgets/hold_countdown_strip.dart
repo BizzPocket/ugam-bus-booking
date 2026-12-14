@@ -164,14 +164,18 @@ class _HoldCountdownStripState extends State<HoldCountdownStrip> {
               // The label is stable while paying — only the button disables.
               // Swapping the text mid-tap makes an already-anxious moment
               // (money leaving, seats on a clock) read as an error.
-              label: tr(
-                'customer_my_requests.hold_pay',
-                namedArgs: {
-                  'amount': Formatters.formatMoneyInr(
-                    entry.advancePaise / 100,
-                  ),
-                },
-              ),
+              // Already paid, only the recording failed: the tap re-sends the
+              // claim, so the label must not say "Pay".
+              label: entry.hasUnsavedClaim
+                  ? tr('customer_my_requests.payment_resave')
+                  : tr(
+                      'customer_my_requests.hold_pay',
+                      namedArgs: {
+                        'amount': Formatters.formatMoneyInr(
+                          entry.advancePaise / 100,
+                        ),
+                      },
+                    ),
               kind: UgamButtonKind.primary,
               onPressed: _paying
                   ? null

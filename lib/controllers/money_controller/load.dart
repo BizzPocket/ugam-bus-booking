@@ -311,7 +311,10 @@ mixin _MoneyLoad on _MoneySettlement {
       'reject_payment_claim',
       params: {
         'p_claim_id': claimId,
-        'p_note': ?note,
+        // SQL signature is (p_claim_id, p_reason) with NO default (074), so the
+        // key must always be sent. `p_note`/omitted gave PGRST202 and every
+        // reject failed. A null reason is stored as 'rejected'.
+        'p_reason': note,
       },
     );
     final tourId = _loadedTourId;

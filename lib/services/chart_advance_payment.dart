@@ -41,6 +41,24 @@ class ChartAdvancePayment {
   }) async {
     if (amountPaise <= 0) return false;
 
+    final store = CustomerRequestsStore();
+
+    // The customer already paid once and only the RECORDING failed. Re-send
+    // that claim; showing the UPI sheet again asks them to pay twice.
+    final pending = await store.get(requestId);
+    if (pending != null && pending.hasUnsavedClaim) {
+      if (!context.mounted) return false;
+      return _record(
+        context: context,
+        store: store,
+        requestId: requestId,
+        holdId: holdId,
+        amountPaise: pending.unsavedClaimPaise,
+        reference: pending.unsavedClaimRef,
+      );
+    }
+    if (!context.mounted) return false;
+
     final claim = await showUpiPaymentSheet(
       context,
       request: collectPayment(
@@ -59,19 +77,58 @@ class ChartAdvancePayment {
     // on My Requests. Releasing here would punish a customer who simply wants
     // to try their UPI app again.
     if (claim == null) return false;
+    if (!context.mounted) return false;
 
-    final store = CustomerRequestsStore();
+    return _record(
+      context: context,
+      store: store,
+      requestId: requestId,
+      holdId: holdId,
+      amountPaise: amountPaise,
+      reference: claim.reference,
+    );
+  }
+
+  /// Sends the claim and keeps the local ticket in step with the outcome.
+  ///
+  /// Success: adds to claimedPaise (for every caller, so the hold path no
+  /// longer leaves "Pay advance" on screen for the 24h verification window)
+  /// and drops any unsaved claim. Failure: remembers the amount + reference so
+  /// the retry re-sends it instead of asking for the money again.
+  static Future<bool> _record({
+    required BuildContext context,
+    required CustomerRequestsStore store,
+    required String requestId,
+    required String? holdId,
+    required int amountPaise,
+    required String? reference,
+  }) async {
     final claimId = holdId != null
         ? await store.claimUpiAdvanceForHold(
             holdId: holdId,
             amountPaise: amountPaise,
-            reference: claim.reference,
+            reference: reference,
           )
         : await store.claimUpiAdvance(
             requestId: requestId,
             amountPaise: amountPaise,
-            reference: claim.reference,
+            reference: reference,
           );
+
+    final entry = await store.get(requestId);
+    if (entry != null) {
+      await store.upsert(
+        claimId != null
+            ? entry.copyWith(
+                claimedPaise: entry.claimedPaise + amountPaise,
+                clearUnsavedClaim: true,
+              )
+            : entry.copyWith(
+                unsavedClaimPaise: amountPaise,
+                unsavedClaimRef: reference,
+              ),
+      );
+    }
 
     if (!context.mounted) return claimId != null;
     if (claimId == null) {

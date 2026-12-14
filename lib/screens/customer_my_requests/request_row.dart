@@ -5,6 +5,9 @@ part of '../customer_my_requests_screen.dart';
 class _RequestRow extends StatelessWidget {
   final CustomerRequestEntry entry;
   final bool isHandler;
+
+  /// The customer's UPI claims for this request, newest first (may be empty).
+  final List<PaymentClaim> claims;
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onViewChart;
@@ -26,6 +29,7 @@ class _RequestRow extends StatelessWidget {
   const _RequestRow({
     required this.entry,
     required this.isHandler,
+    this.claims = const [],
     required this.onTap,
     required this.onEdit,
     required this.onViewChart,
@@ -102,11 +106,7 @@ class _RequestRow extends StatelessWidget {
                         const SizedBox(height: 3),
                         Row(
                           children: [
-                            Icon(
-                              Icons.place_rounded,
-                              size: 12,
-                              color: c.ink2,
-                            ),
+                            Icon(Icons.place_rounded, size: 12, color: c.ink2),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
@@ -164,6 +164,7 @@ class _RequestRow extends StatelessWidget {
               const SizedBox(height: UgamSpacing.tight),
               _ChargeStrip(
                 entry: entry,
+                claims: claims,
                 onPay: () => onPayCharge(entry),
                 c: c,
               ),
@@ -315,10 +316,7 @@ class _RowFooter extends StatelessWidget {
   final CustomerRequestEntry entry;
   final UgamColorSet c;
 
-  const _RowFooter({
-    required this.entry,
-    required this.c,
-  });
+  const _RowFooter({required this.entry, required this.c});
 
   /// Assigned seat numbers, truncated so a large group booking can't bloat the
   /// chip past one line. UgamReqChip has no maxLines of its own, so we cap the
@@ -504,9 +502,11 @@ class _ChargeStrip extends StatelessWidget {
   final CustomerRequestEntry entry;
   final VoidCallback onPay;
   final UgamColorSet c;
+  final List<PaymentClaim> claims;
 
   const _ChargeStrip({
     required this.entry,
+    this.claims = const [],
     required this.onPay,
     required this.c,
   });
@@ -514,6 +514,12 @@ class _ChargeStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paid = entry.paymentRecorded;
+    final latest = claims.isEmpty ? null : claims.first;
+    final confirmed = paid && (latest?.isConfirmed ?? false);
+    final rejected = paid && (latest?.isRejected ?? false);
+    final claimAmount = latest == null
+        ? ''
+        : Formatters.formatMoneyInr(latest.amountRupees);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: UgamSpacing.md,
@@ -522,34 +528,61 @@ class _ChargeStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: paid ? c.cardElev : c.accentFill,
         borderRadius: BorderRadius.circular(UgamRadius.input),
-        border: Border.all(color: paid ? c.border : c.accent),
+        border: Border.all(
+          color: rejected ? c.danger : (paid ? c.border : c.accent),
+        ),
       ),
       child: Row(
         children: [
           Icon(
-            paid ? Icons.hourglass_bottom_rounded : Icons.payments_outlined,
+            rejected
+                ? Icons.error_outline_rounded
+                : confirmed
+                ? Icons.check_circle_outline_rounded
+                : paid
+                ? Icons.hourglass_bottom_rounded
+                : Icons.payments_outlined,
             size: 16,
-            color: paid ? c.ink3 : c.accent,
+            color: rejected ? c.danger : (paid ? c.ink3 : c.accent),
           ),
           const SizedBox(width: UgamSpacing.sm),
           Expanded(
             child: Text(
-              paid
+              rejected
+                  ? tr(
+                      'customer_my_requests.payment_rejected',
+                      namedArgs: {'amount': claimAmount},
+                    )
+                  : confirmed
+                  ? tr(
+                      'customer_my_requests.payment_confirmed',
+                      namedArgs: {'amount': claimAmount},
+                    )
+                  : paid
                   ? tr('customer_my_requests.payment_recorded')
-                  : tr('customer_my_requests.payment_due', namedArgs: {
-                      'amount': Formatters.formatMoneyInr(
-                        entry.outstandingPaise / 100,
-                      ),
-                    }),
+                  : tr(
+                      'customer_my_requests.payment_due',
+                      namedArgs: {
+                        'amount': Formatters.formatMoneyInr(
+                          entry.outstandingPaise / 100,
+                        ),
+                      },
+                    ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: UgamText.caption.copyWith(color: paid ? c.ink2 : c.ink),
+              style: UgamText.caption.copyWith(
+                color: rejected ? c.danger : (paid ? c.ink2 : c.ink),
+              ),
             ),
           ),
           if (!paid) ...[
             const SizedBox(width: UgamSpacing.sm),
             UgamButton(
-              label: tr('customer_my_requests.payment_pay_now'),
+              // Already paid, only the recording failed: the tap re-sends the
+              // claim, so the label must not say "Pay".
+              label: entry.hasUnsavedClaim
+                  ? tr('customer_my_requests.payment_resave')
+                  : tr('customer_my_requests.payment_pay_now'),
               kind: UgamButtonKind.primary,
               onPressed: onPay,
             ),

@@ -39,6 +39,7 @@ class PaymentClaim {
 
   bool get isPending => status == PaymentClaimStatus.pending;
   bool get isConfirmed => status == PaymentClaimStatus.confirmed;
+  bool get isRejected => status == PaymentClaimStatus.rejected;
 
   factory PaymentClaim.fromMap(Map<String, dynamic> map) {
     final paise = map['amount_paise'];
