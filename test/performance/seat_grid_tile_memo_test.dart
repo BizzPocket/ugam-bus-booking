@@ -11,9 +11,9 @@ import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/seat_type.dart';
 import 'package:occubusbooking/models/tour.dart';
-import 'package:occubusbooking/screens/charts_screen.dart';
+import 'package:occubusbooking/screens/tour_seat_assignment_screen.dart';
 
-/// PERF pin: the Charts tab stays mounted in the shell and re-runs on every
+/// PERF pin: the seat grid re-runs on every
 /// `tours` change. Only the tile whose occupants changed may rebuild — and a
 /// re-instanced rider (fresh data) must still repaint.
 
@@ -74,7 +74,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      home: const ChartsScreen(),
+      home: const TourSeatAssignmentScreen(tourId: 't1'),
     ));
     await tester.pumpAndSettle();
     final before = _tiles(tester);
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     final after = _tiles(tester);
     // ignore: avoid_print
-    print('PERF charts tab, one rider changed: '
+    print('PERF seat grid, one rider changed: '
         '${_rebuilt(before, after)}/${after.length} tiles rebuilt');
     expect(_rebuilt(before, after), 1);
     expect(find.textContaining('Renamed Rider'), findsOneWidget);
@@ -99,7 +99,7 @@ void main() {
     final beforeTheme = _tiles(tester);
     await tester.pumpWidget(GetMaterialApp(
       theme: ThemeData(brightness: Brightness.light),
-      home: const ChartsScreen(),
+      home: const TourSeatAssignmentScreen(tourId: 't1'),
     ));
     await tester.pumpAndSettle();
     expect(_rebuilt(beforeTheme, _tiles(tester)), _tiles(tester).length);

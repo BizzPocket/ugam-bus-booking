@@ -80,7 +80,7 @@ class DashboardGreeting extends StatelessWidget {
             // Settings is shell tab 4 — switch to it rather than pushing a
             // second, dock-nav-less copy of the same screen (which also left
             // its hand-rolled back button popping the whole shell).
-            onTap: () => Get.find<ShellController>().switchTab(4),
+            onTap: () => Get.find<ShellController>().switchTab(AdminTab.settings),
             behavior: HitTestBehavior.opaque,
             child: Container(
               // 44, matching UgamIconButton — the app-wide round-action edge

@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../screens/board/board_screen.dart';
-import '../screens/charts_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/splash_screen.dart';
 import '../screens/login_screen.dart';
@@ -27,7 +26,7 @@ class AppRoutes {
   /// **The stop-and-review gate** (Board interaction spec §15, step 2).
   ///
   /// One boolean decides whether [seatAssignment] — the app's "open this bus's
-  /// chart" destination, used by the charts tab, the requests roster, the
+  /// chart" destination, used by the requests roster, the
   /// seating-exceptions list and the tour overview — lands on the new Board or
   /// on the seat grid it is trialling against.
   ///
@@ -38,7 +37,6 @@ class AppRoutes {
   /// | `/board` | [BoardScreen] — direct, always |
   /// | `/seat-assignment` | [BoardScreen] while this is true, [SeatsScreen] when false |
   /// | `/seat-grid` | [SeatsScreen] — always, whatever this says |
-  /// | `/charts` | [ChartsScreen] — always (also still the CHARTS shell tab) |
   ///
   /// So the fallback, if the live-tour review goes badly, is flipping this to
   /// `false`. No screen is deleted, no call site changes, and the two screens
@@ -47,8 +45,8 @@ class AppRoutes {
   /// **Off.** The live-tour review went badly, exactly as the paragraph above
   /// anticipated, so this is the documented fallback being taken.
   ///
-  /// While it was `true` the Board WAS "open this bus's chart" for the charts
-  /// tab and the tour overview — and the Board cannot yet do the work those
+  /// While it was `true` the Board WAS "open this bus's chart" for the tour
+  /// overview — and the Board cannot yet do the work those
   /// two entry points exist for. It has no assign picker (see the comment on
   /// [seatAssignment] below), no pending pool to re-seat from, and its canvas
   /// is built without `canDragBerth`/`onDrop`, so berth→berth dragging is off
@@ -69,11 +67,6 @@ class AppRoutes {
 
   /// The Board, reached directly. Args: `tourId`, optional `busId`.
   static const String board = '/board';
-
-  /// The read-only chart browser. It is also the CHARTS shell tab (owned by
-  /// `main_shell.dart`); this route exists so the fallback has a name to be
-  /// pushed by during the review rather than only a tab index.
-  static const String charts = '/charts';
 
   /// "Open this bus's chart." Resolves per [boardReplacesChart].
   static const String seatAssignment = '/seat-assignment';
@@ -140,7 +133,6 @@ class AppRoutes {
         );
       },
     ),
-    GetPage(name: charts, page: () => const ChartsScreen()),
     GetPage(
       name: seatAssignment,
       page: () {

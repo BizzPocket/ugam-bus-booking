@@ -5,15 +5,29 @@ import 'package:get/get.dart';
 
 import '../controllers/tour_controller.dart';
 import '../design/ugam.dart';
-import 'charts_screen.dart';
 import 'dashboard_screen.dart';
 import 'requests_screen.dart';
 import 'tours_screen.dart';
 import 'settings_screen.dart';
 
+/// Positions of the admin shell's tabs. THE one place a tab index is named:
+/// every caller (dashboard, push taps, quick actions) uses these instead of a
+/// bare number, so adding or removing a tab cannot silently retarget a link.
+abstract class AdminTab {
+  static const int home = 0;
+  static const int trips = 1;
+  static const int requests = 2;
+  static const int settings = 3;
+  static const int count = 4;
+
+  /// A stored or incoming index that falls outside the dock (e.g. `4` from the
+  /// five-tab build) lands on [home] instead of indexing past the end.
+  static int clamp(int i) => (i < 0 || i >= count) ? home : i;
+}
+
 class ShellController extends GetxController {
-  final currentIndex = 0.obs;
-  void switchTab(int i) => currentIndex.value = i;
+  final currentIndex = AdminTab.home.obs;
+  void switchTab(int i) => currentIndex.value = AdminTab.clamp(i);
 
   /// Handle a bottom-dock tap. Switching to a different tab just changes the
   /// index; re-tapping the tab you're already on pops that tab's nested
@@ -21,6 +35,7 @@ class ShellController extends GetxController {
   /// sub-page (e.g. Buses opened off the dashboard) return to the dashboard —
   /// previously [switchTab] set `0 = 0`, a no-op, so nothing happened.
   void onTabTapped(int i) {
+    i = AdminTab.clamp(i);
     if (i == currentIndex.value) {
       final navState = navigatorKeys[i].currentState;
       if (navState != null && navState.canPop()) {
@@ -32,12 +47,12 @@ class ShellController extends GetxController {
   }
 
   final List<GlobalKey<NavigatorState>> navigatorKeys = List.generate(
-    5,
+    AdminTab.count,
     (index) => GlobalKey<NavigatorState>(),
   );
 }
 
-/// The five admin dock tabs, built once so the shell's bottom dock and the
+/// The four admin dock tabs, built once so the shell's bottom dock and the
 /// [UgamWorkspaceDock] (shown over pushed tour screens) can never drift apart.
 /// Read inside an Obx — the requests badge observes [TourController].
 List<UgamDockItem> buildAdminDockItems() => [
@@ -50,11 +65,6 @@ List<UgamDockItem> buildAdminDockItems() => [
         icon: Icons.location_on_rounded,
         label: tr('main_shell.tab_tour'),
         tooltip: tr('main_shell.tab_tour'),
-      ),
-      UgamDockItem(
-        icon: Icons.table_chart_rounded,
-        label: tr('main_shell.tab_charts'),
-        tooltip: tr('main_shell.tab_charts'),
       ),
       UgamDockItem(
         icon: Icons.chat_bubble_rounded,
@@ -94,21 +104,20 @@ class _MainShellState extends State<MainShell> {
   static const _adminPages = <Widget>[
     DashboardScreen(),
     ToursScreen(),
-    ChartsScreen(),
     RequestsScreen(),
     SettingsScreen(),
   ];
 
   /// Indices of tabs that have ever been visited. We lazy-mount the
   /// IndexedStack children: the dashboard ([0]) is always mounted on
-  /// boot, the other 4 tabs only get built (and start observing tour
+  /// boot, the other 3 tabs only get built (and start observing tour
   /// state) the first time the agent taps them.
   ///
-  /// Previously all 5 tabs mounted up-front. Each one ran its own Obx
-  /// over `tourCtrl.tours`, so every realtime event fired 5 Obx
+  /// Previously all tabs mounted up-front. Each one ran its own Obx
+  /// over `tourCtrl.tours`, so every realtime event fired one Obx per tab
   /// callbacks even though only one tab was on screen. With this set,
   /// a freshly-launched session that stays on the dashboard pays for 1
-  /// Obx not 5, and tabs the agent never visits cost nothing.
+  /// Obx not all of them, and tabs the agent never visits cost nothing.
   ///
   /// Once mounted, tabs stay mounted to preserve their local state
   /// (scroll position, filter selections, picked passenger, etc.).
@@ -142,7 +151,7 @@ class _MainShellState extends State<MainShell> {
       // `canPop()` at BUILD time goes stale the moment a tab pushes a route
       // (pushing does not change the index, so the shell never rebuilds).
       // Previously a stale-false `canTabPop` let the root route pop first —
-      // back from a pushed sub-page on Home exited the app, and on tabs 1-4 it
+      // back from a pushed sub-page on Home exited the app, and on the other tabs it
       // jumped to Home instead of popping one level.
       //
       // With `canPop: false` the shell route can never be popped out from
@@ -151,7 +160,7 @@ class _MainShellState extends State<MainShell> {
       // the root navigator / system take it.
       //
       // Accepted side effect: predictive-back preview is off for the shell
-      // route (it was already off on tabs 1-4, where `canRootPop` was false).
+      // route (it was already off on the other tabs, where `canRootPop` was false).
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
@@ -160,8 +169,8 @@ class _MainShellState extends State<MainShell> {
           final nav = shell.navigatorKeys[index].currentState;
           if (nav != null && nav.canPop()) {
             nav.pop();
-          } else if (index != 0) {
-            shell.switchTab(0);
+          } else if (index != AdminTab.home) {
+            shell.switchTab(AdminTab.home);
           } else {
             // Home, nothing left to pop. Preserve the old `canRootPop`
             // behaviour: hand back to the root navigator if anything sits

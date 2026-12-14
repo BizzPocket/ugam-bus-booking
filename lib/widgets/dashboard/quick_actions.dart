@@ -26,7 +26,7 @@ class DashboardQuickActions extends StatelessWidget {
         .toList()
       ..sort((a, b) => a.departureDate.compareTo(b.departureDate));
     if (active.isEmpty) {
-      shell.switchTab(1);
+      shell.switchTab(AdminTab.trips);
       return;
     }
     Navigator.of(context).push(
@@ -56,7 +56,7 @@ class DashboardQuickActions extends StatelessWidget {
             label: tr('dashboard.qa_requests'),
             icon: Icons.person_add_alt_1_rounded,
             c: c,
-            onTap: () => shell.onTabTapped(3),
+            onTap: () => shell.onTabTapped(AdminTab.requests),
           ),
         ),
         const SizedBox(width: UgamSpacing.md),

@@ -685,7 +685,7 @@ void main() {
     // cell" — this is the test that keeps that promise honest.
     await expectNoOverflow(
       tester,
-      subject: 'UgamDockNav (5 admin tabs, real gu captions)',
+      subject: 'UgamDockNav (4 admin tabs, real gu captions)',
       options: const OverflowOptions(forbidTruncation: true),
       build: () => Scaffold(
         body: const SizedBox.shrink(),
@@ -702,11 +702,6 @@ void main() {
               icon: Icons.location_on_rounded,
               label: realText('main_shell.tab_tour'),
               tooltip: realText('main_shell.tab_tour'),
-            ),
-            UgamDockItem(
-              icon: Icons.table_chart_rounded,
-              label: realText('main_shell.tab_charts'),
-              tooltip: realText('main_shell.tab_charts'),
             ),
             UgamDockItem(
               icon: Icons.chat_bubble_rounded,

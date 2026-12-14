@@ -1299,10 +1299,6 @@
     "biometric_enroll_confirm": "Enable"
   },
   "charts": {
-    "call_passenger": "Call passenger",
-    "title": "Charts",
-    "driver_label": "Driver",
-    "edit_seats": "Edit seats",
     "no_layout": "No seat layout yet for this bus.",
     "no_layout_body": "Set the bus capacity and its seat map is built for you.",
     "create_layout": "Build seat map",
@@ -1311,20 +1307,11 @@
     "recover_layout": "Restore seat map",
     "recover_confirm_title": "Restore this seat map?",
     "recover_confirm_body": "The seat map is rebuilt from the seats passengers are already holding, so nobody moves and no one is unassigned. Nothing else about the bus changes.",
-    "recover_done": "Seat map restored. Everyone is back on their own seat.",
-    "legend_toggle": "What do the colours mean?",
-    "layout_loading": "Loading seat map…",
-    "sheet_bus": "Bus",
-    "sheet_seats": "Seats on this bus",
-    "empty": {
-      "title": "No charts yet",
-      "body": "Add a bus to an active tour and its seat chart will show up here."
-    }
+    "recover_done": "Seat map restored. Everyone is back on their own seat."
   },
   "main_shell": {
     "tab_home": "Home",
     "tab_tour": "Tour",
-    "tab_charts": "Charts",
     "tab_requests": "Requests",
     "tab_settings": "Settings"
   },

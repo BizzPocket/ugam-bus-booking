@@ -181,7 +181,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     // A stand-in "chart screen" that deep-links directly into the grid face,
-    // exactly like ChartsScreen._editSeats → AppRoutes.seatAssignment does.
+    // exactly like the bus screen's "open seat assignment" does.
     await tester.pumpWidget(GetMaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
       home: Scaffold(

@@ -241,7 +241,7 @@ class DashboardScreen extends StatelessWidget {
                       // sub-page the agent left open still shows. Resetting it
                       // needs a shell-side method; escalated rather than
                       // hand-rolled here.
-                      void openRequests() => shell.onTabTapped(3);
+                      void openRequests() => shell.onTabTapped(AdminTab.requests);
                       return UgamEnter(
                         index: 4,
                         child: Padding(
@@ -429,7 +429,7 @@ class DashboardScreen extends StatelessWidget {
           ctaLabel: tr('dashboard.cta_review'),
           ctaIcon: Icons.event_busy_rounded,
           tone: UgamStatusTone.warm,
-          onTap: () => Get.find<ShellController>().onTabTapped(3),
+          onTap: () => Get.find<ShellController>().onTabTapped(AdminTab.requests),
         ));
         continue;
       }
@@ -512,8 +512,8 @@ class DashboardScreen extends StatelessWidget {
           // Lock & notify lives on the tour-scoped Notify screen — the same
           // destination tour_detail's `_runKind` (_NextActionKind
           // .lockAndNotify) and the "Lock" row of its `_ActionsGrid` push for
-          // this exact verb. Was switchTab(4), which is the Settings tab
-          // (main_shell.dart:98) and dropped the tour context entirely.
+          // this exact verb. Was a switchTab to the Settings tab
+          // and dropped the tour context entirely.
           onTap: () => push(NotifyScreen(tourId: tour.id)),
         ));
       }

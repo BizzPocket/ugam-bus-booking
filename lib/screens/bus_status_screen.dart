@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../components/combined_seat_grid.dart';
@@ -62,6 +63,39 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
     });
   }
 
+  /// Open THIS bus in the add/edit-bus wizard, the one place a layout is
+  /// generated (`BusLayout.generate`). Only for a bus with nobody seated.
+  void _createLayout(Tour tour, Bus bus) {
+    HapticFeedback.lightImpact();
+    Get.to(
+      () => AddBusScreen(tourId: tour.id, existing: bus),
+      transition: Transition.cupertino,
+    );
+  }
+
+  /// Rebuild a LOST grid rather than generating a new one: re-derives it from
+  /// the seat ids riders still hold and writes ONLY the layout column, so
+  /// nobody moves. A failure surfaces the controller's reason verbatim.
+  Future<void> _recoverLayout(Tour tour, Bus bus) async {
+    HapticFeedback.lightImpact();
+    final confirmed = await UgamDialog.confirm(
+      context,
+      title: tr('charts.recover_confirm_title'),
+      message: tr('charts.recover_confirm_body'),
+      confirmLabel: tr('charts.recover_layout'),
+    );
+    if (!confirmed || !mounted) return;
+
+    final result =
+        await Get.find<TourController>().recoverBusLayoutFor(tour.id, bus.id);
+    if (!mounted) return;
+    if (result.recovered) {
+      AppSnackBar.success(tr('charts.recover_done'));
+    } else {
+      AppSnackBar.error(result.reason);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tourCtrl = Get.find<TourController>();
@@ -94,15 +128,46 @@ class _BusStatusScreenState extends State<BusStatusScreen> {
             );
           }
           final layout = bus.layout;
-          if (layout == null) {
+          if (layout == null || layout.totalCells == 0) {
+            // `layout == null` is AMBIGUOUS: cold start ships buses without
+            // their grids, so it means "still loading" or "genuinely none".
+            final loaded = tourCtrl.layoutsLoadedFor(tour.id);
+            final seatedRiders = tour.occupiedBerthsFor(bus.id);
+            // A bus with riders seated did NOT arrive unconfigured: it LOST its
+            // grid. Offering "create" would renumber every seat id and
+            // unassign the riders, so lead with the repair, which re-derives
+            // the same grid from the surviving ids.
+            final lost = loaded && seatedRiders > 0;
             return Column(
               children: [
                 _StatusAppBar(bus: bus, tourTitle: tour.title),
                 Expanded(
-                  child: UgamEmpty(
-                    icon: Icons.event_seat_outlined,
-                    title: tr('bus_status.no_layout'),
-                  ),
+                  child: !loaded
+                      ? const _StatusLoading()
+                      : lost
+                          ? UgamEmpty(
+                              icon: Icons.restore_page_outlined,
+                              title: tr('charts.layout_lost'),
+                              body: tr(
+                                'charts.layout_lost_body',
+                                namedArgs: {'count': '$seatedRiders'},
+                              ),
+                              cta: UgamCTA(
+                                label: tr('charts.recover_layout'),
+                                leadingIcon: Icons.auto_fix_high_rounded,
+                                onPressed: () => _recoverLayout(tour, bus),
+                              ),
+                            )
+                          : UgamEmpty(
+                              icon: Icons.event_seat_outlined,
+                              title: tr('charts.no_layout'),
+                              body: tr('charts.no_layout_body'),
+                              cta: UgamCTA(
+                                label: tr('charts.create_layout'),
+                                leadingIcon: Icons.grid_view_rounded,
+                                onPressed: () => _createLayout(tour, bus),
+                              ),
+                            ),
                 ),
               ],
             );

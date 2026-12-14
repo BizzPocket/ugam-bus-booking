@@ -68,11 +68,9 @@ class PushService {
     importance: Importance.high,
   );
 
-  /// Index of the Requests tab in MainShell's `_adminPages`
-  /// ([Dashboard, Tours, Charts, Requests, Settings]) — Requests is index 3.
-  /// (Was 2 before the Charts tab was inserted, which silently deep-linked
-  /// booking taps onto Charts.) Tap deep-links for `booking_request` land here.
-  static const int _requestsTabIndex = 3;
+  /// Tap deep-links for `booking_request` land on this admin shell tab.
+  @visibleForTesting
+  static const int requestsTabIndex = AdminTab.requests;
 
   // ── Lifecycle ────────────────────────────────────────────────────────
 
@@ -289,7 +287,7 @@ class PushService {
         // tab once its controller exists.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (Get.isRegistered<ShellController>()) {
-            Get.find<ShellController>().switchTab(_requestsTabIndex);
+            Get.find<ShellController>().switchTab(requestsTabIndex);
           }
         });
       case 'wa_message':

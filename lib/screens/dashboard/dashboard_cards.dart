@@ -88,7 +88,7 @@ class _DashboardTail extends StatelessWidget {
       icon: Icons.history_rounded,
       kind: UgamButtonKind.ghost,
       expand: true,
-      onPressed: () => Get.find<ShellController>().onTabTapped(1), // Tours tab
+      onPressed: () => Get.find<ShellController>().onTabTapped(AdminTab.trips),
     );
   }
 }

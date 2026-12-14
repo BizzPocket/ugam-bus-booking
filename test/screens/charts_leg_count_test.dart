@@ -9,10 +9,10 @@ import 'package:occubusbooking/models/seat_type.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/models/trip_type.dart';
 
-/// Regression for AS-1: the CHARTS tab's `n/total` fill indicator used to fold
+/// Regression for AS-1: the (since removed) Charts tab's `n/total` fill indicator used to fold
 /// raw [SeatAssignment] entries per bus, so a seat shared by two opposite
 /// one-way riders (GO-only + RET-only on the same physical berth) counted
-/// TWICE — the header could read past capacity, e.g. "40/37". `ChartsScreen`
+/// TWICE — the header could read past capacity, e.g. "40/37". The per-bus chart header
 /// has no test seam (it reads a live `TourController` singleton — see
 /// `handler_bus_chart_screen_test.dart`), so this pins the leg-aware value
 /// `Tour.occupiedBerthsFor` must supply and that the screen now displays,
@@ -61,7 +61,7 @@ void main() {
     expect(rawFold, 4);
 
     // NEW: the leg-aware berth count is 3 (busier leg), <= capacity — this is
-    // the value ChartsScreen's `_FillIndicator` must now display instead of
+    // the value the bus chart header's fill count must now display instead of
     // the raw fold above.
     expect(tour.occupiedBerthsFor('b1'), 3);
     expect(tour.occupiedBerthsFor('b1'), lessThan(rawFold));

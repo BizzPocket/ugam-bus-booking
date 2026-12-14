@@ -101,9 +101,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
   bool _selectionMode = false;
   final Set<String> _selectedIds = <String>{};
 
-  // Requests is index 3 in MainShell._adminPages. Named so the re-entry reset
-  // below reads intentionally rather than as a bare magic number.
-  static const int _kRequestsTabIndex = 3;
+  static const int _kRequestsTabIndex = AdminTab.requests;
   // Watches the shell's active-tab index (wired in initState) so the filter can
   // snap back to New whenever this tab is re-entered — see _resetToNewOnReentry.
   Worker? _tabReentryWorker;
