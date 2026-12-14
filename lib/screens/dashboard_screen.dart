@@ -104,7 +104,8 @@ class DashboardScreen extends StatelessWidget {
             });
           });
 
-          return RefreshIndicator(
+          return UgamEnterScope(
+            child: RefreshIndicator(
             onRefresh: tourCtrl.refreshTours,
             // CHROME, NOT OWNERSHIP. The accent means exactly one thing —
             // "this is yours" (see [Brand]) — and a pull-to-refresh spinner is
@@ -151,9 +152,12 @@ class DashboardScreen extends StatelessWidget {
                     // money figure computed from a day-old roster is worse than
                     // no figure. Renders nothing when the data is live.
                     const CachedDataBanner(),
-                    DashboardTripHero(c: c),
+                    UgamEnter(index: 1, child: DashboardTripHero(c: c)),
                     const SizedBox(height: UgamSpacing.md),
-                    DashboardQuickActions(c: c, shell: shell),
+                    UgamEnter(
+                      index: 2,
+                      child: DashboardQuickActions(c: c, shell: shell),
+                    ),
                     // Unread WhatsApp messages nudge — only when there's something
                     // to read; the always-present entry point is the home-header
                     // chat icon. Neutral surface (accent stays rationed to the top
@@ -161,9 +165,12 @@ class DashboardScreen extends StatelessWidget {
                     Obx(() {
                       final unread = Get.find<InboxController>().totalUnread.value;
                       if (unread <= 0) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(top: UgamSpacing.md),
-                        child: _MessagesCard(count: unread, c: c),
+                      return UgamEnter(
+                        index: 3,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: UgamSpacing.md),
+                          child: _MessagesCard(count: unread, c: c),
+                        ),
                       );
                     }),
                     // The "Needs attention" blocker list and its "All caught
@@ -235,7 +242,9 @@ class DashboardScreen extends StatelessWidget {
                       // needs a shell-side method; escalated rather than
                       // hand-rolled here.
                       void openRequests() => shell.onTabTapped(3);
-                      return Padding(
+                      return UgamEnter(
+                        index: 4,
+                        child: Padding(
                         padding: const EdgeInsets.only(top: UgamSpacing.md),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,6 +271,7 @@ class DashboardScreen extends StatelessWidget {
                                   const SizedBox(height: UgamSpacing.tight),
                               ],
                           ],
+                        ),
                         ),
                       );
                     }),
@@ -310,6 +320,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
           );
         }),
       ),

@@ -25,6 +25,12 @@ import 'overflow_guard.dart';
 /// No network: the screen's post-frame load and its pull-to-refresh both
 /// reach for SyncService in production.
 class _FakeMoneyController extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   @override
   Future<void> loadForTour(String tourId) async {}
 

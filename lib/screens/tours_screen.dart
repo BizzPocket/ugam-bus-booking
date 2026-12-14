@@ -219,7 +219,8 @@ class _ToursScreenState extends State<ToursScreen> {
                   );
                 }
 
-                return RefreshIndicator(
+                return UgamEnterScope(
+                  child: RefreshIndicator(
                   // Chrome, not ownership — the pull spinner is neutral ink2
                   // in every screen, so it never changes hue between tabs.
                   color: c.ink2,
@@ -295,14 +296,18 @@ class _ToursScreenState extends State<ToursScreen> {
                             ),
                             const SizedBox(height: UgamSpacing.md),
                             for (var j = 0; j < g.tours.length; j++) ...[
-                              _TourRow(
-                                tour: g.tours[j],
-                                c: c,
-                                dim: isPast,
-                                onTap: () => Navigator.of(context).push(
-                                  ugamRoute(
-                                    builder: (context) =>
-                                        TourDetailScreen(tourId: g.tours[j].id),
+                              UgamEnter(
+                                index: i + j,
+                                child: _TourRow(
+                                  tour: g.tours[j],
+                                  c: c,
+                                  dim: isPast,
+                                  onTap: () => Navigator.of(context).push(
+                                    ugamRoute(
+                                      builder: (context) => TourDetailScreen(
+                                        tourId: g.tours[j].id,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -313,6 +318,7 @@ class _ToursScreenState extends State<ToursScreen> {
                         ),
                       );
                     },
+                  ),
                   ),
                 );
               }),

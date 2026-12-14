@@ -71,9 +71,40 @@ class _BusScreenState extends State<BusScreen> {
   /// Tabs built so far; an unvisited tab costs nothing until first shown.
   late final Set<BusTab> _visited = {widget.initialTab};
 
+  Worker? _loadingWorker;
+  bool _reloadInFlight = false;
+
+  /// Another surface (e.g. the dashboard hero's delayed load) can switch the
+  /// controller to a different tour after this screen opened, which would pin
+  /// the skeleton forever. When that happens and we are the visible route,
+  /// load this tour again. Guarded by [_reloadInFlight]; it only reacts to the
+  /// load flag settling, so it cannot loop.
+  void _reloadIfDisplaced() {
+    if (!mounted || _reloadInFlight) return;
+    final money = Get.find<MoneyController>();
+    if (money.isLoading.value || money.loadedTourId == widget.tour.id) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _reloadInFlight = true;
+    money.loadForTour(widget.tour.id).catchError((_) {}).whenComplete(() {
+      _reloadInFlight = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadingWorker?.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadingWorker = ever<bool>(
+      Get.find<MoneyController>().isLoading,
+      (_) => WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reloadIfDisplaced(),
+      ),
+    );
     // Warm the global pickup list once so the per-name code tags can resolve.
     if (Get.isRegistered<PickupController>()) {
       Get.find<PickupController>().ensureLoaded();
@@ -81,7 +112,11 @@ class _BusScreenState extends State<BusScreen> {
     // The ONE tour load for this screen; tabs only pull-to-refresh.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Get.find<MoneyController>().loadForTour(widget.tour.id);
+      _reloadInFlight = true;
+      Get.find<MoneyController>()
+          .loadForTour(widget.tour.id)
+          .catchError((_) {})
+          .whenComplete(() => _reloadInFlight = false);
     });
   }
 

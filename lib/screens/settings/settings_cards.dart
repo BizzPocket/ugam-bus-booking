@@ -109,12 +109,13 @@ class _FinanceCardState extends State<_FinanceCard> {
                       style: UgamText.titleS.copyWith(color: c.ink3),
                     )
                   else
-                    Text(
+                    UgamCountText(
                       // Was a hand-set 22. `numLg` (20) is the ladder step for
                       // an in-card figure; `numXl` (26) is the hero size and
                       // would out-shout the page title. numLg is already
                       // tabular, so the tabular() wrapper was a no-op too.
-                      _fmtSignedInr(net),
+                      value: net,
+                      format: _fmtSignedInr,
                       style: UgamText.numLg.copyWith(color: netColor),
                     ),
                   if (!failed && pnl != null) ...[

@@ -321,7 +321,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
           // clear whether the grid scrolls or fits.
           final fabReserve = UgamScale.tap(context, 50) + UgamSpacing.sm;
 
-          return Column(
+          return UgamEnterScope(
+            child: Column(
             children: [
               UgamAppBar(title: tr('charts.title'), showBack: false),
               if (eligible.length > 1) ...[
@@ -345,13 +346,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
                   UgamSpacing.gutter,
                   UgamSpacing.sm,
                 ),
-                child: _BusBar(
-                  tour: tour,
-                  bus: bus,
-                  assigned: assignedCount,
-                  total: meterTotal,
-                  onPickBus: _pickBus,
-                  c: c,
+                child: UgamEnter(
+                  child: _BusBar(
+                    tour: tour,
+                    bus: bus,
+                    assigned: assignedCount,
+                    total: meterTotal,
+                    onPickBus: _pickBus,
+                    c: c,
+                  ),
                 ),
               ),
               Expanded(
@@ -438,6 +441,7 @@ class _ChartsScreenState extends State<ChartsScreen> {
                 height: MediaQuery.of(context).padding.bottom + UgamSpacing.md,
               ),
             ],
+          ),
           );
         }),
       ),

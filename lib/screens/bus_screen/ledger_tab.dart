@@ -71,7 +71,12 @@ class _BusLedgerTabState extends State<_BusLedgerTab> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.isLoading.value && !controller.loadedOnce.value) {
+      // `isLoading` is read first so this Obx re-runs when a load starts and
+      // lands (`loadedTourId` itself is not Rx). Another surface can switch
+      // the controller to a different tour; never paint that tour's figures.
+      final loading = controller.isLoading.value;
+      if ((loading && !controller.loadedOnce.value) ||
+          controller.loadedTourId != widget.tour.id) {
         return const MoneyLoadingSkeleton();
       }
       // A failed load leaves the money lists empty; show the shared

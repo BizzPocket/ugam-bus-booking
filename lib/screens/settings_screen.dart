@@ -36,7 +36,8 @@ class SettingsScreen extends StatelessWidget {
 
     return UgamScaffold(
       body: SafeArea(
-        child: Column(
+        child: UgamEnterScope(
+          child: Column(
           children: [
             // Settings is shell tab 4 and normally cannot pop, so the back
             // affordance is hidden in tab mode. It only appears (and acts)
@@ -56,9 +57,12 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ProfileHero(authCtrl: authCtrl, c: c),
+                    UgamEnter(
+                      index: 0,
+                      child: _ProfileHero(authCtrl: authCtrl, c: c),
+                    ),
                     const SizedBox(height: UgamSpacing.md),
-                    _FinanceCard(c: c),
+                    UgamEnter(index: 1, child: _FinanceCard(c: c)),
                     const SizedBox(height: UgamSpacing.xl),
                     // Section eyebrows carry emphasis with WEIGHT + COLOUR, not
                     // with capitals: `.toUpperCase()` is a no-op in Gujarati
@@ -72,20 +76,26 @@ class SettingsScreen extends StatelessWidget {
                       color: c.ink2,
                     ),
                     const SizedBox(height: UgamSpacing.sm),
-                    Obx(
-                      () => _AccountCard(
-                        phone: authCtrl.userPhone.value,
-                        c: c,
+                    UgamEnter(
+                      index: 2,
+                      child: Obx(
+                        () => _AccountCard(
+                          phone: authCtrl.userPhone.value,
+                          c: c,
+                        ),
                       ),
                     ),
                     const SizedBox(height: UgamSpacing.xl),
                     UgamSectionLabel(tr('settings.appearance'), color: c.ink2),
                     const SizedBox(height: UgamSpacing.sm),
-                    Obx(
-                      () => _ThemeTriPicker(
-                        mode: themeCtrl.themeMode.value,
-                        onPick: themeCtrl.setMode,
-                        c: c,
+                    UgamEnter(
+                      index: 3,
+                      child: Obx(
+                        () => _ThemeTriPicker(
+                          mode: themeCtrl.themeMode.value,
+                          onPick: themeCtrl.setMode,
+                          c: c,
+                        ),
                       ),
                     ),
                     const SizedBox(height: UgamSpacing.xl),
@@ -94,13 +104,18 @@ class SettingsScreen extends StatelessWidget {
                       color: c.ink2,
                     ),
                     const SizedBox(height: UgamSpacing.sm),
-                    SettingsGroupCard(
-                      children: [BiometricToggle(authCtrl: authCtrl)],
+                    UgamEnter(
+                      index: 4,
+                      child: SettingsGroupCard(
+                        children: [BiometricToggle(authCtrl: authCtrl)],
+                      ),
                     ),
                     const SizedBox(height: UgamSpacing.xl),
                     UgamSectionLabel(tr('settings.title'), color: c.ink2),
                     const SizedBox(height: UgamSpacing.sm),
-                    SettingsGroupCard(
+                    UgamEnter(
+                      index: 5,
+                      child: SettingsGroupCard(
                       children: [
                         _SettingsRow(
                           c: c,
@@ -144,6 +159,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    ),
                     const SizedBox(height: UgamSpacing.xl),
                     // ── About & legal ── Same three documents (and the same
                     // strings) the customer "More" menu links to: the store
@@ -154,7 +170,9 @@ class SettingsScreen extends StatelessWidget {
                       color: c.ink2,
                     ),
                     const SizedBox(height: UgamSpacing.sm),
-                    SettingsGroupCard(
+                    UgamEnter(
+                      index: 6,
+                      child: SettingsGroupCard(
                       children: [
                         _SettingsRow(
                           c: c,
@@ -180,6 +198,7 @@ class SettingsScreen extends StatelessWidget {
                           onTap: () => _openDoc(context, LegalContent.terms),
                         ),
                       ],
+                    ),
                     ),
                     // The destructive action is pushed away from the ordinary
                     // rows by a seam visibly wider than any section gap above
@@ -226,6 +245,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

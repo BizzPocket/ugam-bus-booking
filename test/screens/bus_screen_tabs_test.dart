@@ -10,6 +10,7 @@ import 'package:occubusbooking/models/seat_assignment.dart';
 import 'package:occubusbooking/models/seat_layout.dart';
 import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/screens/bus_screen.dart';
+import 'package:occubusbooking/widgets/money_loading_skeleton.dart';
 
 /// No-op load so the screen's post-frame init never touches SyncService; the
 /// test seeds the money obs lists directly. [refreshForTour] is likewise
@@ -17,6 +18,12 @@ import 'package:occubusbooking/screens/bus_screen.dart';
 /// `Get.find<SyncService>()`) so pull-to-refresh wiring can be asserted
 /// without standing up a fake SyncService.
 class _FakeMoneyController extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   bool refreshedCalled = false;
   String? refreshedTourId;
   final List<String> loads = [];
@@ -143,4 +150,46 @@ void main() {
     expect(ridersFilter(), 2);
     expect(money.loads, ['t1'], reason: 'one load for the whole screen');
   });
+
+  testWidgets(
+    'another tour displacing the controller: skeleton, no figures, ONE reload',
+    (tester) async {
+      useTallSurface(tester);
+      final money = _FakeMoneyController();
+      Get.put<MoneyController>(money);
+      money.loadedOnce.value = true;
+      money.reportLoadedTourId = 'other';
+
+      await tester.pumpWidget(_harness());
+      await tester.pump();
+      expect(money.loads, ['t1']);
+
+      // Figures belong to 'other': neither tab may paint them.
+      expect(find.byType(MoneyLoadingSkeleton), findsOneWidget);
+      expect(find.text('bus_money.section_expenses'), findsNothing);
+
+      // The displacing load settles (flag flips true then false).
+      money.isLoading.value = true;
+      await tester.pump();
+      money.isLoading.value = false;
+      await tester.pump();
+      await tester.pump();
+      expect(money.loads, ['t1', 't1']);
+
+      // Still displaced and idle, but no further flag change: no more loads.
+      await tester.pump();
+      expect(money.loads, ['t1', 't1']);
+
+      // Once the controller holds this tour again the figures return.
+      money.reportLoadedTourId = 't1';
+      money.isLoading.value = true;
+      await tester.pump();
+      money.isLoading.value = false;
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(MoneyLoadingSkeleton), findsNothing);
+      expect(find.text('bus_money.section_expenses'), findsOneWidget);
+      expect(money.loads, ['t1', 't1']);
+    },
+  );
 }

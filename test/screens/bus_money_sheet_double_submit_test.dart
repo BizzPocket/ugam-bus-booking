@@ -15,6 +15,12 @@ import 'package:occubusbooking/screens/bus_screen.dart';
 /// A slow money write on 2G: each save is held open by the test, so a second
 /// tap lands while the first is still on the wire.
 class _SlowMoney extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   final saves = <Expense>[];
   final pending = <Completer<void>>[];
 

@@ -36,6 +36,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// needs an EasyLocalization ancestor), so finders resolve through `tr()`
 /// rather than hardcoded English.
 class _CapturingMoneyController extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   final recorded = <BusHandover>[];
 
   @override

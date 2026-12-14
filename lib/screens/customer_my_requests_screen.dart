@@ -210,9 +210,7 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
   Future<void> _openAddAnother(CustomerRequestEntry entry) async {
     HapticFeedback.selectionClick();
     final tour = _resolveTour(entry);
-    await Get.to<void>(
-      () => CustomerBookingRequestScreen(tour: tour),
-    );
+    await Get.to<void>(() => CustomerBookingRequestScreen(tour: tour));
     _refresh();
   }
 
@@ -242,10 +240,7 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final e in tours)
-            _TourPickRow(
-              entry: e,
-              onTap: () => Navigator.of(sheetCtx).pop(e),
-            ),
+            _TourPickRow(entry: e, onTap: () => Navigator.of(sheetCtx).pop(e)),
         ],
       ),
     );
@@ -434,60 +429,65 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
                             setState(() => _filter = _StatusFilter.all),
                       ),
                     )
-                  : RefreshIndicator(
-                      // Chrome, not ownership — the pull spinner is neutral
-                      // ink2 in every screen, so it never changes hue between
-                      // tabs. It matters most here: the accent is already
-                      // marking the customer's OWN requests below it.
-                      color: c.ink2,
-                      onRefresh: _refresh,
-                      child: ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        // The old bottom pad cleared the floating dock (140).
-                        // This screen is pushed — there is no dock — and the
-                        // page CTA below now owns the bottom of the layout, so
-                        // the list stops scrolling into a void of its own.
-                        padding: const EdgeInsets.fromLTRB(
-                          UgamSpacing.gutter,
-                          UgamSpacing.sm,
-                          UgamSpacing.gutter,
-                          UgamSpacing.lg,
-                        ),
-                        // +1 for the slot at the head of the list. It renders
-                        // zero-height when nothing is published, so the list
-                        // is unchanged by default. +1 more for the tail panel
-                        // on a short list (see [_showTailPanel]).
-                        itemCount:
-                            _visible.length + 1 + (_showTailPanel ? 1 : 0),
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: UgamSpacing.md),
-                        itemBuilder: (_, index) {
-                          if (index == 0) {
-                            return const ContentSlot(
-                              ContentSlots.customerMyRequestsTop,
+                  : UgamEnterScope(
+                      child: RefreshIndicator(
+                        // Chrome, not ownership — the pull spinner is neutral
+                        // ink2 in every screen, so it never changes hue between
+                        // tabs. It matters most here: the accent is already
+                        // marking the customer's OWN requests below it.
+                        color: c.ink2,
+                        onRefresh: _refresh,
+                        child: ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          // The old bottom pad cleared the floating dock (140).
+                          // This screen is pushed — there is no dock — and the
+                          // page CTA below now owns the bottom of the layout, so
+                          // the list stops scrolling into a void of its own.
+                          padding: const EdgeInsets.fromLTRB(
+                            UgamSpacing.gutter,
+                            UgamSpacing.sm,
+                            UgamSpacing.gutter,
+                            UgamSpacing.lg,
+                          ),
+                          // +1 for the slot at the head of the list. It renders
+                          // zero-height when nothing is published, so the list
+                          // is unchanged by default. +1 more for the tail panel
+                          // on a short list (see [_showTailPanel]).
+                          itemCount:
+                              _visible.length + 1 + (_showTailPanel ? 1 : 0),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: UgamSpacing.md),
+                          itemBuilder: (_, index) {
+                            if (index == 0) {
+                              return const ContentSlot(
+                                ContentSlots.customerMyRequestsTop,
+                              );
+                            }
+                            final i = index - 1;
+                            final visible = _visible;
+                            if (i >= visible.length) return const _NextSteps();
+                            final entry = visible[i];
+                            return UgamEnter(
+                              index: i,
+                              child: _RequestRow(
+                                entry: entry,
+                                isHandler: _handlerStatus[entry.id] ?? false,
+                                claims: _claims[entry.id] ?? const [],
+                                onTap: () => _onRowTap(entry),
+                                onEdit: () => _openEdit(entry),
+                                onViewChart: () => _openFullChart(entry),
+                                onRebook: () => _openAddAnother(entry),
+                                onPayAdvance: _payAdvance,
+                                onPayCharge: _payCharge,
+                                onCancel: () => _cancel(entry),
+                                onRequestCancel: () => _requestCancel(entry),
+                                onContact: () => _contactOrganiser(entry),
+                              ),
                             );
-                          }
-                          final i = index - 1;
-                          final visible = _visible;
-                          if (i >= visible.length) return const _NextSteps();
-                          final entry = visible[i];
-                          return _RequestRow(
-                            entry: entry,
-                            isHandler: _handlerStatus[entry.id] ?? false,
-                            onTap: () => _onRowTap(entry),
-                            onEdit: () => _openEdit(entry),
-                            onViewChart: () => _openFullChart(entry),
-                            onRebook: () => _openAddAnother(entry),
-                            onPayAdvance: _payAdvance,
-                            onPayCharge: _payCharge,
-                            onCancel: () => _cancel(entry),
-                            onRequestCancel: () => _requestCancel(entry),
-                            onContact: () => _contactOrganiser(entry),
-                            claims: _claims[entry.id] ?? const [],
-                          );
-                        },
+                          },
+                        ),
                       ),
                     ),
             ),
@@ -609,8 +609,8 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
     // captured on the entry, falling back to the live tour's createdBy — the
     // same resolution _contactOrganiser uses.
     final tour = _resolveTour(entry);
-    final phone = (entry.organiserPhone != null &&
-            entry.organiserPhone!.isNotEmpty)
+    final phone =
+        (entry.organiserPhone != null && entry.organiserPhone!.isNotEmpty)
         ? entry.organiserPhone
         : tour.createdBy;
     if (phone != null && phone.isNotEmpty) {
@@ -640,7 +640,8 @@ class _CustomerMyRequestsScreenState extends State<CustomerMyRequestsScreen> {
   Future<void> _contactOrganiser(CustomerRequestEntry entry) async {
     HapticFeedback.selectionClick();
     var phone = entry.organiserPhone;
-    if ((phone == null || phone.isEmpty) && Get.isRegistered<TourController>()) {
+    if ((phone == null || phone.isEmpty) &&
+        Get.isRegistered<TourController>()) {
       phone = Get.find<TourController>().getTour(entry.tourId)?.createdBy;
     }
     final digits = (phone ?? '').replaceAll(RegExp(r'[^\d+]'), '');

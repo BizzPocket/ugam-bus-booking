@@ -226,7 +226,8 @@ class _CustomerTourListScreenState extends State<CustomerTourListScreen> {
 
                 final groups = _group(visible);
 
-                return RefreshIndicator(
+                return UgamEnterScope(
+                  child: RefreshIndicator(
                   // Chrome, not ownership — the pull spinner is neutral ink2
                   // in every screen, so it never changes hue between tabs.
                   color: c.ink2,
@@ -270,7 +271,9 @@ class _CustomerTourListScreenState extends State<CustomerTourListScreen> {
                             ),
                             const SizedBox(height: UgamSpacing.md),
                             for (final (j, t) in g.tours.indexed) ...[
-                              _TourRow(
+                              UgamEnter(
+                                index: i + j,
+                                child: _TourRow(
                                 tour: t,
                                 c: c,
                                 onTap: () => Get.to(
@@ -293,6 +296,7 @@ class _CustomerTourListScreenState extends State<CustomerTourListScreen> {
                                   );
                                 },
                               ),
+                              ),
                               if (j != g.tours.length - 1)
                                 const SizedBox(height: UgamSpacing.tight),
                             ],
@@ -300,6 +304,7 @@ class _CustomerTourListScreenState extends State<CustomerTourListScreen> {
                         ),
                       );
                     },
+                  ),
                   ),
                 );
               }),

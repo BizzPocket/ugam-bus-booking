@@ -13,6 +13,12 @@ import 'package:occubusbooking/models/tour.dart';
 import 'package:occubusbooking/screens/bus_screen.dart';
 
 class _FakeMoneyController extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   @override
   Future<void> loadForTour(String tourId) async {}
 

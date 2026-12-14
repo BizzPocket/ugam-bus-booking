@@ -16,6 +16,12 @@ import 'package:occubusbooking/widgets/board/passenger_sheet.dart'
 /// Records money writes in memory instead of hitting SyncService, mirroring
 /// what the real controller does to the obs list so the screen re-renders.
 class _RecordingMoney extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   final upserts = <Collection>[];
   final deletes = <String>[];
   int refreshes = 0;

@@ -18,6 +18,12 @@ import 'package:occubusbooking/widgets/money_loading_skeleton.dart';
 /// `Get.find<SyncService>()`) so pull-to-refresh wiring can be asserted
 /// without standing up a fake SyncService.
 class _FakeMoneyController extends MoneyController {
+  /// The screens skeleton figures unless the controller holds THEIR tour.
+  String? reportLoadedTourId = 't1';
+
+  @override
+  String? get loadedTourId => reportLoadedTourId;
+
   bool refreshedCalled = false;
   String? refreshedTourId;
 
